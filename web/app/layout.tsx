@@ -27,6 +27,10 @@ export const viewport: Viewport = {
   themeColor: '#F5F0E4',
   width: 'device-width',
   initialScale: 1,
+  // 触摸屏上禁止缩放（双指捏合）：maximum-scale 锁住缩放上限，
+  // user-scalable=no 显式声明，供 Android/Chrome 等遵守该指令的移动端浏览器生效。
+  maximumScale: 1,
+  userScalable: false,
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

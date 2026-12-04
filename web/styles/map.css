@@ -179,6 +179,7 @@
   transform: translateY(-4px) scale(1.05);
 }
 
+.zone-node:focus,
 .zone-node:focus-visible {
   outline: none;
 }
