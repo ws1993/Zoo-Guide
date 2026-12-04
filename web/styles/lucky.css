@@ -116,6 +116,211 @@
   place-items: center;
 }
 
+.lucky-3d-shell {
+  overflow: visible;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.lucky-3d-shell.is-orbitable {
+  cursor: grab;
+  touch-action: none;
+}
+
+.lucky-3d-shell.is-orbitable:active {
+  cursor: grabbing;
+}
+
+.lucky-3d-host {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.lucky-3d-shell.is-3d-ready .lucky-3d-host {
+  opacity: 1;
+}
+
+.lucky-3d-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 3D 软陶原型检视页 (/lucky-3d) */
+.lucky-lab-page {
+  min-height: 100vh;
+  padding: 28px 20px 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.lucky-lab-header {
+  width: 100%;
+  max-width: 820px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.lucky-lab-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 24px;
+  color: var(--ink);
+}
+
+.lucky-lab-sub {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  color: var(--ink-muted);
+}
+
+.lucky-lab-back {
+  padding: 7px 14px;
+  border-radius: 99px;
+  background: var(--paper-card);
+  border: 1.5px solid var(--line);
+  color: var(--forest-deep);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.lucky-lab-back:hover {
+  background: var(--forest-soft);
+}
+
+.lucky-lab-grid {
+  width: 100%;
+  max-width: 820px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 18px;
+}
+
+.lucky-lab-stage-card,
+.lucky-lab-side-card {
+  background: var(--paper-card);
+  border: 1.5px solid var(--line);
+  border-radius: 24px;
+  padding: 22px;
+  box-shadow: var(--shadow-soft);
+}
+
+.lucky-lab-stage-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.lucky-lab-canvas-frame {
+  width: 340px;
+  height: 340px;
+  max-width: 100%;
+  border-radius: 28px;
+  background: radial-gradient(circle at 36% 28%, #fffdf8 0%, #fbf7ec 62%, #efe5d1 100%);
+  border: 1.5px solid rgba(45, 106, 79, 0.16);
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 2px 10px rgba(255, 255, 255, 0.9);
+}
+
+.lucky-lab-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.lucky-lab-btn {
+  padding: 8px 16px;
+  border-radius: 99px;
+  background: var(--forest);
+  color: var(--paper-card);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lucky-lab-btn:hover {
+  background: var(--forest-deep);
+}
+
+.lucky-lab-hint {
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.lucky-lab-side-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.lucky-lab-section-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--forest-deep);
+}
+
+.lucky-lab-compare {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 12px;
+  padding: 16px 10px;
+  border-radius: 18px;
+  background: var(--paper-deep);
+}
+
+.lucky-lab-compare-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.lucky-lab-badge-frame {
+  width: 86px;
+  height: 86px;
+  border-radius: 26px;
+  background: radial-gradient(circle at 32% 28%, #ffffff 0%, #fbf7ec 62%, #efe6d3 100%);
+  border: 2px solid rgba(45, 106, 79, 0.24);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 10px 22px rgba(42, 37, 32, 0.14);
+}
+
+.lucky-lab-notes {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 760px) {
+  .lucky-lab-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* 克制的呼吸与眨眼微动效（仅 Lucky 萌宠） */
 @keyframes luckyBreath {
   0%,

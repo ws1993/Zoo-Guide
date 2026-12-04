@@ -1,8 +1,9 @@
 'use client';
 
-import { LuckyMascot } from '@/components/zoo/art';
+import { useState } from 'react';
+import { LuckyMascot3D } from '@/components/zoo/LuckyMascot3D';
 
-/** 右下角 Lucky 电子导览萌宠：默认收起气泡，点萌宠或换秘密时展开。 */
+/** 右下角 Lucky 电子导览萌宠：默认收起气泡，点萌宠或换秘密时展开并触发 3D 挥手。 */
 export function LuckyDock({
   text,
   bubbleOpen,
@@ -18,6 +19,18 @@ export function LuckyDock({
   onNextTip: () => void;
   onOpenAnimal: () => void;
 }) {
+  const [waveToken, setWaveToken] = useState(0);
+
+  const handleToggle = () => {
+    setWaveToken((n) => n + 1);
+    onToggleBubble();
+  };
+
+  const handleNextTip = () => {
+    setWaveToken((n) => n + 1);
+    onNextTip();
+  };
+
   return (
     <div className="lucky-dock">
       <div className={`lucky-bubble${bubbleOpen ? '' : ' hidden'}`} role="status">
@@ -29,7 +42,7 @@ export function LuckyDock({
         </div>
         <div>{text}</div>
         <div className="lucky-bubble-actions">
-          <button type="button" className="lucky-mini-btn" onClick={onNextTip}>
+          <button type="button" className="lucky-mini-btn" onClick={handleNextTip}>
             换个小秘密
           </button>
           <button type="button" className="lucky-mini-btn" onClick={onOpenAnimal}>
@@ -38,8 +51,8 @@ export function LuckyDock({
         </div>
       </div>
 
-      <button type="button" className="lucky-btn" aria-label="点击和 Lucky 导览萌宠互动" onClick={onToggleBubble}>
-        <LuckyMascot size={64} />
+      <button type="button" className="lucky-btn" aria-label="点击和 Lucky 导览萌宠互动" onClick={handleToggle}>
+        <LuckyMascot3D size={74} waveToken={waveToken} />
         <span className="lucky-name-pill">Lucky</span>
       </button>
     </div>
