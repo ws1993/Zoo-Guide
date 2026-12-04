@@ -1,0 +1,1899 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小小讲解员 · 动物卡片童声介绍交互原型</title>
+  <style>
+    /* 完整复用 Zoo-Guide「森屿手账 · 阳光博物画册」设计令牌 */
+    :root {
+      --paper: #f5f0e4;
+      --paper-card: #fbf7ec;
+      --paper-deep: #eae2d0;
+      --ink: #2a2520;
+      --ink-soft: #595146;
+      --ink-muted: #736a5d;
+      --forest: #2d6a4f;
+      --forest-soft: #e4f1e9;
+      --forest-deep: #1e4a36;
+      --amber: #c7691e;
+      --amber-soft: #fdf0e2;
+      --lake: #1f748a;
+      --lake-soft: #e3f2f6;
+      --berry: #b84a39;
+      --line: rgba(42, 37, 32, 0.11);
+      --line-strong: rgba(42, 37, 32, 0.2);
+      --shadow-card: 0 4px 16px rgba(42, 37, 32, 0.06), 0 1px 3px rgba(42, 37, 32, 0.05);
+      --shadow-float: 0 14px 36px rgba(42, 37, 32, 0.13), 0 3px 10px rgba(42, 37, 32, 0.06);
+      --r-xl: 24px;
+      --r-lg: 18px;
+      --r-md: 12px;
+      --r-sm: 8px;
+      --f-display: "PingFang SC", "HarmonyOS Sans SC", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
+      --f-body: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+
+      /* 童趣小讲解员扩展暖色令牌（与手账体系协调） */
+      --kid-cream: #fff6d9;
+      --kid-cream-border: #e5b84b;
+      --kid-cream-ink: #6e4707;
+      --kid-cream-accent: #e0911b;
+
+      --kid-peach: #ffefe5;
+      --kid-peach-border: #e7966e;
+      --kid-peach-ink: #7d3616;
+      --kid-peach-accent: #d96b38;
+
+      --kid-leaf: #eaf7e6;
+      --kid-leaf-border: #76b86a;
+      --kid-leaf-ink: #22542b;
+      --kid-leaf-accent: #3d8c4a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--f-body);
+      color: var(--ink);
+      background-color: var(--paper);
+      background-image:
+        radial-gradient(rgba(120, 96, 62, 0.08) 1px, transparent 1px),
+        linear-gradient(180deg, #f7f2e7 0%, #f1eadb 100%);
+      background-size: 22px 22px, 100% 100%;
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    /* 顶部画册条 */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 28px;
+      background: rgba(245, 240, 228, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: linear-gradient(145deg, #fff5d4 0%, #f8df9c 100%);
+      border: 1.5px solid rgba(199, 105, 30, 0.35);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 3px 0 rgba(199, 105, 30, 0.16);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: var(--f-display);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .proto-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 99px;
+      background: var(--forest-soft);
+      color: var(--forest-deep);
+      border: 1px solid rgba(45, 106, 79, 0.18);
+    }
+
+    .brand-sub {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .top-btn {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 99px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--forest-deep);
+      background: var(--forest-soft);
+      border: 1px solid rgba(45, 106, 79, 0.18);
+      transition: all 0.16s ease;
+    }
+
+    .top-btn:hover {
+      background: var(--forest);
+      color: var(--paper-card);
+    }
+
+    .top-btn.secondary {
+      background: var(--paper-card);
+      color: var(--ink-soft);
+      border-color: var(--line-strong);
+    }
+
+    .top-btn.secondary:hover {
+      background: var(--paper-deep);
+      color: var(--ink);
+    }
+
+    .top-btn.is-muted {
+      background: rgba(42, 37, 32, 0.06);
+      color: var(--ink-muted);
+      border-color: var(--line);
+    }
+
+    /* 主双栏布局 */
+    .workspace {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 24px 28px 56px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 390px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        padding: 18px 16px 48px;
+      }
+    }
+
+    /* 左侧预览舞台 */
+    .stage-panel {
+      background: var(--paper-card);
+      border: 1px solid var(--line);
+      border-radius: var(--r-xl);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .stage-header {
+      padding: 16px 22px;
+      background: linear-gradient(155deg, #e6f3ea 0%, var(--paper-card) 100%);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .stage-tabs {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 99px;
+      background: rgba(42, 37, 32, 0.06);
+      gap: 2px;
+    }
+
+    .stage-tab {
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      transition: all 0.18s ease;
+    }
+
+    .stage-tab.active {
+      background: var(--paper-card);
+      color: var(--forest-deep);
+      box-shadow: 0 2px 6px rgba(42, 37, 32, 0.08);
+    }
+
+    .stage-hint {
+      font-size: 12.5px;
+      color: var(--ink-soft);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stage-hint-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--forest);
+      display: inline-block;
+    }
+
+    /* 位置速览切换条 */
+    .placement-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 22px;
+      background: rgba(245, 240, 228, 0.55);
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+
+    .placement-strip-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-right: 4px;
+    }
+
+    .place-chip {
+      padding: 6px 13px;
+      border-radius: 99px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      background: var(--paper-card);
+      border: 1px solid var(--line-strong);
+      transition: all 0.16s ease;
+    }
+
+    .place-chip:hover {
+      border-color: var(--forest);
+      color: var(--forest-deep);
+    }
+
+    .place-chip.active {
+      background: var(--forest);
+      color: var(--paper-card);
+      border-color: var(--forest);
+      box-shadow: 0 2px 8px rgba(45, 106, 79, 0.22);
+    }
+
+    .stage-canvas {
+      padding: 26px 24px 30px;
+      min-height: 460px;
+    }
+
+    /* 单卡细看视图 */
+    .focus-wrap {
+      max-width: 440px;
+      margin: 8px auto 0;
+    }
+
+    .animal-switcher {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .animal-pill {
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      background: rgba(42, 37, 32, 0.05);
+      border: 1px solid transparent;
+      transition: all 0.16s ease;
+    }
+
+    .animal-pill:hover {
+      background: rgba(42, 37, 32, 0.09);
+    }
+
+    .animal-pill.active {
+      background: var(--amber-soft);
+      color: #8a4510;
+      border-color: rgba(199, 105, 30, 0.35);
+    }
+
+    /* 多卡图鉴视图 */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 16px;
+    }
+
+    /* ============================================================
+       高度还原 Zoo-Guide 现有 AnimalCard 样式（cards.css + audio.css）
+       ============================================================ */
+    .acard {
+      position: relative;
+      overflow: visible;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 13px;
+      border-radius: var(--r-lg);
+      background: linear-gradient(145deg, #fbf7ec 0%, #f6efe0 100%);
+      border: 1.5px solid rgba(120, 96, 62, 0.24);
+      box-shadow: 0 2px 8px rgba(42, 37, 32, 0.04);
+      text-align: left;
+      width: 100%;
+      transition: transform 0.2s ease-out, box-shadow 0.2s ease-out, border-color 0.2s ease-out;
+    }
+
+    .acard::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: 13px;
+      border: 1px dashed rgba(120, 96, 62, 0.22);
+      pointer-events: none;
+    }
+
+    .acard:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(42, 37, 32, 0.09);
+      border-color: var(--ac-accent, var(--forest));
+    }
+
+    .acard.is-kid-playing {
+      border-color: var(--kid-active-border, var(--kid-cream-border));
+      box-shadow: 0 10px 26px rgba(224, 145, 27, 0.16);
+    }
+
+    .acard-main {
+      display: grid;
+      grid-template-columns: 104px minmax(0, 1fr);
+      gap: 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .animal-art-frame {
+      position: relative;
+      width: 104px;
+      height: 104px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--paper-deep);
+      flex-shrink: 0;
+      box-shadow: inset 0 0 0 1px rgba(42, 37, 32, 0.08);
+    }
+
+    .animal-art-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s ease-out;
+    }
+
+    .acard:hover .animal-art-frame img {
+      transform: scale(1.05);
+    }
+
+    .acard.is-kid-playing .animal-art-frame {
+      box-shadow: 0 0 0 2.5px var(--kid-active-border, var(--kid-cream-border));
+    }
+
+    .acard-body {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .acard-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .acard-name {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .acard-swatch {
+      display: inline-flex;
+      gap: 3px;
+      align-items: center;
+    }
+
+    .acard-swatch i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: block;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .acard-tag {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ac-accent, var(--forest));
+    }
+
+    .acard-intro {
+      font-size: 13px;
+      color: var(--ink-soft);
+      line-height: 1.48;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .acard-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .mini-pill {
+      font-size: 11.5px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: rgba(42, 37, 32, 0.06);
+      color: var(--ink-soft);
+      font-weight: 500;
+    }
+
+    .mini-pill.status {
+      background: var(--amber-soft);
+      color: #8a4510;
+    }
+
+    /* 原有语音按钮行 */
+    .audio-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .audio-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 29px;
+      padding: 0 10px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--forest-deep);
+      background: var(--forest-soft);
+      border: 1px solid rgba(45, 106, 79, 0.16);
+      transition: all 0.16s ease-out;
+    }
+
+    .audio-btn:hover {
+      background: var(--forest);
+      color: var(--paper-card);
+      border-color: transparent;
+    }
+
+    .audio-btn.is-playing {
+      background: var(--forest);
+      color: var(--paper-card);
+      border-color: transparent;
+    }
+
+    .audio-btn-call {
+      background: var(--amber-soft);
+      color: #8d4610;
+      border-color: rgba(199, 105, 30, 0.22);
+    }
+
+    .audio-btn-call:hover,
+    .audio-btn-call.is-playing {
+      background: var(--amber);
+      color: #fff8ef;
+      border-color: transparent;
+    }
+
+    /* ============================================================
+       新增功能：小朋友语音介绍（3 种位置 × 3 种童趣主题）
+       ============================================================ */
+
+    /* 主题变量映射 */
+    .theme-cream {
+      --kv-bg: var(--kid-cream);
+      --kv-bg-hover: #ffefc2;
+      --kv-border: var(--kid-cream-border);
+      --kv-ink: var(--kid-cream-ink);
+      --kv-accent: var(--kid-cream-accent);
+      --kv-bubble: #fffbf0;
+      --kid-active-border: var(--kid-cream-border);
+    }
+
+    .theme-leaf {
+      --kv-bg: var(--kid-leaf);
+      --kv-bg-hover: #dcf2d6;
+      --kv-border: var(--kid-leaf-border);
+      --kv-ink: var(--kid-leaf-ink);
+      --kv-accent: var(--kid-leaf-accent);
+      --kv-bubble: #f4fbf2;
+      --kid-active-border: var(--kid-leaf-border);
+    }
+
+    .theme-peach {
+      --kv-bg: var(--kid-peach);
+      --kv-bg-hover: #ffe2d1;
+      --kv-border: var(--kid-peach-border);
+      --kv-ink: var(--kid-peach-ink);
+      --kv-accent: var(--kid-peach-accent);
+      --kv-bubble: #fff7f2;
+      --kid-active-border: var(--kid-peach-border);
+    }
+
+    /* 位置 A：底部「小小讲解员」手账语音条 */
+    .kid-bar {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 11px;
+      border-radius: 13px;
+      background: var(--kv-bg);
+      border: 1.5px dashed var(--kv-border);
+      color: var(--kv-ink);
+      width: 100%;
+      text-align: left;
+      transition: transform 0.16s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .kid-bar:hover {
+      background: var(--kv-bg-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(42, 37, 32, 0.07);
+    }
+
+    .kid-bar:active {
+      transform: scale(0.985);
+    }
+
+    .kid-bar.is-playing {
+      border-style: solid;
+      box-shadow: 0 4px 14px rgba(224, 145, 27, 0.2);
+    }
+
+    .kid-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1.5px solid var(--kv-border);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 0 rgba(42, 37, 32, 0.06);
+      transition: transform 0.2s ease;
+    }
+
+    .kid-bar.is-playing .kid-avatar {
+      animation: kidBob 0.9s ease-in-out infinite;
+    }
+
+    @keyframes kidBob {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-2.5px) rotate(4deg); }
+    }
+
+    .kid-bar-text {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .kid-bar-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--kv-ink);
+    }
+
+    .kid-role-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(42, 37, 32, 0.1);
+      color: var(--kv-ink);
+    }
+
+    .kid-bar-sub {
+      font-size: 12px;
+      color: var(--ink-soft);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kid-play-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 99px;
+      background: var(--kv-accent);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+      box-shadow: 0 2px 0 rgba(42, 37, 32, 0.14);
+    }
+
+    /* 位置 B：融入语音按钮行（第 3 颗童趣胶囊） */
+    .audio-btn-kid {
+      background: var(--kv-bg);
+      color: var(--kv-ink);
+      border: 1.5px dashed var(--kv-border);
+      padding: 0 11px 0 6px;
+      gap: 5px;
+    }
+
+    .audio-btn-kid:hover {
+      background: var(--kv-accent);
+      color: #ffffff;
+      border-style: solid;
+      border-color: var(--kv-accent);
+    }
+
+    .audio-btn-kid.is-playing {
+      background: var(--kv-accent);
+      color: #ffffff;
+      border-style: solid;
+      border-color: var(--kv-accent);
+    }
+
+    .mini-avatar-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    /* 位置 C：照片角标「小奶音贴纸」 */
+    .art-kid-sticker {
+      position: absolute;
+      right: 5px;
+      bottom: 5px;
+      z-index: 3;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px 4px 5px;
+      border-radius: 99px;
+      background: var(--kv-bg);
+      color: var(--kv-ink);
+      border: 1.5px solid var(--kv-border);
+      font-size: 11px;
+      font-weight: 700;
+      box-shadow: 0 3px 10px rgba(42, 37, 32, 0.22);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.16s ease;
+    }
+
+    .art-kid-sticker:hover {
+      transform: scale(1.06) rotate(-2deg);
+      background: var(--kv-accent);
+      color: #ffffff;
+      border-color: #ffffff;
+    }
+
+    .art-kid-sticker.is-playing {
+      background: var(--kv-accent);
+      color: #ffffff;
+      border-color: #ffffff;
+      animation: stickerPulse 1.4s ease-in-out infinite;
+    }
+
+    @keyframes stickerPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(224, 145, 27, 0.45); }
+      60% { box-shadow: 0 0 0 7px rgba(224, 145, 27, 0); }
+    }
+
+    /* 声波小豆子动画 */
+    .wave-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 2.5px;
+      height: 13px;
+    }
+
+    .wave-dots i {
+      width: 3px;
+      height: 5px;
+      border-radius: 99px;
+      background: currentColor;
+      display: block;
+      animation: waveBounce 0.72s ease-in-out infinite;
+    }
+
+    .wave-dots i:nth-child(2) { animation-delay: 0.14s; }
+    .wave-dots i:nth-child(3) { animation-delay: 0.28s; }
+    .wave-dots i:nth-child(4) { animation-delay: 0.42s; }
+
+    @keyframes waveBounce {
+      0%, 100% { height: 4px; opacity: 0.7; }
+      50% { height: 13px; opacity: 1; }
+    }
+
+    /* 播放时展开的童趣对话气泡（带逐字高亮 + 进度条） */
+    .kid-bubble {
+      position: relative;
+      z-index: 1;
+      padding: 10px 12px 9px;
+      border-radius: 13px;
+      background: var(--kv-bubble);
+      border: 1.5px solid var(--kv-border);
+      box-shadow: 0 4px 12px rgba(42, 37, 32, 0.05);
+      animation: bubblePop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes bubblePop {
+      from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .kid-bubble-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--kv-ink);
+    }
+
+    .kid-bubble-speaker {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .kid-bubble-text {
+      font-size: 13.5px;
+      line-height: 1.62;
+      color: var(--ink);
+    }
+
+    .kid-bubble-text .spoken {
+      color: var(--kv-ink);
+      background: linear-gradient(180deg, transparent 58%, rgba(229, 184, 75, 0.35) 58%);
+      border-radius: 2px;
+    }
+
+    .kid-bubble-progress {
+      margin-top: 8px;
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(42, 37, 32, 0.08);
+      overflow: hidden;
+    }
+
+    .kid-bubble-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      background: var(--kv-accent);
+      transition: width 0.12s linear;
+    }
+
+    /* 方案说明小注脚 */
+    .stage-note {
+      margin-top: 22px;
+      padding: 13px 16px;
+      border-radius: var(--r-md);
+      background: rgba(245, 240, 228, 0.72);
+      border: 1px dashed var(--line-strong);
+      font-size: 12.5px;
+      color: var(--ink-soft);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .stage-note strong {
+      color: var(--ink);
+    }
+
+    /* ============================================================
+       右侧可配置调整面板
+       ============================================================ */
+    .config-panel {
+      background: var(--paper-card);
+      border: 1px solid var(--line);
+      border-radius: var(--r-xl);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      position: sticky;
+      top: 82px;
+    }
+
+    .config-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(155deg, #fdf0e2 0%, var(--paper-card) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .config-head h2 {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .config-head span {
+      font-size: 11.5px;
+      color: #8a4510;
+      background: rgba(199, 105, 30, 0.12);
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-weight: 600;
+    }
+
+    .config-body {
+      padding: 16px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-height: calc(100vh - 150px);
+      overflow-y: auto;
+    }
+
+    .cfg-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cfg-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .cfg-label small {
+      font-weight: 500;
+      color: var(--ink-muted);
+      font-size: 11.5px;
+    }
+
+    .seg-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .seg-btn {
+      padding: 8px 6px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      background: rgba(42, 37, 32, 0.04);
+      border: 1.5px solid transparent;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn:hover {
+      background: rgba(42, 37, 32, 0.08);
+    }
+
+    .seg-btn.active {
+      background: var(--forest-soft);
+      color: var(--forest-deep);
+      border-color: var(--forest);
+    }
+
+    .swatch-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .theme-card-btn {
+      padding: 8px 8px;
+      border-radius: 11px;
+      border: 1.5px solid var(--line);
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      transition: all 0.16s ease;
+    }
+
+    .theme-card-btn .dot {
+      width: 24px;
+      height: 14px;
+      border-radius: 99px;
+      border: 1.5px dashed rgba(0, 0, 0, 0.25);
+    }
+
+    .theme-card-btn.active {
+      border-color: var(--forest);
+      color: var(--forest-deep);
+      box-shadow: 0 2px 8px rgba(45, 106, 79, 0.14);
+    }
+
+    .cfg-input,
+    .cfg-textarea {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--line-strong);
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .cfg-input:focus,
+    .cfg-textarea:focus {
+      border-color: var(--forest);
+    }
+
+    .cfg-textarea {
+      resize: vertical;
+      min-height: 82px;
+      line-height: 1.55;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: rgba(42, 37, 32, 0.035);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-soft);
+    }
+
+    .switch {
+      position: relative;
+      width: 38px;
+      height: 22px;
+      border-radius: 99px;
+      background: rgba(42, 37, 32, 0.2);
+      transition: background 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform 0.18s ease;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    .switch.on {
+      background: var(--forest);
+    }
+
+    .switch.on::after {
+      transform: translateX(16px);
+    }
+
+    .slider-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .slider-box {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(42, 37, 32, 0.035);
+    }
+
+    .slider-box input[type="range"] {
+      width: 100%;
+      margin-top: 6px;
+      accent-color: var(--forest);
+    }
+
+    .cfg-footer {
+      display: flex;
+      gap: 8px;
+      padding-top: 4px;
+    }
+
+    .primary-btn {
+      flex: 1;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--forest);
+      color: var(--paper-card);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.16s ease;
+    }
+
+    .primary-btn:hover {
+      background: var(--forest-deep);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      padding: 10px 18px;
+      border-radius: 99px;
+      background: var(--ink);
+      color: var(--paper-card);
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 60;
+      box-shadow: var(--shadow-float);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge" aria-hidden="true">
+        <!-- 手绘风小小话筒与耳朵徽章 -->
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <rect x="8.5" y="3.5" width="7" height="10.5" rx="3.5" fill="#E0911B" stroke="#6E4707" stroke-width="1.6"/>
+          <path d="M5.5 10.8C5.5 14.3 8.4 17 12 17C15.6 17 18.5 14.3 18.5 10.8" stroke="#6E4707" stroke-width="1.7" stroke-linecap="round"/>
+          <path d="M12 17V20.5M9 20.5H15" stroke="#6E4707" stroke-width="1.7" stroke-linecap="round"/>
+          <circle cx="18.8" cy="5.2" r="1.4" fill="#D96B38"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">
+          小小讲解员 · 动物卡片童声介绍原型
+          <span class="proto-pill">仅样式与交互预览 · 未改项目代码</span>
+        </div>
+        <div class="brand-sub">沿用 Lucky 动物园「森屿手账」博物邮票卡面，支持切换摆放位置、童趣风格、小朋友口吻与实时试听</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="muteToggleBtn" class="top-btn" type="button">
+        <span id="muteLabel">声音已开（可试听）</span>
+      </button>
+      <button id="resetBtn" class="top-btn secondary" type="button">恢复默认</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- 左侧：真实动物卡片预览舞台 -->
+    <section class="stage-panel">
+      <div class="stage-header">
+        <div class="stage-tabs" role="tablist">
+          <button class="stage-tab active" data-view="focus" type="button">单卡细看</button>
+          <button class="stage-tab" data-view="gallery" type="button">图鉴多卡并排</button>
+        </div>
+        <div class="stage-hint">
+          <span class="stage-hint-dot"></span>
+          点击卡片里的「小小讲解员」按钮，直接听小朋友介绍
+        </div>
+      </div>
+
+      <div class="placement-strip">
+        <span class="placement-strip-label">快捷对比摆放位置：</span>
+        <button class="place-chip active" data-place="bottom-bar" type="button">位置 A · 底部手账语音条（推荐）</button>
+        <button class="place-chip" data-place="audio-row" type="button">位置 B · 语音按钮区第 3 颗</button>
+        <button class="place-chip" data-place="art-badge" type="button">位置 C · 照片角标贴纸</button>
+      </div>
+
+      <div class="stage-canvas" id="stageCanvas"></div>
+    </section>
+
+    <!-- 右侧：实时配置调整面板 -->
+    <aside class="config-panel">
+      <div class="config-head">
+        <h2>页面配置调整</h2>
+        <span>实时生效</span>
+      </div>
+      <div class="config-body">
+        <div class="cfg-group">
+          <div class="cfg-label">1. 卡片内摆放位置 <small>3 种布局</small></div>
+          <div class="seg-grid" id="placeSeg">
+            <button class="seg-btn active" data-place="bottom-bar" type="button">底部语音条</button>
+            <button class="seg-btn" data-place="audio-row" type="button">并排第3钮</button>
+            <button class="seg-btn" data-place="art-badge" type="button">照片角贴纸</button>
+          </div>
+        </div>
+
+        <div class="cfg-group">
+          <div class="cfg-label">2. 童趣手账配色 <small>贴合暖纸卡面</small></div>
+          <div class="swatch-row" id="themeSeg">
+            <button class="theme-card-btn active" data-theme="cream" type="button">
+              <span class="dot" style="background:#fff6d9;border-color:#e5b84b;"></span>
+              奶油手账
+            </button>
+            <button class="theme-card-btn" data-theme="leaf" type="button">
+              <span class="dot" style="background:#eaf7e6;border-color:#76b86a;"></span>
+              嫩叶贴纸
+            </button>
+            <button class="theme-card-btn" data-theme="peach" type="button">
+              <span class="dot" style="background:#ffefe5;border-color:#e7966e;"></span>
+              蜜桃磁带
+            </button>
+          </div>
+        </div>
+
+        <div class="cfg-group">
+          <div class="cfg-label">3. 小朋友口吻风格 <small>一键换脚本</small></div>
+          <div class="seg-grid" id="toneSeg">
+            <button class="seg-btn active" data-tone="curious" type="button">6岁好奇宝宝</button>
+            <button class="seg-btn" data-tone="whisper" type="button">5岁悄悄话</button>
+            <button class="seg-btn" data-tone="scout" type="button">8岁小观察家</button>
+          </div>
+        </div>
+
+        <div class="cfg-group">
+          <div class="cfg-label">4. 小讲解员徽章与按钮文案</div>
+          <div class="seg-grid" id="avatarSeg">
+            <button class="seg-btn active" data-avatar="panda" type="button">小熊猫耳朵</button>
+            <button class="seg-btn" data-avatar="sun" type="button">手绘小太阳</button>
+            <button class="seg-btn" data-avatar="hat" type="button">小小探险帽</button>
+          </div>
+          <input id="btnLabelInput" class="cfg-input" type="text" value="听小朋友讲" maxlength="10" placeholder="输入按钮文案，如：小奶音介绍" />
+        </div>
+
+        <div class="cfg-group">
+          <div class="cfg-label">5. 播放表现与童声参数</div>
+          <button id="bubbleToggle" class="toggle-row" type="button">
+            <span>播放时展开「逐字跟读」对话气泡</span>
+            <span class="switch on" id="bubbleSwitch"></span>
+          </button>
+          <div class="slider-row">
+            <div class="slider-box">
+              <div class="cfg-label">童声音调 <small id="pitchVal">1.45</small></div>
+              <input id="pitchRange" type="range" min="1.0" max="1.8" step="0.05" value="1.45" />
+            </div>
+            <div class="slider-box">
+              <div class="cfg-label">说话语速 <small id="rateVal">1.00x</small></div>
+              <input id="rateRange" type="range" min="0.8" max="1.3" step="0.05" value="1.00" />
+            </div>
+          </div>
+        </div>
+
+        <div class="cfg-group">
+          <div class="cfg-label">
+            6. 当前动物介绍文案
+            <small id="editingAnimalName">正在编辑：大熊猫</small>
+          </div>
+          <textarea id="scriptInput" class="cfg-textarea" placeholder="写一段小朋友口吻的动物介绍，改完直接点卡片试听..."></textarea>
+        </div>
+
+        <div class="cfg-footer">
+          <button id="copyConfigBtn" class="primary-btn" type="button">复制当前配置 JSON</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // 真实复用 Zoo-Guide 物种数据与图片路径
+    const ANIMALS = [
+      {
+        id: 'panda',
+        name: '大熊猫',
+        en: 'Giant Panda',
+        zoneAccent: '#3B7A57',
+        cls: '哺乳纲',
+        dietType: '草食',
+        status: '国家一级',
+        palette: ['#2E2B26', '#6F8245', '#D4A544'],
+        tag: '国宝竹林团子',
+        intro: '圆滚滚的黑白团子，一天里大半时间都在咔嚓咔嚓啃竹子。',
+        img: '../web/public/assets/animals/panda.jpg',
+        scripts: {
+          curious: '哇！你看这只圆滚滚的黑白大团子！它每天最忙的事就是咔嚓咔嚓啃竹子，手里还偷偷多长了一根小拇指，拿竹竿可稳啦！',
+          whisper: '嘘——悄悄告诉你哦，大熊猫其实本来属于爱吃肉的小队，可它偏偏最爱脆脆的嫩竹笋，一天能吃掉好多好多呢！',
+          scout: '小小观察家发现啦！注意看大熊猫的前爪，它用一根特别的“伪拇指”紧紧抓着竹子，像我们握铅笔一样厉害！'
+        }
+      },
+      {
+        id: 'redpanda',
+        name: '小熊猫',
+        en: 'Red Panda',
+        zoneAccent: '#B9542C',
+        cls: '哺乳纲',
+        dietType: '杂食',
+        status: '国家二级',
+        palette: ['#B9542C', '#2E2B26', '#D49A42'],
+        tag: '九节毛绒尾',
+        intro: '披着火红栗色外套，九节环纹大尾巴像一把蓬松的大刷子。',
+        img: '../web/public/assets/animals/red_panda.jpg',
+        scripts: {
+          curious: '快看快看！红棕色的毛毛大尾巴一圈一圈的，像一把超级软的大刷子！冬天冷的时候，它还会把尾巴卷起来当围巾盖住小脸蛋！',
+          whisper: '偷偷告诉你一个小秘密：小熊猫可不是大熊猫的小宝宝哦，它们是住在同一片竹林里的好邻居，它还超级爱吃甜苹果！',
+          scout: '今天我们数一数它的尾巴吧！小熊猫尾巴上有九节环纹，爬上高高树枝的时候，这条大尾巴就是它的平衡小帮手！'
+        }
+      },
+      {
+        id: 'southtiger',
+        name: '华南虎',
+        en: 'South China Tiger',
+        zoneAccent: '#C7622B',
+        cls: '哺乳纲',
+        dietType: '肉食',
+        status: '国家一级',
+        palette: ['#C8622E', '#2E2B26', '#D9A143'],
+        tag: '珍稀中国大猫',
+        intro: '中国特有的珍贵老虎，条纹粗犷醒目，眼神威风凛凛。',
+        img: '../web/public/assets/animals/southtiger.jpg',
+        scripts: {
+          curious: '哇塞，好威风的中国大猫！你看它额头上是不是写着一个大大的“王”字？而且它脚底有软软的肉垫，走路一点声音都没有！',
+          whisper: '悄悄看它身上的黑条纹吧，世界上没有两只小老虎的花纹长得一模一样，就像我们每个小朋友独一无二的小指纹！',
+          scout: '观察任务来啦！华南虎是我们中国特有的珍稀大猫，仔细看它粗粗的条纹，在山林光影里能帮它把自己藏得好好的！'
+        }
+      },
+      {
+        id: 'goldenpheasant',
+        name: '红腹锦鸡',
+        en: 'Golden Pheasant',
+        zoneAccent: '#B85437',
+        cls: '鸟纲',
+        dietType: '杂食',
+        status: '国家二级',
+        palette: ['#C8422C', '#D8A236', '#2E2B26'],
+        tag: '林间小凤凰',
+        intro: '身披金红锦缎礼服的优雅鸟先生，拖着长长尾羽在竹林里闪闪发光。',
+        img: '../web/public/assets/animals/goldenpheasant.jpg',
+        scripts: {
+          curious: '哇！这只鸟先生穿了一件金灿灿、红彤彤的小斗篷！走起路来拖着长长的彩尾巴，在太阳底下亮晶晶的！',
+          whisper: '我听说呀，古代故事里漂漂亮亮的小凤凰，好多人都猜是照着红腹锦鸡画出来的呢，是不是超级神奇？',
+          scout: '快看红腹锦鸡脖子后面那圈金色小披肩！它喜欢在竹林灌丛里散步找浆果和小虫子吃，遇到它要轻轻走哦！'
+        }
+      }
+    ];
+
+    const TONE_META = {
+      curious: { badge: '6岁小导游', speaker: 'Lucky 小导游（6岁）' },
+      whisper: { badge: '悄悄话', speaker: '软萌小饲养员（5岁）' },
+      scout: { badge: '小观察家', speaker: '森林小观察家（8岁）' }
+    };
+
+    const PLACE_NOTES = {
+      'bottom-bar': '<strong>位置 A · 底部手账语音条：</strong>独立占卡片下方一行，视觉上像手账里贴的一张暖色小便签，不挤占原有「读名字 / 听叫声」，童趣识别度最高，适合做核心亮点功能。',
+      'audio-row': '<strong>位置 B · 语音按钮区第 3 颗：</strong>与「读名字」「听叫声」并排在同一行，不增加默认卡片高度，点击后再轻柔展开小朋友对话气泡，适合图鉴列表保持紧凑。',
+      'art-badge': '<strong>位置 C · 照片角标贴纸：</strong>贴在动物照片右下角，像一枚可以戳一戳的有声小贴纸，视觉最灵动；点击播放时照片外圈亮起暖色描边并弹出对话气泡。'
+    };
+
+    const state = {
+      view: 'focus', // 'focus' | 'gallery'
+      selectedAnimalId: 'panda',
+      placement: 'bottom-bar', // 'bottom-bar' | 'audio-row' | 'art-badge'
+      theme: 'cream', // 'cream' | 'leaf' | 'peach'
+      tone: 'curious', // 'curious' | 'whisper' | 'scout'
+      avatar: 'panda', // 'panda' | 'sun' | 'hat'
+      btnLabel: '听小朋友讲',
+      showBubble: true,
+      pitch: 1.45,
+      rate: 1.0,
+      muted: false,
+      customScripts: {}, // key: `${animalId}:${tone}`
+      playing: null // { type: 'kid' | 'name' | 'call', animalId: string, progress: number }
+    };
+
+    let progressTimer = null;
+
+    function getScript(animalId) {
+      const key = `${animalId}:${state.tone}`;
+      if (state.customScripts[key] !== undefined) return state.customScripts[key];
+      const animal = ANIMALS.find(a => a.id === animalId);
+      return animal ? animal.scripts[state.tone] : '';
+    }
+
+    function avatarSvg(type, size = 20) {
+      if (type === 'sun') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="5.2" fill="#F4B942" stroke="#6E4707" stroke-width="1.5"/>
+          <path d="M12 2.5V4.8M12 19.2V21.5M2.5 12H4.8M19.2 12H21.5M5.3 5.3L6.9 6.9M17.1 17.1L18.7 18.7M18.7 5.3L17.1 6.9M6.9 17.1L5.3 18.7" stroke="#E0911B" stroke-width="1.7" stroke-linecap="round"/>
+          <circle cx="10.4" cy="11.4" r="0.8" fill="#6E4707"/><circle cx="13.6" cy="11.4" r="0.8" fill="#6E4707"/>
+          <path d="M10.4 13.6C11 14.3 13 14.3 13.6 13.6" stroke="#6E4707" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (type === 'hat') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+          <path d="M5 14C5 9.8 8.1 6.8 12 6.8C15.9 6.8 19 9.8 19 14H5Z" fill="#76B86A" stroke="#22542B" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M2.8 14.4C6.5 13.5 17.5 13.5 21.2 14.4C21.8 14.6 21.8 15.8 21 16C16.8 17 7.2 17 3 16C2.2 15.8 2.2 14.6 2.8 14.4Z" fill="#E5B84B" stroke="#6E4707" stroke-width="1.4"/>
+          <circle cx="12" cy="10.8" r="1.4" fill="#FFF6D9"/>
+        </svg>`;
+      }
+      // panda (Lucky 小熊猫耳朵)
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+        <circle cx="6.8" cy="7.5" r="3" fill="#D96B38" stroke="#6E4707" stroke-width="1.4"/>
+        <circle cx="17.2" cy="7.5" r="3" fill="#D96B38" stroke="#6E4707" stroke-width="1.4"/>
+        <ellipse cx="12" cy="13.2" rx="7.2" ry="6.2" fill="#FFF8EC" stroke="#6E4707" stroke-width="1.5"/>
+        <circle cx="9.6" cy="12.5" r="1.1" fill="#2A2520"/>
+        <circle cx="14.4" cy="12.5" r="1.1" fill="#2A2520"/>
+        <circle cx="7.4" cy="14.3" r="1.2" fill="#F4A582" opacity="0.75"/>
+        <circle cx="16.6" cy="14.3" r="1.2" fill="#F4A582" opacity="0.75"/>
+        <path d="M10.6 15.1C11.3 15.9 12.7 15.9 13.4 15.1" stroke="#6E4707" stroke-width="1.3" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    function playIconSvg(size = 12) {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 16 16" fill="currentColor"><path d="M4.2 3.1a1 1 0 0 1 1.5-.86l7.2 4.4a1 1 0 0 1 0 1.72l-7.2 4.4a1 1 0 0 1-1.5-.86V3.1Z"/></svg>`;
+    }
+
+    function stopIconSvg(size = 11) {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 16 16" fill="currentColor"><rect x="3.5" y="3.5" width="9" height="9" rx="2"/></svg>`;
+    }
+
+    function speakerIconSvg() {
+      return `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>`;
+    }
+
+    function callIconSvg() {
+      return `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10v4M6 7v10M10 4v16M14 8v8M18 6v12M22 10v4"/></svg>`;
+    }
+
+    function stopAllAudio() {
+      if (progressTimer) {
+        clearInterval(progressTimer);
+        progressTimer = null;
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      state.playing = null;
+      renderStage();
+    }
+
+    function speakText(text, { pitch, rate, durationMs, onEnd }) {
+      const startAt = Date.now();
+      let finished = false;
+      const done = () => {
+        if (finished) return;
+        finished = true;
+        if (progressTimer) {
+          clearInterval(progressTimer);
+          progressTimer = null;
+        }
+        onEnd();
+      };
+
+      // 进度与逐字高亮计时器（无论系统是否装了中文语音包都能流畅演示）
+      progressTimer = setInterval(() => {
+        if (!state.playing) {
+          clearInterval(progressTimer);
+          progressTimer = null;
+          return;
+        }
+        const elapsed = Date.now() - startAt;
+        const pct = Math.min(1, elapsed / durationMs);
+        state.playing.progress = pct;
+        updatePlayingVisuals();
+        if (pct >= 1 && !('speechSynthesis' in window && window.speechSynthesis.speaking)) {
+          done();
+        }
+      }, 90);
+
+      if (!state.muted && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'zh-CN';
+        utter.pitch = pitch;
+        utter.rate = rate;
+        const voices = window.speechSynthesis.getVoices();
+        const zhVoice = voices.find(v => /zh|chinese|mandarin/i.test(v.lang)) || voices[0];
+        if (zhVoice) utter.voice = zhVoice;
+        utter.onend = () => {
+          if (state.playing) {
+            state.playing.progress = 1;
+            updatePlayingVisuals();
+          }
+          setTimeout(done, 240);
+        };
+        utter.onerror = () => {
+          // 浏览器策略或无语音时保留视觉演示走完
+        };
+        window.speechSynthesis.speak(utter);
+      } else {
+        setTimeout(done, durationMs + 180);
+      }
+    }
+
+    function togglePlay(type, animalId) {
+      if (state.playing && state.playing.type === type && state.playing.animalId === animalId) {
+        stopAllAudio();
+        return;
+      }
+      stopAllAudio();
+
+      const animal = ANIMALS.find(a => a.id === animalId);
+      if (!animal) return;
+
+      state.playing = { type, animalId, progress: 0 };
+      renderStage();
+
+      if (type === 'kid') {
+        const text = getScript(animalId);
+        const estMs = Math.max(3200, (text.length * 165) / state.rate);
+        speakText(text, {
+          pitch: state.pitch,
+          rate: state.rate,
+          durationMs: estMs,
+          onEnd: () => {
+            state.playing = null;
+            renderStage();
+          }
+        });
+      } else if (type === 'name') {
+        speakText(`${animal.name}，${animal.en}`, {
+          pitch: 1.0,
+          rate: 0.95,
+          durationMs: 2200,
+          onEnd: () => {
+            state.playing = null;
+            renderStage();
+          }
+        });
+      } else if (type === 'call') {
+        showToast(`模拟播放「${animal.name}」的叫声（与童声介绍互斥）`);
+        speakText('', {
+          pitch: 1.0,
+          rate: 1.0,
+          durationMs: 1800,
+          onEnd: () => {
+            state.playing = null;
+            renderStage();
+          }
+        });
+      }
+    }
+
+    function updatePlayingVisuals() {
+      if (!state.playing || state.playing.type !== 'kid') return;
+      const bubble = document.querySelector(`[data-kid-bubble="${state.playing.animalId}"]`);
+      if (!bubble) return;
+      const text = getScript(state.playing.animalId);
+      const cut = Math.floor(text.length * state.playing.progress);
+      const textEl = bubble.querySelector('.kid-bubble-text');
+      const fillEl = bubble.querySelector('.kid-bubble-fill');
+      if (textEl) {
+        textEl.innerHTML = `<span class="spoken">${escapeHtml(text.slice(0, cut))}</span>${escapeHtml(text.slice(cut))}`;
+      }
+      if (fillEl) {
+        fillEl.style.width = `${Math.round(state.playing.progress * 100)}%`;
+      }
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function renderCardHtml(animal) {
+      const isKidPlaying = state.playing?.type === 'kid' && state.playing.animalId === animal.id;
+      const isNamePlaying = state.playing?.type === 'name' && state.playing.animalId === animal.id;
+      const isCallPlaying = state.playing?.type === 'call' && state.playing.animalId === animal.id;
+      const script = getScript(animal.id);
+      const toneMeta = TONE_META[state.tone];
+      const label = state.btnLabel.trim() || '听小朋友讲';
+      const estSec = Math.max(4, Math.round((script.length * 0.165) / state.rate));
+
+      const waveHtml = `<span class="wave-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>`;
+
+      // 位置 C：照片角标贴纸
+      const artBadgeHtml = state.placement === 'art-badge' ? `
+        <button type="button"
+          class="art-kid-sticker${isKidPlaying ? ' is-playing' : ''}"
+          data-action="play-kid" data-id="${animal.id}"
+          title="点击听小朋友介绍${animal.name}">
+          ${isKidPlaying ? waveHtml : avatarSvg(state.avatar, 16)}
+          <span>${isKidPlaying ? '讲着呢' : label.slice(0, 4)}</span>
+        </button>
+      ` : '';
+
+      // 位置 B：语音按钮区第 3 颗
+      const audioRowKidBtn = state.placement === 'audio-row' ? `
+        <button type="button"
+          class="audio-btn audio-btn-kid${isKidPlaying ? ' is-playing' : ''}"
+          data-action="play-kid" data-id="${animal.id}">
+          <span class="mini-avatar-dot">${avatarSvg(state.avatar, 15)}</span>
+          ${isKidPlaying ? waveHtml : ''}
+          <span>${isKidPlaying ? '停一下' : escapeHtml(label)}</span>
+        </button>
+      ` : '';
+
+      // 位置 A：底部手账语音条
+      const bottomBarHtml = state.placement === 'bottom-bar' ? `
+        <button type="button"
+          class="kid-bar${isKidPlaying ? ' is-playing' : ''}"
+          data-action="play-kid" data-id="${animal.id}">
+          <span class="kid-avatar">${avatarSvg(state.avatar, 22)}</span>
+          <span class="kid-bar-text">
+            <span class="kid-bar-top">
+              <span>${escapeHtml(label)}</span>
+              <span class="kid-role-tag">${toneMeta.badge}</span>
+            </span>
+            <span class="kid-bar-sub">“${escapeHtml(script)}”</span>
+          </span>
+          <span class="kid-play-pill">
+            ${isKidPlaying ? `${waveHtml}<span>停</span>` : `${playIconSvg(11)}<span>${estSec}″</span>`}
+          </span>
+        </button>
+      ` : '';
+
+      // 播放时展开的童趣对话气泡
+      const bubbleHtml = (isKidPlaying && state.showBubble) ? `
+        <div class="kid-bubble" data-kid-bubble="${animal.id}">
+          <div class="kid-bubble-head">
+            <span class="kid-bubble-speaker">
+              ${avatarSvg(state.avatar, 16)}
+              <span>${toneMeta.speaker} 正在讲：</span>
+            </span>
+            <span>${state.muted ? '静音字幕模式' : '童声播报中'}</span>
+          </div>
+          <div class="kid-bubble-text">${escapeHtml(script)}</div>
+          <div class="kid-bubble-progress"><div class="kid-bubble-fill"></div></div>
+        </div>
+      ` : '';
+
+      return `
+        <article class="acard theme-${state.theme}${isKidPlaying ? ' is-kid-playing' : ''}" style="--ac-accent:${animal.zoneAccent}">
+          <div class="acard-main">
+            <div class="animal-art-frame">
+              <img src="${animal.img}" alt="${animal.name}" loading="lazy" />
+              ${artBadgeHtml}
+            </div>
+            <div class="acard-body">
+              <div class="acard-head">
+                <h3 class="acard-name">${animal.name}</h3>
+                <span class="acard-swatch" aria-hidden="true">
+                  ${animal.palette.map(c => `<i style="background:${c}"></i>`).join('')}
+                </span>
+              </div>
+              <div class="acard-tag">${animal.tag}</div>
+              <p class="acard-intro">${animal.intro}</p>
+              <div class="acard-pills">
+                <span class="mini-pill">${animal.cls}</span>
+                <span class="mini-pill">${animal.dietType}</span>
+                <span class="mini-pill status">${animal.status}</span>
+              </div>
+              <div class="audio-row">
+                <button type="button" class="audio-btn${isNamePlaying ? ' is-playing' : ''}" data-action="play-name" data-id="${animal.id}">
+                  ${isNamePlaying ? stopIconSvg() : speakerIconSvg()}
+                  <span>${isNamePlaying ? '停止' : '读名字'}</span>
+                </button>
+                <button type="button" class="audio-btn audio-btn-call${isCallPlaying ? ' is-playing' : ''}" data-action="play-call" data-id="${animal.id}">
+                  ${isCallPlaying ? stopIconSvg() : callIconSvg()}
+                  <span>${isCallPlaying ? '停止' : '听叫声'}</span>
+                </button>
+                ${audioRowKidBtn}
+              </div>
+            </div>
+          </div>
+          ${bottomBarHtml}
+          ${bubbleHtml}
+        </article>
+      `;
+    }
+
+    function renderStage() {
+      const canvas = document.getElementById('stageCanvas');
+      if (state.view === 'focus') {
+        const animal = ANIMALS.find(a => a.id === state.selectedAnimalId) || ANIMALS[0];
+        canvas.innerHTML = `
+          <div class="animal-switcher">
+            ${ANIMALS.map(a => `
+              <button type="button" class="animal-pill${a.id === animal.id ? ' active' : ''}" data-select-animal="${a.id}">
+                ${a.name}
+              </button>
+            `).join('')}
+          </div>
+          <div class="focus-wrap">
+            ${renderCardHtml(animal)}
+          </div>
+          <div class="stage-note">
+            <span>💡</span>
+            <div>${PLACE_NOTES[state.placement]}</div>
+          </div>
+        `;
+      } else {
+        canvas.innerHTML = `
+          <div class="gallery-grid">
+            ${ANIMALS.map(renderCardHtml).join('')}
+          </div>
+          <div class="stage-note">
+            <span>💡</span>
+            <div>${PLACE_NOTES[state.placement]}（图鉴多卡并排时，点击任意一只动物的童声按钮会自动停止上一只，符合全站单通道互斥规范。）</div>
+          </div>
+        `;
+      }
+      updatePlayingVisuals();
+      syncScriptEditor();
+    }
+
+    function syncScriptEditor() {
+      const animal = ANIMALS.find(a => a.id === state.selectedAnimalId) || ANIMALS[0];
+      document.getElementById('editingAnimalName').textContent = `正在编辑：${animal.name}`;
+      const textarea = document.getElementById('scriptInput');
+      const current = getScript(animal.id);
+      if (textarea.value !== current) {
+        textarea.value = current;
+      }
+    }
+
+    function syncActiveButtons() {
+      document.querySelectorAll('[data-place]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.place === state.placement);
+      });
+      document.querySelectorAll('[data-theme]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.theme === state.theme);
+      });
+      document.querySelectorAll('[data-tone]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tone === state.tone);
+      });
+      document.querySelectorAll('[data-avatar]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.avatar === state.avatar);
+      });
+      document.querySelectorAll('[data-view]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === state.view);
+      });
+      document.getElementById('bubbleSwitch').classList.toggle('on', state.showBubble);
+      document.getElementById('pitchVal').textContent = state.pitch.toFixed(2);
+      document.getElementById('rateVal').textContent = `${state.rate.toFixed(2)}x`;
+      const muteBtn = document.getElementById('muteToggleBtn');
+      muteBtn.classList.toggle('is-muted', state.muted);
+      document.getElementById('muteLabel').textContent = state.muted ? '已静音（字幕演示）' : '声音已开（可试听）';
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    // 事件委托：画布内点击
+    document.getElementById('stageCanvas').addEventListener('click', (e) => {
+      const selectBtn = e.target.closest('[data-select-animal]');
+      if (selectBtn) {
+        state.selectedAnimalId = selectBtn.dataset.selectAnimal;
+        renderStage();
+        return;
+      }
+      const actionBtn = e.target.closest('[data-action]');
+      if (!actionBtn) return;
+      const { action, id } = actionBtn.dataset;
+      if (state.view === 'gallery') {
+        state.selectedAnimalId = id;
+      }
+      if (action === 'play-kid') togglePlay('kid', id);
+      if (action === 'play-name') togglePlay('name', id);
+      if (action === 'play-call') togglePlay('call', id);
+    });
+
+    // 视图切换
+    document.querySelectorAll('[data-view]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.view = btn.dataset.view;
+        syncActiveButtons();
+        renderStage();
+      });
+    });
+
+    // 位置切换（顶部快捷条 + 右侧配置面板同步）
+    document.querySelectorAll('[data-place]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.placement = btn.dataset.place;
+        syncActiveButtons();
+        renderStage();
+      });
+    });
+
+    // 配色主题切换
+    document.querySelectorAll('[data-theme]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.theme = btn.dataset.theme;
+        syncActiveButtons();
+        renderStage();
+      });
+    });
+
+    // 口吻切换
+    document.querySelectorAll('[data-tone]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.tone = btn.dataset.tone;
+        stopAllAudio();
+        syncActiveButtons();
+        renderStage();
+      });
+    });
+
+    // 徽章切换
+    document.querySelectorAll('[data-avatar]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.avatar = btn.dataset.avatar;
+        syncActiveButtons();
+        renderStage();
+      });
+    });
+
+    // 按钮文案实时编辑
+    document.getElementById('btnLabelInput').addEventListener('input', (e) => {
+      state.btnLabel = e.target.value;
+      renderStage();
+    });
+
+    // 气泡开关
+    document.getElementById('bubbleToggle').addEventListener('click', () => {
+      state.showBubble = !state.showBubble;
+      syncActiveButtons();
+      renderStage();
+    });
+
+    // 音调 & 语速
+    document.getElementById('pitchRange').addEventListener('input', (e) => {
+      state.pitch = parseFloat(e.target.value);
+      syncActiveButtons();
+    });
+
+    document.getElementById('rateRange').addEventListener('input', (e) => {
+      state.rate = parseFloat(e.target.value);
+      syncActiveButtons();
+      renderStage();
+    });
+
+    // 当前动物脚本实时编辑
+    document.getElementById('scriptInput').addEventListener('input', (e) => {
+      const key = `${state.selectedAnimalId}:${state.tone}`;
+      state.customScripts[key] = e.target.value;
+      renderStage();
+    });
+
+    // 静音开关
+    document.getElementById('muteToggleBtn').addEventListener('click', () => {
+      state.muted = !state.muted;
+      if (state.muted && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      syncActiveButtons();
+      renderStage();
+    });
+
+    // 恢复默认
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      stopAllAudio();
+      state.placement = 'bottom-bar';
+      state.theme = 'cream';
+      state.tone = 'curious';
+      state.avatar = 'panda';
+      state.btnLabel = '听小朋友讲';
+      state.showBubble = true;
+      state.pitch = 1.45;
+      state.rate = 1.0;
+      state.customScripts = {};
+      document.getElementById('btnLabelInput').value = state.btnLabel;
+      document.getElementById('pitchRange').value = state.pitch;
+      document.getElementById('rateRange').value = state.rate;
+      syncActiveButtons();
+      renderStage();
+      showToast('已恢复默认童趣配置');
+    });
+
+    // 复制配置 JSON
+    document.getElementById('copyConfigBtn').addEventListener('click', async () => {
+      const payload = {
+        placement: state.placement,
+        theme: state.theme,
+        tone: state.tone,
+        avatar: state.avatar,
+        buttonLabel: state.btnLabel,
+        showBubble: state.showBubble,
+        voice: { pitch: state.pitch, rate: state.rate },
+        sampleScripts: Object.fromEntries(ANIMALS.map(a => [a.id, getScript(a.id)]))
+      };
+      const json = JSON.stringify(payload, null, 2);
+      try {
+        await navigator.clipboard.writeText(json);
+        showToast('已复制当前配置 JSON，可直接发我落地代码');
+      } catch {
+        showToast('配置已生成（可在控制台查看）');
+        console.log(json);
+      }
+    });
+
+    // 初始化
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.getVoices();
+    }
+    syncActiveButtons();
+    renderStage();
+  </script>
+</body>
+</html>
