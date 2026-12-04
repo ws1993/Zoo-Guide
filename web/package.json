@@ -1,0 +1,37 @@
+{
+  "name": "lucky-zoo-guide",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lucky动物园 · 森屿手账 — 面向儿童科普的互动生态地图与博物图鉴（含名称朗读与动物叫声播报）",
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "scripts": {
+    "gen:data": "node scripts/gen-data.mjs",
+    "sync:assets": "node scripts/sync-assets.mjs",
+    "predev": "node scripts/sync-assets.mjs",
+    "dev": "next dev",
+    "prebuild": "node scripts/sync-assets.mjs",
+    "build": "next build",
+    "preview": "node scripts/preview.mjs",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "verify": "npm run typecheck && npm run lint && npm run test && npm run build"
+  },
+  "dependencies": {
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "@types/react": "19.2.2",
+    "@types/react-dom": "19.2.1",
+    "eslint": "10.16.0",
+    "eslint-config-next": "16.5.0",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

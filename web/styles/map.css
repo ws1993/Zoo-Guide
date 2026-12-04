@@ -1,0 +1,202 @@
+/* 地图舞台：宽幅画布 + 缩放控制 + 图例 */
+.map-stage-card {
+  background: var(--paper-card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-card);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.stage-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cluster-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cluster-pill {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 99px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition-property: background-color, color, border-color, transform;
+  transition-duration: 0.18s;
+}
+
+.cluster-pill .dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--c, var(--forest));
+}
+
+.cluster-pill[aria-pressed='true'] {
+  background: var(--c, var(--forest));
+  color: var(--paper-card);
+  border-color: transparent;
+}
+
+.cluster-pill[aria-pressed='true'] .dot {
+  background: var(--paper-card);
+}
+
+.cluster-pill:active {
+  transform: scale(0.96);
+}
+
+.zoom-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 99px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+
+.zoom-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  transition-property: background-color, color, transform;
+  transition-duration: 0.15s;
+}
+
+.zoom-btn:hover {
+  background: var(--paper-deep);
+  color: var(--ink);
+}
+
+.zoom-btn:active {
+  transform: scale(0.96);
+}
+
+.zoom-reset {
+  width: auto;
+  padding: 0 12px;
+  border-radius: 99px;
+  font-size: 13px;
+}
+
+.zoom-val {
+  min-width: 44px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.map-viewport {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1000 / 690;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #eef3e4;
+  border: 1px solid rgba(45, 106, 79, 0.14);
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+.map-viewport.dragging {
+  cursor: grabbing;
+}
+
+.map-viewport svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.map-legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--ink-soft);
+  padding: 2px 4px 0;
+}
+
+.legend-items {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+/* 地图内交互元素 */
+.zone-node {
+  cursor: pointer;
+  transition-property: opacity, transform;
+  transition-duration: 0.22s;
+  transition-timing-function: ease-out;
+}
+
+.zone-node.dimmed {
+  opacity: 0.32;
+}
+
+.zone-node:hover .zone-medallion {
+  transform: translateY(-4px) scale(1.05);
+}
+
+.zone-node:focus-visible {
+  outline: none;
+}
+
+.zone-node:focus-visible .zone-ring {
+  stroke: var(--forest);
+  stroke-width: 4;
+}
+
+.zone-node.active .zone-ring {
+  stroke-width: 3.5;
+  opacity: 1;
+}
+
+.zone-medallion {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition-property: transform;
+  transition-duration: 0.22s;
+  transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}

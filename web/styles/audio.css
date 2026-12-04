@@ -1,0 +1,141 @@
+/* 语音控件：卡片上的两个独立按钮 + 顶栏声音开关。
+   见 docs/ADR/0001-voice-trigger-design.md（独立触发 + 单通道互斥）。 */
+.audio-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.audio-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 99px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--forest-deep);
+  background: var(--forest-soft);
+  border: 1px solid rgba(45, 106, 79, 0.16);
+  transition-property: background-color, color, border-color, transform;
+  transition-duration: 0.16s;
+  transition-timing-function: ease-out;
+}
+
+.audio-btn svg {
+  flex: 0 0 auto;
+}
+
+.audio-btn:hover:not(:disabled) {
+  background: var(--forest);
+  color: var(--paper-card);
+  border-color: transparent;
+}
+
+.audio-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+/* 正在播放：实心 + 轻微脉动，明确"再点一次是停止" */
+.audio-btn.is-playing {
+  background: var(--forest);
+  color: var(--paper-card);
+  border-color: transparent;
+  animation: audioPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes audioPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(45, 106, 79, 0.34);
+  }
+  60% {
+    box-shadow: 0 0 0 5px rgba(45, 106, 79, 0);
+  }
+}
+
+/* 叫声资源未到位：降级为提示态，保持可辨识但不喧哗 */
+.audio-btn.is-pending,
+.audio-btn:disabled {
+  background: rgba(42, 37, 32, 0.05);
+  color: var(--ink-muted);
+  border-color: rgba(42, 37, 32, 0.1);
+}
+
+.audio-btn-call:not(.is-pending):not(:disabled) {
+  background: var(--amber-soft);
+  color: #8d4610;
+  border-color: rgba(199, 105, 30, 0.22);
+}
+
+.audio-btn-call:hover:not(:disabled) {
+  background: var(--amber);
+  color: #fff8ef;
+  border-color: transparent;
+}
+
+.audio-btn-call.is-playing {
+  background: var(--amber);
+  color: #fff8ef;
+  animation-name: audioPulseAmber;
+}
+
+@keyframes audioPulseAmber {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(199, 105, 30, 0.36);
+  }
+  60% {
+    box-shadow: 0 0 0 5px rgba(199, 105, 30, 0);
+  }
+}
+
+/* 详情弹卡内的舒展版 */
+.audio-row-detail .audio-btn {
+  min-height: 38px;
+  padding: 0 15px;
+  font-size: 13.5px;
+  gap: 7px;
+}
+
+/* 顶栏声音总开关 */
+.sound-toggle {
+  height: 40px;
+  padding: 0 13px;
+  border-radius: 99px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--forest-deep);
+  background: var(--forest-soft);
+  border: 1px solid rgba(45, 106, 79, 0.18);
+  transition-property: background-color, color, transform;
+  transition-duration: 0.16s;
+  white-space: nowrap;
+}
+
+.sound-toggle:hover {
+  background: var(--forest);
+  color: var(--paper-card);
+}
+
+.sound-toggle:active {
+  transform: scale(0.96);
+}
+
+.sound-toggle.is-muted {
+  color: var(--ink-muted);
+  background: rgba(42, 37, 32, 0.06);
+  border-color: rgba(42, 37, 32, 0.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .audio-btn.is-playing {
+    animation: none;
+  }
+}

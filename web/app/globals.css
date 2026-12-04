@@ -1,0 +1,13 @@
+/* 全局样式入口：按「设计令牌 → 基础 → 分区 → 响应式」顺序加载。
+   分区文件与组件一一对应，改样式时只需定位到对应分区的文件。 */
+@import '../styles/tokens.css';
+@import '../styles/base.css';
+@import '../styles/shell.css';
+@import '../styles/map.css';
+@import '../styles/cards.css';
+@import '../styles/atlas.css';
+@import '../styles/gallery.css';
+@import '../styles/modal.css';
+@import '../styles/lucky.css';
+@import '../styles/audio.css';
+@import '../styles/responsive.css';

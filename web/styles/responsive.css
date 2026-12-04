@@ -1,0 +1,129 @@
+/* 平板与手机断点：1024 / 768 / 680 / 390 */
+@media (max-width: 1080px) {
+  .workspace {
+    grid-template-columns: 1fr;
+    padding: 14px 16px 110px;
+  }
+
+  .side-atlas {
+    max-height: none;
+  }
+
+  .card-stream {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .spread-card {
+    grid-template-columns: 1fr;
+    max-width: 560px;
+  }
+
+  .spread-left {
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+    padding: 20px;
+  }
+
+  .spread-art {
+    width: 210px;
+    height: 210px;
+  }
+}
+
+@media (max-width: 680px) {
+  .topbar {
+    padding: 10px 14px;
+    gap: 10px;
+  }
+
+  .search-box {
+    width: 100%;
+    order: 3;
+  }
+
+  .footprint-pill {
+    display: none;
+  }
+
+  .card-stream {
+    grid-template-columns: 1fr;
+  }
+
+  .map-stage-card {
+    padding: 12px;
+  }
+
+  .info-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .lucky-dock {
+    right: 14px;
+    bottom: 14px;
+  }
+
+  .lucky-btn {
+    width: 72px;
+    height: 72px;
+    border-radius: 22px;
+  }
+
+  .lucky-bubble {
+    max-width: 220px;
+  }
+
+  .gallery-view {
+    padding: 14px 14px 96px;
+  }
+
+  .gallery-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 手机竖屏（390px 级）：压缩语音按钮为图标 + 短标签，避免撑破卡片 */
+@media (max-width: 430px) {
+  .acard {
+    grid-template-columns: 86px minmax(0, 1fr);
+    gap: 11px;
+    padding: 11px;
+  }
+
+  .animal-art-frame {
+    width: 86px;
+    height: 86px;
+  }
+
+  .acard-name {
+    font-size: 16px;
+  }
+
+  .audio-btn {
+    min-height: 28px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+
+  .sound-toggle-label {
+    display: none;
+  }
+
+  .sound-toggle {
+    padding: 0 11px;
+  }
+
+  .zone-banner {
+    padding: 15px 16px 13px;
+  }
+
+  .zone-banner h2 {
+    font-size: 19px;
+  }
+
+  .lucky-bubble {
+    max-width: 180px;
+    font-size: 13.5px;
+  }
+}

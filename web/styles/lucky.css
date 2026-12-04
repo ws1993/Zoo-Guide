@@ -1,0 +1,156 @@
+/* 右下角 3D Lucky 电子导览萌宠 */
+.lucky-dock {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.lucky-bubble {
+  pointer-events: auto;
+  max-width: 276px;
+  padding: 13px 16px;
+  border-radius: 18px 18px 4px 18px;
+  background: var(--paper-card);
+  border: 1.5px solid rgba(45, 106, 79, 0.28);
+  box-shadow: var(--shadow-float);
+  font-size: 14.5px;
+  line-height: 1.58;
+  color: var(--ink);
+}
+
+.lucky-bubble.hidden {
+  display: none;
+}
+
+.lucky-bubble-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--forest);
+  margin-bottom: 4px;
+}
+
+.lucky-bubble-close {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--ink-muted);
+}
+
+.lucky-bubble-close:hover {
+  background: var(--paper-deep);
+}
+
+.lucky-bubble-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.lucky-mini-btn {
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: 12.5px;
+  font-weight: 600;
+  background: var(--forest-soft);
+  color: var(--forest-deep);
+}
+
+.lucky-mini-btn:hover {
+  background: var(--forest);
+  color: var(--paper-card);
+}
+
+.lucky-btn {
+  pointer-events: auto;
+  width: 86px;
+  height: 86px;
+  border-radius: 26px;
+  background: radial-gradient(circle at 32% 28%, #ffffff 0%, #fbf7ec 62%, #efe6d3 100%);
+  border: 2px solid rgba(45, 106, 79, 0.26);
+  box-shadow: 0 12px 28px rgba(42, 37, 32, 0.16), inset 0 2px 6px rgba(255, 255, 255, 0.9);
+  display: grid;
+  place-items: center;
+  position: relative;
+  transition-property: transform, box-shadow;
+  transition-duration: 0.2s;
+}
+
+.lucky-btn:hover {
+  transform: translateY(-3px) scale(1.03);
+  box-shadow: 0 16px 34px rgba(42, 37, 32, 0.2);
+}
+
+.lucky-btn:active {
+  transform: scale(0.96);
+}
+
+.lucky-name-pill {
+  position: absolute;
+  bottom: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: var(--forest);
+  color: var(--paper-card);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 3px 8px rgba(45, 106, 79, 0.3);
+}
+
+.lucky-pet-visual {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+/* 克制的呼吸与眨眼微动效（仅 Lucky 萌宠） */
+@keyframes luckyBreath {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+@keyframes luckyBlink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.12);
+  }
+}
+
+.lucky-pet-fallback .lk-head {
+  animation: luckyBreath 3.4s ease-in-out infinite;
+  transform-origin: 59px 62px;
+}
+
+.lucky-pet-fallback .lk-eyes {
+  animation: luckyBlink 4.6s ease-in-out infinite;
+  transform-origin: 59px 51px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lucky-pet-fallback .lk-head,
+  .lucky-pet-fallback .lk-eyes {
+    animation: none;
+  }
+}

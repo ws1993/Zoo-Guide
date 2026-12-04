@@ -1,0 +1,206 @@
+/* 四类多样化动物特征卡片（项目核心视觉） */
+.acard {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 14px;
+  padding: 13px;
+  border-radius: var(--r-lg);
+  background: var(--paper-card);
+  border: 1.5px solid var(--line);
+  box-shadow: 0 2px 8px rgba(42, 37, 32, 0.04);
+  text-align: left;
+  width: 100%;
+  cursor: pointer;
+  transition-property: transform, box-shadow, border-color;
+  transition-duration: 0.2s;
+  transition-timing-function: ease-out;
+}
+
+.acard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(42, 37, 32, 0.09);
+  border-color: var(--ac-accent, var(--forest));
+}
+
+.acard:active {
+  transform: scale(0.98);
+}
+
+.card-motif {
+  position: absolute;
+  right: -6px;
+  top: -6px;
+  width: 98px;
+  height: 98px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.acard > *:not(.card-motif) {
+  position: relative;
+  z-index: 1;
+}
+
+/* 样式 1：森林哺乳 · 博物邮票压痕卡 */
+.acard.theme-mammal-forest {
+  background: linear-gradient(145deg, #fbf7ec 0%, #f6efe0 100%);
+  border-color: rgba(120, 96, 62, 0.24);
+}
+
+.acard.theme-mammal-forest::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 13px;
+  border: 1px dashed rgba(120, 96, 62, 0.22);
+  pointer-events: none;
+}
+
+.acard.theme-mammal-forest .animal-art-frame {
+  border-radius: 10px;
+}
+
+/* 样式 2：鸟纲 · 拱门羽色卡 */
+.acard.theme-bird-canopy {
+  background: linear-gradient(155deg, #fffbf4 0%, #fdf2e6 100%);
+  border-color: rgba(184, 84, 55, 0.24);
+}
+
+.acard.theme-bird-canopy .animal-art-frame {
+  border-radius: 52px 52px 12px 12px;
+  border: 1.5px solid rgba(184, 84, 55, 0.22);
+}
+
+/* 样式 3：水岸/湖泊 · 水波晴空卡 */
+.acard.theme-aquatic-shore {
+  background: linear-gradient(160deg, #f7fcfd 0%, #e8f4f8 100%);
+  border-color: rgba(31, 116, 138, 0.24);
+}
+
+.acard.theme-aquatic-shore .animal-art-frame {
+  border-radius: 50%;
+  border: 2px solid rgba(31, 116, 138, 0.26);
+}
+
+/* 样式 4：两爬秘境 · 热带标本卡 */
+.acard.theme-reptile-tropic {
+  background: linear-gradient(150deg, #f4f8f2 0%, #e9f1e5 100%);
+  border-color: rgba(63, 125, 76, 0.28);
+}
+
+.acard.theme-reptile-tropic .animal-art-frame {
+  border-radius: 14px 4px 14px 4px;
+  border: 1.5px solid rgba(63, 125, 76, 0.26);
+}
+
+.animal-art-frame {
+  width: 104px;
+  height: 104px;
+  overflow: hidden;
+  background: var(--paper-card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.animal-art-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition-property: transform;
+  transition-duration: 0.3s;
+  transition-timing-function: ease-out;
+}
+
+.acard:hover .animal-art-frame img {
+  transform: scale(1.06);
+}
+
+.art-stamp-wrap {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.art-stamp {
+  width: 100%;
+  height: 100%;
+  color: var(--st-c0, #2e2b26);
+}
+
+.acard-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.acard-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.acard-name {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.acard-swatch {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+}
+
+.acard-swatch i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: block;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.acard-tag {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ac-accent, var(--forest));
+}
+
+.acard-intro {
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.acard-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.mini-pill {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: rgba(42, 37, 32, 0.06);
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.mini-pill.status {
+  background: var(--amber-soft);
+  color: #8a4510;
+}

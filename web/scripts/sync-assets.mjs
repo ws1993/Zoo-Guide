@@ -1,0 +1,69 @@
+/**
+ * 资产清单同步：扫描 public/assets 下的插图与叫声文件，生成 lib/zoo/assets.generated.ts。
+ *
+ * 运维约定（"丢文件即生效"）：
+ *   1) 插图放进 public/assets/animals/<animalId>.jpg
+ *   2) 叫声放进 public/assets/sounds/<animalId>.mp3（也支持 .m4a/.ogg/.wav/.opus）
+ *   3) 构建（prebuild）自动重扫；本地开发可 npm run sync:assets
+ *
+ * 文件名归一化规则：忽略大小写与 `_`/`-` 等分隔符，因此 red_panda.jpg 命中 id=redpanda。
+ * 该步骤让"后续补叫声资源"完全无需改代码。
+ */
+import { readdirSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { dirname, resolve, extname, basename } from 'node:path';
+
+const root = resolve(import.meta.dirname, '..');
+const PUBLIC = resolve(root, 'public');
+const ART_DIR = resolve(PUBLIC, 'assets/animals');
+const SOUND_DIR = resolve(PUBLIC, 'assets/sounds');
+const OUT = resolve(root, 'lib/zoo/assets.generated.ts');
+
+const ART_EXT = new Set(['.jpg', '.jpeg', '.png', '.webp', '.avif']);
+const SOUND_EXT = new Set(['.mp3', '.m4a', '.ogg', '.wav', '.opus', '.aac']);
+
+/** @returns {Record<string,string>} 文件名主干 → 站点相对 URL */
+function scan(dir, allowed, urlPrefix) {
+  if (!existsSync(dir)) return {};
+  const out = {};
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (!entry.isFile()) continue;
+    const ext = extname(entry.name).toLowerCase();
+    if (!allowed.has(ext)) continue;
+    const key = basename(entry.name, extname(entry.name));
+    out[key] = `${urlPrefix}${encodeURIComponent(entry.name)}`;
+  }
+  // 稳定排序，保证生成文件 diff 友好
+  return Object.fromEntries(Object.entries(out).sort(([a], [b]) => a.localeCompare(b)));
+}
+
+const art = scan(ART_DIR, ART_EXT, '/assets/animals/');
+const calls = scan(SOUND_DIR, SOUND_EXT, '/assets/sounds/');
+
+const body = `/* eslint-disable */
+/**
+ * 自动生成文件，请勿手工编辑。
+ * 由 scripts/sync-assets.mjs 扫描 public/assets 生成（npm run sync:assets，构建前自动执行）。
+ *
+ * 新增资源无需改代码：把文件按 <animalId>.jpg / <animalId>.mp3 放进对应目录即可。
+ */
+
+/** 有博物插图的物种（键为文件名主干，匹配时忽略大小写与分隔符）。 */
+export const ANIMAL_ART: Readonly<Record<string, string>> = ${JSON.stringify(art, null, 2)};
+
+/** 有叫声录音的物种（键同上）。 */
+export const ANIMAL_CALLS: Readonly<Record<string, string>> = ${JSON.stringify(calls, null, 2)};
+
+/** 资源统计，用于构建日志与测试断言。 */
+export const ASSET_STATS = { art: ${Object.keys(art).length}, calls: ${Object.keys(calls).length} } as const;
+`;
+mkdirSync(dirname(OUT), { recursive: true });
+writeFileSync(OUT, body, 'utf8');
+
+const artCount = Object.keys(art).length;
+const callCount = Object.keys(calls).length;
+console.log(
+  `✓ 资产清单 ${OUT}` +
+    `\n  插图 ${artCount} 个 → ${ART_DIR}` +
+    `\n  叫声 ${callCount} 个 → ${SOUND_DIR}` +
+    (callCount === 0 ? '\n  提示：叫声目录为空，卡片显示「叫声待补充」降级态。' : ''),
+);

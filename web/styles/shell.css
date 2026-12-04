@@ -1,0 +1,162 @@
+/* 顶栏与整体骨架：顶栏紧凑清晰，给地图与画册让出最大视口 */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 12px 24px;
+  background: rgba(245, 240, 228, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-seal {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  flex: 0 0 auto;
+  background: var(--forest);
+  color: var(--paper-card);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 12px rgba(45, 106, 79, 0.22);
+}
+
+.brand-name {
+  font-family: var(--f-display);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  line-height: 1.15;
+}
+
+.brand-sub {
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  margin: 1px 0 0;
+}
+
+.nav-center {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mode-switch {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 99px;
+  background: var(--paper-deep);
+  border: 1px solid var(--line);
+}
+
+.mode-btn {
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: 99px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition-property: background-color, color, transform;
+  transition-duration: 0.18s;
+  transition-timing-function: ease-out;
+}
+
+.mode-btn[aria-pressed='true'] {
+  background: var(--forest);
+  color: var(--paper-card);
+  box-shadow: 0 2px 8px rgba(45, 106, 79, 0.24);
+}
+
+.mode-btn:active {
+  transform: scale(0.96);
+}
+
+.top-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 230px;
+  height: 40px;
+  border-radius: 99px;
+  background: var(--paper-card);
+  border: 1px solid var(--line-strong);
+  padding: 0 14px 0 36px;
+  transition-property: border-color, box-shadow;
+  transition-duration: 0.18s;
+}
+
+.search-box:focus-within {
+  border-color: var(--forest);
+  box-shadow: 0 0 0 3px rgba(45, 106, 79, 0.14);
+}
+
+.search-box svg {
+  position: absolute;
+  left: 12px;
+  color: var(--ink-muted);
+  pointer-events: none;
+}
+
+.search-box input {
+  width: 100%;
+  border: none;
+  background: none;
+  outline: none;
+  font-size: 14px;
+  color: var(--ink);
+  caret-color: var(--forest);
+}
+
+.search-box input::placeholder {
+  color: var(--ink-muted);
+}
+
+.footprint-pill {
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 99px;
+  background: var(--amber-soft);
+  border: 1px solid rgba(199, 105, 30, 0.24);
+  color: #8d4610;
+  font-size: 13.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 地图 + 画栏的双区主从布局 */
+.workspace {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.95fr) minmax(350px, 1fr);
+  gap: 20px;
+  padding: 18px 24px 28px;
+  max-width: 1620px;
+  width: 100%;
+  margin: 0 auto;
+  align-items: start;
+}

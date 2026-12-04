@@ -1,0 +1,155 @@
+import { describe, expect, it } from 'vitest';
+import { ANIMAL_CALLS, ANIMAL_ART } from '@/lib/zoo/assets.generated';
+import { CLUSTERS, ZONES } from '@/lib/zoo/data';
+import {
+  ANIMALS,
+  ANIMAL_BY_ID,
+  CLASSES,
+  FAMILIES,
+  STATS,
+  animalsInZone,
+  deriveCardTheme,
+  heightCompare,
+  matchesQuery,
+  normalizeAssetKey,
+  zoneCoverAnimal,
+  ZONE_BY_ID,
+} from '@/lib/zoo/model';
+
+/**
+ * 内容层不变量测试：数据是站点的地基，任何一条坏数据都应在 CI 阶段被拦住。
+ */
+describe('内容数据不变量', () => {
+  it('群落 / 生态区 / 物种数量符合内容设计', () => {
+    expect(CLUSTERS).toHaveLength(4);
+    expect(ZONES).toHaveLength(12);
+    expect(ANIMALS).toHaveLength(57);
+  });
+
+  it('物种 id 唯一', () => {
+    expect(new Set(ANIMALS.map((a) => a.id)).size).toBe(ANIMALS.length);
+  });
+
+  it('每个生态区 id 唯一，且都归属于某个已知群落', () => {
+    expect(new Set(ZONES.map((z) => z.id)).size).toBe(ZONES.length);
+    for (const zone of ZONES) {
+      expect(CLUSTERS.some((cluster) => cluster.id === zone.cluster)).toBe(true);
+    }
+  });
+
+  it('群落声明的展区与实际展区一一对应（无遗漏、无重复、无幽灵条目）', () => {
+    const declared = CLUSTERS.flatMap((cluster) => [...cluster.zones]);
+    expect(new Set(declared).size).toBe(declared.length);
+    expect(new Set(declared)).toEqual(new Set(ZONES.map((z) => z.id)));
+    for (const cluster of CLUSTERS) {
+      for (const zoneId of cluster.zones) {
+        expect(ZONE_BY_ID[zoneId]?.cluster).toBe(cluster.id);
+      }
+    }
+  });
+
+  it('每只动物的展区与纲都合法', () => {
+    const validClasses = new Set(['哺乳纲', '鸟纲', '爬行纲', '两栖纲']);
+    for (const animal of ANIMALS) {
+      expect(ZONE_BY_ID[animal.zone], `${animal.id} 的展区不存在`).toBeTruthy();
+      expect(validClasses.has(animal.cls), `${animal.id} 的纲非法`).toBe(true);
+      expect(animal.palette).toHaveLength(3);
+      for (const color of animal.palette) expect(color).toMatch(/^#[0-9A-Fa-f]{6}$/);
+    }
+  });
+
+  it('每个生态区至少有一位居民，且地图封面动物可解析', () => {
+    for (const zone of ZONES) {
+      expect(animalsInZone(zone.id).length, `${zone.name} 没有动物`).toBeGreaterThan(0);
+      expect(zoneCoverAnimal(zone), `${zone.name} 缺封面动物`).toBeTruthy();
+    }
+  });
+
+  it('卡片装帧主题只落在四种已实现的样式内', () => {
+    const themes = new Set(['mammal-forest', 'bird-canopy', 'aquatic-shore', 'reptile-tropic']);
+    for (const animal of ANIMALS) expect(themes.has(animal.cardTheme)).toBe(true);
+  });
+
+  it('装帧主题按纲与栖息地派生（回归保护）', () => {
+    expect(deriveCardTheme({ cls: '鸟纲', zone: 'birds' })).toBe('bird-canopy');
+    expect(deriveCardTheme({ cls: '鸟纲', zone: 'lake' })).toBe('aquatic-shore');
+    expect(deriveCardTheme({ cls: '爬行纲', zone: 'reptile' })).toBe('reptile-tropic');
+    expect(deriveCardTheme({ cls: '两栖纲', zone: 'reptile' })).toBe('reptile-tropic');
+    expect(deriveCardTheme({ cls: '哺乳纲', zone: 'wetland' })).toBe('aquatic-shore');
+    expect(deriveCardTheme({ cls: '哺乳纲', zone: 'savanna' })).toBe('mammal-forest');
+  });
+
+  it('纲与科的统计与动物清单一致', () => {
+    expect(CLASSES.reduce((sum, entry) => sum + entry.count, 0)).toBe(ANIMALS.length);
+    expect(FAMILIES.reduce((sum, entry) => sum + entry.count, 0)).toBe(ANIMALS.length);
+  });
+});
+
+describe('搜索与身高对比', () => {
+  it('支持中文名、英文名、展区与标签检索', () => {
+    const crane = ANIMAL_BY_ID['crane']!;
+    expect(matchesQuery(crane, '丹顶鹤')).toBe(true);
+    expect(matchesQuery(crane, 'red-crowned')).toBe(true);
+    expect(matchesQuery(crane, '彩羽天空林')).toBe(true);
+    expect(matchesQuery(crane, '   ')).toBe(true);
+    expect(matchesQuery(crane, '长颈鹿')).toBe(false);
+  });
+
+  it('高于小朋友的动物，其条形比例不短于小朋友本身', () => {
+    const giraffe = ANIMALS.find((a) => a.name.includes('长颈鹿'));
+    if (!giraffe) return;
+    const compare = heightCompare(giraffe);
+    expect(compare.aniPct).toBeGreaterThanOrEqual(compare.kidPct);
+    expect(compare.label.length).toBeGreaterThan(0);
+  });
+
+  it('比例永远落在 (0, 100] 区间，避免条形溢出', () => {
+    for (const animal of ANIMALS) {
+      const compare = heightCompare(animal);
+      expect(compare.kidPct).toBeGreaterThan(0);
+      expect(compare.kidPct).toBeLessThanOrEqual(100);
+      expect(compare.aniPct).toBeGreaterThan(0);
+      expect(compare.aniPct).toBeLessThanOrEqual(100);
+    }
+  });
+});
+
+describe('资产清单与语音资源绑定', () => {
+  it('资产键归一化规则：忽略大小写与分隔符', () => {
+    expect(normalizeAssetKey('red_panda')).toBe('redpanda');
+    expect(normalizeAssetKey('Red-Panda')).toBe('redpanda');
+    expect(normalizeAssetKey('redpanda')).toBe('redpanda');
+  });
+
+  it('插图清单里的文件都能对上至少一只动物', () => {
+    const animalKeys = new Set(ANIMALS.map((a) => normalizeAssetKey(a.id)));
+    for (const key of Object.keys(ANIMAL_ART)) {
+      expect(animalKeys.has(normalizeAssetKey(key)), `${key} 没有对应动物`).toBe(true);
+    }
+  });
+
+  it('hasArt 与 artUrl 严格一致，且 URL 指向站点内资源', () => {
+    for (const animal of ANIMALS) {
+      expect(animal.hasArt).toBe(animal.artUrl !== null);
+      if (animal.artUrl) expect(animal.artUrl.startsWith('/assets/animals/')).toBe(true);
+    }
+  });
+
+  it('叫声资源同样按清单绑定；缺失的物种必须显式为 null（降级态依据）', () => {
+    expect(STATS.callAssets).toBe(Object.keys(ANIMAL_CALLS).length);
+    expect(STATS.withCall).toBe(ANIMALS.filter((a) => a.callUrl !== null).length);
+
+    for (const animal of ANIMALS) {
+      const key = normalizeAssetKey(animal.id);
+      const listed = Object.keys(ANIMAL_CALLS).some((k) => normalizeAssetKey(k) === key);
+      expect(animal.callUrl !== null).toBe(listed);
+      if (animal.callUrl) expect(animal.callUrl.startsWith('/assets/sounds/')).toBe(true);
+    }
+  });
+
+  it('统计值与清单一致', () => {
+    expect(STATS.animals).toBe(ANIMALS.length);
+    expect(STATS.zones).toBe(ZONES.length);
+    expect(STATS.illustrated).toBe(ANIMALS.filter((a) => a.hasArt).length);
+  });
+});

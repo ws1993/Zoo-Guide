@@ -1,0 +1,122 @@
+/**
+ * Lucky动物园领域模型类型。
+ *
+ * 内容源：本项目数据最初由 design-demos/lucky-data.js（三套设计方向共用的
+ * 原型数据层）迁移而来，可经 `npm run gen:data` 重新生成。
+ */
+
+/** 动物纲，用于卡片装帧主题派生与筛选。 */
+export type AnimalClass = '哺乳纲' | '鸟纲' | '爬行纲' | '两栖纲';
+
+/** 食性。 */
+export type DietType = '草食' | '肉食' | '杂食';
+
+/** 作息。 */
+export type ActivityType = '昼行' | '夜行' | '晨昏';
+
+/** 卡片底纹主题键，与 styles/cards.css 中的 .motif-* 一致。 */
+export type MotifPattern =
+  | 'bamboo'
+  | 'stripe'
+  | 'spot'
+  | 'feather'
+  | 'wave'
+  | 'scale'
+  | 'mane'
+  | 'ring'
+  | 'paw'
+  | 'leaf'
+  | 'zebra';
+
+/** 卡片装帧主题（四类物种各一种，见 ADR 与 directions.md）。 */
+export type CardTheme = 'mammal-forest' | 'bird-canopy' | 'aquatic-shore' | 'reptile-tropic';
+/** 大自然地貌群落：高地 / 林冠 / 原野 / 水世界。 */
+export interface Cluster {
+  readonly id: string;
+  readonly name: string;
+  readonly desc: string;
+  /** 图例与胶囊主色。 */
+  readonly color: string;
+  /** 柔和底色。 */
+  readonly soft: string;
+  /** 该群落下的生态区 id。 */
+  readonly zones: readonly string[];
+}
+
+/** 生态区（展区），带地图坐标。 */
+export interface Zone {
+  readonly id: string;
+  readonly name: string;
+  readonly cluster: string;
+  readonly zoneNo: number;
+  readonly landmark: string;
+  /** 地图坐标系（viewBox 1000×690）中的圆徽圆心。 */
+  readonly x: number;
+  readonly y: number;
+  /** 生态领地圈半径。 */
+  readonly r: number;
+  readonly accent: string;
+  readonly tint: string;
+  readonly weather: string;
+  /** 该区可听到的自然声描述（文案，非音频）。 */
+  readonly sound: string;
+  readonly slogan: string;
+  readonly desc: string;
+  readonly tip: string;
+  /** 地图圆徽封面所用的动物 id。 */
+  readonly coverId: string;
+}
+
+/** 物种基础档案（不含派生字段）。 */
+export interface AnimalBase {
+  readonly id: string;
+  readonly name: string;
+  readonly en: string;
+  /** 所属生态区 id。 */
+  readonly zone: string;
+  readonly cls: AnimalClass;
+  readonly order: string;
+  readonly family: string;
+  readonly habitat: string;
+  /** 保护等级文案。 */
+  readonly status: string;
+  readonly dietType: DietType;
+  readonly food: string;
+  readonly active: ActivityType;
+  /** 代表体长/身高（cm），用于与 6 岁小朋友对比。 */
+  readonly heightCm: number;
+  readonly sizeLabel: string;
+  readonly pattern: MotifPattern;
+  /** 三色取色板，用于卡片印章与色点。 */
+  readonly palette: readonly [string, string, string];
+  readonly traits: readonly string[];
+  readonly tag: string;
+  readonly intro: string;
+  readonly fact: string;
+  readonly luckyTip: string;
+}
+
+/** 内容记录：物种基础档案 + 所属生态区名称（内容层自带，便于文案阅读）。 */
+export type AnimalRecord = AnimalBase & { readonly zoneName: string };
+
+/** 物种 + 构建期派生字段（区名、装帧主题、插图与叫声资源）。 */
+export interface Animal extends AnimalBase {
+  readonly zoneName: string;
+  readonly clusterId: string;
+  readonly zoneAccent: string;
+  readonly cardTheme: CardTheme;
+  /** 是否有真实博物插图。 */
+  readonly hasArt: boolean;
+  /** 插图 URL（有则为真实资源，无则为占位印章，不请求网络）。 */
+  readonly artUrl: string | null;
+  /** 叫声资源 URL；缺失时为 null（按钮进入「待补充」降级态）。 */
+  readonly callUrl: string | null;
+}
+
+/** 身高对比计算结果。 */
+export interface HeightComparison {
+  readonly kidPct: number;
+  readonly aniPct: number;
+  readonly label: string;
+  readonly summary: string;
+}

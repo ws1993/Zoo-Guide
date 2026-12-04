@@ -1,0 +1,256 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { AudioChannel } from '@/lib/audio/channel';
+import type { ClipPlayer, ClipStatus } from '@/lib/audio/clips';
+import {
+  CALL_VOLUME,
+  SEGMENT_GAP_MS,
+  audioKey,
+  buildNameSegments,
+  IDLE_STATE,
+  type SpeechSegment,
+} from '@/lib/audio/plan';
+import type { SpeechEngine, SpeechStatus } from '@/lib/audio/speech';
+import type { Animal } from '@/lib/zoo/types';
+
+/**
+ * 语音层测试：用注入的假引擎验证「独立触发 + 通道互斥」的契约，
+ * 无需浏览器、无需真实音频设备。
+ */
+
+const panda = {
+  id: 'panda',
+  name: '大熊猫',
+  en: 'Giant Panda',
+  callUrl: '/assets/sounds/panda.mp3',
+} as unknown as Animal;
+
+const craneless = {
+  id: 'kingfisher',
+  name: '翠鸟',
+  en: 'Kingfisher',
+  callUrl: null,
+} as unknown as Animal;
+
+interface FakeSpeech extends SpeechEngine {
+  readonly spoken: string[][];
+  readonly pending: () => { resolve: (status: SpeechStatus) => void } | null;
+}
+
+function makeSpeech(): FakeSpeech {
+  const spoken: string[][] = [];
+  let pending: { resolve: (status: SpeechStatus) => void } | null = null;
+
+  return {
+    supported: true,
+    spoken,
+    pending: () => pending,
+    speak: vi.fn((segments: readonly SpeechSegment[], signal: AbortSignal) => {
+      spoken.push(segments.map((segment) => `${segment.lang}:${segment.text}`));
+      return new Promise<SpeechStatus>((resolve) => {
+        pending = { resolve };
+        signal.addEventListener('abort', () => resolve('cancelled'), { once: true });
+      });
+    }),
+    stop: vi.fn(),
+  };
+}
+
+interface FakeClips extends ClipPlayer {
+  readonly played: string[];
+  readonly pending: () => { resolve: (status: ClipStatus) => void } | null;
+}
+
+function makeClips(): FakeClips {
+  const played: string[] = [];
+  let pending: { resolve: (status: ClipStatus) => void } | null = null;
+
+  return {
+    played,
+    pending: () => pending,
+    play: vi.fn((url: string, signal: AbortSignal) => {
+      played.push(url);
+      return new Promise<ClipStatus>((resolve) => {
+        pending = { resolve };
+        signal.addEventListener('abort', () => resolve('cancelled'), { once: true });
+      });
+    }),
+    stop: vi.fn(),
+  };
+}
+
+/** 让 promise 链推进到"等待外部 resolve"的位置。 */
+const tick = async () => {
+  await Promise.resolve();
+  await Promise.resolve();
+};
+
+describe('名称播报序列（纯逻辑）', () => {
+  it('先中文后英文，英文语速更慢', () => {
+    const segments = buildNameSegments(panda);
+    expect(segments).toHaveLength(2);
+    expect(segments[0]).toMatchObject({ text: '大熊猫', lang: 'zh-CN' });
+    expect(segments[1]).toMatchObject({ text: 'Giant Panda', lang: 'en-US' });
+    expect(segments[1]!.rate).toBeLessThan(segments[0]!.rate);
+  });
+
+  it('英文名缺失时退化为只播中文', () => {
+    expect(buildNameSegments({ name: '丹顶鹤', en: '' })).toHaveLength(1);
+  });
+
+  it('两段之间存在可感知的自然停顿', () => {
+    expect(SEGMENT_GAP_MS).toBeGreaterThan(0);
+    expect(SEGMENT_GAP_MS).toBeLessThan(500);
+  });
+
+  it('通道 key 区分两种语音，互不覆盖', () => {
+    expect(audioKey('name', 'panda')).toBe('name:panda');
+    expect(audioKey('call', 'panda')).toBe('call:panda');
+  });
+
+  it('叫声音量做了压制，避免真实录音过响', () => {
+    expect(CALL_VOLUME).toBeLessThanOrEqual(1);
+    expect(CALL_VOLUME).toBeGreaterThan(0.5);
+  });
+});
+
+describe('AudioChannel：独立触发 + 单通道互斥', () => {
+  let speech: FakeSpeech;
+  let clips: FakeClips;
+  let channel: AudioChannel;
+
+  beforeEach(() => {
+    speech = makeSpeech();
+    clips = makeClips();
+    channel = new AudioChannel({ speech, clips });
+  });
+
+  it('初始为空闲态', () => {
+    expect(channel.getState()).toEqual(IDLE_STATE);
+  });
+
+  it('播放名称：进入 name 态，播完回到空闲', async () => {
+    const seen: (string | null)[] = [];
+    channel.subscribe((state) => seen.push(state.key));
+
+    const done = channel.playName(panda);
+    await tick();
+    expect(channel.getState()).toEqual({ key: 'name:panda', kind: 'name' });
+    expect(speech.spoken[0]).toEqual(['zh-CN:大熊猫', 'en-US:Giant Panda']);
+
+    speech.pending()!.resolve('done');
+    await done;
+    expect(channel.getState()).toEqual(IDLE_STATE);
+    expect(seen).toEqual(['name:panda', null]);
+  });
+
+  it('播放叫声：走音频通道而非 TTS', async () => {
+    const done = channel.playCall(panda);
+    await tick();
+
+    expect(channel.getState()).toEqual({ key: 'call:panda', kind: 'call' });
+    expect(clips.played).toEqual(['/assets/sounds/panda.mp3']);
+    expect(speech.spoken).toHaveLength(0);
+
+    clips.pending()!.resolve('done');
+    await done;
+    expect(channel.getState()).toEqual(IDLE_STATE);
+  });
+
+  it('互斥：播放叫声会中断正在朗读的名称', async () => {
+    const nameDone = channel.playName(panda);
+    await tick();
+    expect(channel.getState().kind).toBe('name');
+
+    const callDone = channel.playCall(panda);
+    await tick();
+
+    // 名称线程被 abort，通道切到叫声，二者不会叠音
+    await expect(nameDone).resolves.toBeUndefined();
+    expect(channel.getState()).toEqual({ key: 'call:panda', kind: 'call' });
+    expect(speech.stop).toHaveBeenCalled();
+
+    clips.pending()!.resolve('done');
+    await callDone;
+    expect(channel.getState()).toEqual(IDLE_STATE);
+  });
+
+  it('互斥：播放名称会中断正在播放的叫声', async () => {
+    const callDone = channel.playCall(panda);
+    await tick();
+
+    const nameDone = channel.playName(panda);
+    await tick();
+
+    await expect(callDone).resolves.toBeUndefined();
+    expect(clips.stop).toHaveBeenCalled();
+    expect(channel.getState()).toEqual({ key: 'name:panda', kind: 'name' });
+
+    speech.pending()!.resolve('done');
+    await nameDone;
+    expect(channel.getState()).toEqual(IDLE_STATE);
+  });
+
+  it('toggle：同一按钮再次点击等于停止', async () => {
+    const done = channel.playName(panda);
+    await tick();
+
+    await channel.toggle('name', panda);
+    await done;
+
+    expect(channel.getState()).toEqual(IDLE_STATE);
+    expect(speech.stop).toHaveBeenCalled();
+  });
+
+  it('toggle：不同按钮则切换过去（而非停止）', async () => {
+    const nameDone = channel.playName(panda);
+    await tick();
+
+    const switching = channel.toggle('call', panda);
+    await tick();
+    expect(channel.getState()).toEqual({ key: 'call:panda', kind: 'call' });
+
+    clips.pending()!.resolve('done');
+    await switching;
+    await nameDone;
+  });
+
+  it('无叫声资源的物种：调用播放什么都不做', async () => {
+    await channel.playCall(craneless);
+    expect(channel.getState()).toEqual(IDLE_STATE);
+    expect(clips.played).toHaveLength(0);
+  });
+
+  it('浏览器不支持语音合成时不进入播放态', async () => {
+    speech = makeSpeech();
+    Object.defineProperty(speech, 'supported', { value: false });
+    channel = new AudioChannel({ speech, clips });
+
+    await channel.playName(panda);
+    expect(channel.getState()).toEqual(IDLE_STATE);
+    expect(speech.speak).not.toHaveBeenCalled();
+  });
+
+  it('stop() 幂等，且能反复调用', async () => {
+    const done = channel.playName(panda);
+    await tick();
+
+    channel.stop();
+    channel.stop();
+    await done;
+
+    expect(channel.getState()).toEqual(IDLE_STATE);
+  });
+
+  it('订阅取消后不再收到状态事件', async () => {
+    const listener = vi.fn();
+    const unsubscribe = channel.subscribe(listener);
+    unsubscribe();
+
+    const done = channel.playName(panda);
+    await tick();
+    speech.pending()!.resolve('done');
+    await done;
+
+    expect(listener).not.toHaveBeenCalled();
+  });
+});

@@ -1,0 +1,136 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { AnimalAudioControls } from '@/components/audio/AnimalAudioControls';
+import { AnimalArt } from '@/components/zoo/art';
+import { getZone, heightCompare } from '@/lib/zoo/model';
+import type { Animal } from '@/lib/zoo/types';
+
+/**
+ * 对开博物详情弹卡：左页插图与分类，右页档案、语音、身高对比与冷知识翻牌。
+ * 语音按钮与卡片内的一致（独立触发 + 单通道互斥），仅尺寸更舒展。
+ */
+export function DetailModal({ animal, onClose }: { animal: Animal | null; onClose: () => void }) {
+  // 冷知识展开态按物种记录：切换物种自然收起，无需在 effect 里重置状态。
+  const [openFactId, setOpenFactId] = useState<string | null>(null);
+  const factOpen = animal !== null && openFactId === animal.id;
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!animal) return;
+    closeRef.current?.focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKeyDown);
+
+    // 弹卡打开期间锁定背景滚动，关闭后恢复原值。
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [animal, onClose]);
+
+  if (!animal) return null;
+
+  const zone = getZone(animal.zone);
+  const compare = heightCompare(animal);
+
+  return (
+    <div
+      className="modal-backdrop open"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="animalDetailName"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <article className="spread-card" style={{ ['--sp-tint' as string]: zone?.tint ?? '#E6F3EA' }}>
+        <div className="spread-left">
+          <div className="spread-art">
+            <AnimalArt animal={animal} />
+          </div>
+          <div className="spread-taxon">
+            <span>{animal.cls}</span>
+            <span>{animal.order}</span>
+            <span>{animal.family}</span>
+          </div>
+        </div>
+
+        <div className="spread-right">
+          <button ref={closeRef} type="button" className="modal-close" aria-label="关闭动物档案" onClick={onClose}>
+            ✕
+          </button>
+
+          <div className="spread-title-row">
+            <h3 id="animalDetailName">{animal.name}</h3>
+            <p className="spread-en">{animal.en}</p>
+            <div className="spread-badges">
+              <span className="spread-badge">{animal.zoneName}</span>
+              <span className="spread-badge warm">{animal.status}</span>
+              <span className="spread-badge lake">{animal.habitat}</span>
+            </div>
+          </div>
+
+          <AnimalAudioControls animal={animal} variant="detail" />
+
+          <p className="spread-intro">{animal.intro}</p>
+
+          <div className="info-strip">
+            <div className="info-cell">
+              <span>爱吃什么</span>
+              <strong>{animal.food}</strong>
+            </div>
+            <div className="info-cell">
+              <span>活跃时间</span>
+              <strong>{animal.active}活动</strong>
+            </div>
+            <div className="info-cell">
+              <span>个性标签</span>
+              <strong>{animal.tag}</strong>
+            </div>
+          </div>
+
+          <div className="height-box">
+            <div className="height-head">
+              <b>和 6 岁小朋友比一比</b>
+              <span>{compare.label}</span>
+            </div>
+            <div className="height-bars">
+              <div className="hbar-row">
+                <span>6 岁小朋友</span>
+                <div className="hbar-track">
+                  <div className="hbar-fill kid" style={{ width: `${compare.kidPct}%` }} />
+                </div>
+              </div>
+              <div className="hbar-row">
+                <span>{animal.name}</span>
+                <div className="hbar-track">
+                  <div className="hbar-fill" style={{ width: `${compare.aniPct}%` }} />
+                </div>
+              </div>
+            </div>
+            <p className="height-note">{compare.summary}</p>
+          </div>
+
+          <button
+            type="button"
+            className="fact-flip"
+            aria-expanded={factOpen}
+            onClick={() => setOpenFactId(factOpen ? null : animal.id)}
+          >
+            <div className="fact-flip-top">
+              <span>神奇冷知识（点我揭晓秘密）</span>
+              <span>{factOpen ? '收起' : '展开'}</span>
+            </div>
+            {factOpen && <p className="fact-flip-body">{animal.fact}</p>}
+          </button>
+        </div>
+      </article>
+    </div>
+  );
+}

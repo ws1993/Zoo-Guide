@@ -1,0 +1,51 @@
+/* 全屏博物图鉴大厅 */
+.gallery-view {
+  max-width: 1440px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 20px 24px 64px;
+}
+
+.gallery-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  padding: 14px 18px;
+  background: var(--paper-card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+}
+
+.gallery-summary {
+  font-size: 14px;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 16px;
+}
+
+.gallery-empty {
+  text-align: center;
+  padding: 54px 20px;
+  background: var(--paper-card);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-xl);
+  color: var(--ink-soft);
+}
+
+.gallery-empty button {
+  margin-top: 12px;
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 99px;
+  background: var(--forest);
+  color: var(--paper-card);
+  font-weight: 600;
+}

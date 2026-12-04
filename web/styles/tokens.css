@@ -1,0 +1,29 @@
+/* 设计令牌：来自 design-demos/dir-1.html「森屿手账 · 阳光博物画册」方向。
+   颜色语义固定，不要在组件里写死色值。 */
+:root {
+  --paper: #f5f0e4;
+  --paper-card: #fbf7ec;
+  --paper-deep: #eae2d0;
+  --ink: #2a2520;
+  --ink-soft: #595146;
+  --ink-muted: #736a5d;
+  --forest: #2d6a4f;
+  --forest-soft: #e4f1e9;
+  --forest-deep: #1e4a36;
+  --amber: #c7691e;
+  --amber-soft: #fdf0e2;
+  --lake: #1f748a;
+  --lake-soft: #e3f2f6;
+  --berry: #b84a39;
+  --line: rgba(42, 37, 32, 0.11);
+  --line-strong: rgba(42, 37, 32, 0.2);
+  --shadow-card: 0 4px 16px rgba(42, 37, 32, 0.06), 0 1px 3px rgba(42, 37, 32, 0.05);
+  --shadow-float: 0 14px 36px rgba(42, 37, 32, 0.13), 0 3px 10px rgba(42, 37, 32, 0.06);
+  --r-xl: 24px;
+  --r-lg: 18px;
+  --r-md: 12px;
+  --r-sm: 8px;
+  --f-display: "PingFang SC", "HarmonyOS Sans SC", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
+  --f-body: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --f-serif: Georgia, "Songti SC", "Noto Serif SC", serif;
+}

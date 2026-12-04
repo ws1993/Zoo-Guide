@@ -1,0 +1,167 @@
+import { ANIMAL_ART, ANIMAL_CALLS, ASSET_STATS } from './assets.generated';
+import { ANIMALS as ANIMAL_RECORDS, CLUSTERS, ZONES } from './data';
+import type { Animal, CardTheme, Cluster, HeightComparison, Zone } from './types';
+
+/**
+ * 领域模型层：把静态内容（data.ts）与资产清单（assets.generated.ts）组合成
+ * 页面直接可用的只读视图模型。所有派生在此集中，组件内不再做数据推断。
+ */
+
+/** 资产文件名归一化：忽略大小写与分隔符（red_panda.jpg ↔ id=redpanda）。 */
+export function normalizeAssetKey(key: string): string {
+  return key.toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+function indexAssets(map: Readonly<Record<string, string>>): ReadonlyMap<string, string> {
+  const index = new Map<string, string>();
+  for (const [key, url] of Object.entries(map)) index.set(normalizeAssetKey(key), url);
+  return index;
+}
+
+const ART_INDEX = indexAssets(ANIMAL_ART);
+const CALL_INDEX = indexAssets(ANIMAL_CALLS);
+
+/** 卡片装帧主题：按动物纲与栖息地类型自动分化 4 种样式。 */
+export function deriveCardTheme(record: { cls: string; zone: string }): CardTheme {
+  if (record.cls === '鸟纲') return record.zone === 'lake' ? 'aquatic-shore' : 'bird-canopy';
+  if (record.cls === '爬行纲' || record.cls === '两栖纲') return 'reptile-tropic';
+  if (record.zone === 'lake' || record.zone === 'wetland') return 'aquatic-shore';
+  return 'mammal-forest';
+}
+
+export const ZONE_BY_ID: Readonly<Record<string, Zone>> = Object.freeze(
+  Object.fromEntries(ZONES.map((zone) => [zone.id, zone])),
+);
+
+export const CLUSTER_BY_ID: Readonly<Record<string, Cluster>> = Object.freeze(
+  Object.fromEntries(CLUSTERS.map((cluster) => [cluster.id, cluster])),
+);
+
+/** 物种视图模型：内容字段 + 派生字段 + 资源解析结果。 */
+export const ANIMALS: readonly Animal[] = Object.freeze(
+  ANIMAL_RECORDS.map((record) => {
+    const zone = ZONE_BY_ID[record.zone];
+    const artUrl = ART_INDEX.get(normalizeAssetKey(record.id)) ?? null;
+    const callUrl = CALL_INDEX.get(normalizeAssetKey(record.id)) ?? null;
+    return {
+      ...record,
+      zoneName: record.zoneName,
+      clusterId: zone?.cluster ?? 'highland',
+      zoneAccent: zone?.accent ?? '#2D6A4F',
+      cardTheme: deriveCardTheme(record),
+      hasArt: artUrl !== null,
+      artUrl,
+      callUrl,
+    } satisfies Animal;
+  }),
+);
+
+export const ANIMAL_BY_ID: Readonly<Record<string, Animal>> = Object.freeze(
+  Object.fromEntries(ANIMALS.map((animal) => [animal.id, animal])),
+);
+
+export function getAnimal(id: string): Animal | undefined {
+  return ANIMAL_BY_ID[id];
+}
+
+export function getZone(id: string): Zone | undefined {
+  return ZONE_BY_ID[id];
+}
+
+export function animalsInZone(zoneId: string): readonly Animal[] {
+  return ANIMALS.filter((animal) => animal.zone === zoneId);
+}
+
+export function animalsInCluster(clusterId: string): readonly Animal[] {
+  return ANIMALS.filter((animal) => animal.clusterId === clusterId);
+}
+
+/** 生态区封面动物（地图圆徽用），缺失时回退该区第一位成员。 */
+export function zoneCoverAnimal(zone: Zone): Animal | undefined {
+  return getAnimal(zone.coverId) ?? animalsInZone(zone.id)[0];
+}
+
+/** 动物纲分组（用于筛选胶囊，顺序按数据出现顺序）。 */
+export const CLASSES: readonly { readonly cls: string; readonly count: number }[] = Object.freeze(
+  [...new Set(ANIMALS.map((animal) => animal.cls))].map((cls) => ({
+    cls,
+    count: ANIMALS.filter((animal) => animal.cls === cls).length,
+  })),
+);
+
+/** 科分组（图鉴统计与后续"按科浏览"扩展点）。 */
+export const FAMILIES: readonly {
+  readonly family: string;
+  readonly cls: string;
+  readonly order: string;
+  readonly count: number;
+}[] = Object.freeze(
+  [...new Set(ANIMALS.map((animal) => animal.family))].map((family) => {
+    const members = ANIMALS.filter((animal) => animal.family === family);
+    const first = members[0];
+    return {
+      family,
+      cls: first?.cls ?? '',
+      order: first?.order ?? '',
+      count: members.length,
+    };
+  }),
+);
+
+/** 搜索：名称 / 英文名 / 展区 / 科 / 纲 / 食性 / 标签 / 栖息地。 */
+export function matchesQuery(animal: Animal, rawQuery: string): boolean {
+  const query = rawQuery.trim().toLowerCase();
+  if (!query) return true;
+  return [
+    animal.name,
+    animal.en,
+    animal.zoneName,
+    animal.family,
+    animal.order,
+    animal.cls,
+    animal.food,
+    animal.dietType,
+    animal.tag,
+    animal.habitat,
+    ...animal.traits,
+  ]
+    .join(' ')
+    .toLowerCase()
+    .includes(query);
+}
+
+const KID_HEIGHT_CM = 115;
+
+/** 与 6 岁小朋友（115cm）的身高/体长对比。 */
+export function heightCompare(animal: Animal): HeightComparison {
+  const value = animal.heightCm || 100;
+  const max = Math.max(KID_HEIGHT_CM, value);
+  const kidPct = Math.max(16, Math.round((KID_HEIGHT_CM / max) * 100));
+  const aniPct = Math.max(12, Math.round((value / max) * 100));
+
+  let summary = '个头和 6 岁小朋友差不多';
+  if (value >= 280) summary = `大约有 ${(value / KID_HEIGHT_CM).toFixed(1)} 个小朋友叠起来那么大！`;
+  else if (value >= 145) summary = '比 6 岁小朋友高大不少';
+  else if (value <= 50) summary = '娇小玲珑，可以轻松捧在怀里看';
+  else if (value < 95) summary = '大约到小朋友的膝盖或腰部';
+
+  return { kidPct, aniPct, label: animal.sizeLabel || `${value} cm`, summary };
+}
+
+/** 站点统计，用于顶栏/图鉴文案与构建自检。 */
+export const STATS = Object.freeze({
+  zones: ZONES.length,
+  animals: ANIMALS.length,
+  illustrated: ANIMALS.filter((animal) => animal.hasArt).length,
+  families: FAMILIES.length,
+  classes: CLASSES.length,
+  /** 已配叫声的物种数（资源补齐后自动增长）。 */
+  withCall: ANIMALS.filter((animal) => animal.callUrl !== null).length,
+  artAssets: ASSET_STATS.art,
+  callAssets: ASSET_STATS.calls,
+});
+
+export { ASSET_STATS };
+
+/** 内容层原始集合的再导出：组件按需直接使用，避免二次包装。 */
+export { CLUSTERS, ZONES };

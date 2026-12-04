@@ -1,0 +1,123 @@
+import type { Animal } from '@/lib/zoo/types';
+import { getClipPlayer, type ClipPlayer } from './clips';
+import {
+  audioKey,
+  buildNameSegments,
+  IDLE_STATE,
+  type AudioKind,
+  type AudioState,
+} from './plan';
+import { getSpeechEngine, type SpeechEngine } from './speech';
+
+/**
+ * 单通道音频调度器。
+ *
+ * 设计要点（对应 docs/ADR/0001-voice-trigger-design.md）：
+ *  - 触发独立：名称朗读与叫声播放是两个独立入口，各自有独立按钮与状态；
+ *  - 通道互斥：任何一次播放开始前都会先中断当前播放，保证永不叠音；
+ *  - 再次点击同一按钮 = 停止（toggle 语义）；
+ *  - 可测试：依赖以接口注入，单测用假引擎即可验证互斥逻辑，无需浏览器。
+ */
+
+export interface AudioChannelDeps {
+  readonly speech: SpeechEngine;
+  readonly clips: ClipPlayer;
+}
+
+export type AudioListener = (state: AudioState) => void;
+
+export class AudioChannel {
+  private state: AudioState = IDLE_STATE;
+  private readonly listeners = new Set<AudioListener>();
+  private controller: AbortController | null = null;
+  private readonly deps: AudioChannelDeps;
+
+  constructor(deps: Partial<AudioChannelDeps> = {}) {
+    this.deps = {
+      speech: deps.speech ?? getSpeechEngine(),
+      clips: deps.clips ?? getClipPlayer(),
+    };
+  }
+
+  getState(): AudioState {
+    return this.state;
+  }
+
+  subscribe(listener: AudioListener): () => void {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  /** 播放名称（中文名 → 英文名）。 */
+  async playName(animal: Pick<Animal, 'id' | 'name' | 'en'>): Promise<void> {
+    const segments = buildNameSegments(animal);
+    if (segments.length === 0 || !this.deps.speech.supported) return;
+
+    this.interrupt();
+    this.setState({ key: audioKey('name', animal.id), kind: 'name' });
+    await this.run((signal) => this.deps.speech.speak(segments, signal));
+  }
+
+  /** 播放叫声录音；资源缺失时直接返回（按钮此时为禁用态）。 */
+  async playCall(animal: Pick<Animal, 'id' | 'callUrl'>): Promise<void> {
+    const url = animal.callUrl;
+    if (!url) return;
+
+    this.interrupt();
+    this.setState({ key: audioKey('call', animal.id), kind: 'call' });
+    await this.run((signal) => this.deps.clips.play(url, signal));
+  }
+
+  /** 切换：同一按钮正在播放则停止，否则开始。 */
+  async toggle(kind: AudioKind, animal: Animal): Promise<void> {
+    if (this.state.key === audioKey(kind, animal.id)) {
+      this.stop();
+      return;
+    }
+    await (kind === 'name' ? this.playName(animal) : this.playCall(animal));
+  }
+
+  /** 停止全部播放并进入空闲态（幂等）。 */
+  stop(): void {
+    this.interrupt();
+    this.setState(IDLE_STATE);
+  }
+
+  /** 中断当前播放（不发状态事件，供内部切换使用）。 */
+  private interrupt(): void {
+    this.controller?.abort();
+    this.controller = null;
+    this.deps.clips.stop();
+    this.deps.speech.stop();
+  }
+
+  private async run(task: (signal: AbortSignal) => Promise<unknown>): Promise<void> {
+    const controller = new AbortController();
+    this.controller = controller;
+    try {
+      await task(controller.signal);
+    } finally {
+      // 仅当本次播放仍是"当前播放"时才复位，避免覆盖后发起的播放状态。
+      if (this.controller === controller) {
+        this.controller = null;
+        this.setState(IDLE_STATE);
+      }
+    }
+  }
+
+  private setState(next: AudioState): void {
+    if (this.state.key === next.key && this.state.kind === next.kind) return;
+    this.state = next;
+    for (const listener of this.listeners) listener(next);
+  }
+}
+
+let singleton: AudioChannel | null = null;
+
+/** 全局单通道实例（浏览器端单例；构造过程不触碰任何 DOM，SSR 安全）。 */
+export function getAudioChannel(): AudioChannel {
+  if (!singleton) singleton = new AudioChannel();
+  return singleton;
+}
