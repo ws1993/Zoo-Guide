@@ -1,0 +1,53 @@
+name: web-ci
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'web/**'
+      - '.github/workflows/web-ci.yml'
+  pull_request:
+    paths:
+      - 'web/**'
+      - '.github/workflows/web-ci.yml'
+
+defaults:
+  run:
+    working-directory: web
+
+jobs:
+  verify:
+    name: 类型检查 · 规范 · 测试 · 构建
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: web/package-lock.json
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 类型检查
+        run: npm run typecheck
+
+      - name: 代码规范
+        run: npm run lint
+
+      - name: 单元测试（内容不变量 + 语音通道契约）
+        run: npm run test
+
+      - name: 静态构建
+        run: npm run build
+
+      - name: 构建产物自检
+        run: |
+          set -euo pipefail
+          test -f out/index.html
+          test -f out/icon.svg
+          grep -q '读名字' out/index.html
+          grep -q 'Lucky动物园' out/index.html
+          echo "产物自检通过"
