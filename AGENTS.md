@@ -34,6 +34,8 @@
   手工放图会让 manifest 与像素尺寸对不上，`check:thumbs -- --check` 会报「已过期」。
 - **不允许改规格跳过检查**：`208` 定义在 `web/scripts/lib/thumbs.mjs`，改它要同时改 ADR 0002 与样式位尺寸论证。
 - 只检查不写盘的场合（CI、交付前自检）用 `npm run check:thumbs -- --check`：齐全退出 0，有缺口退出 1。
+- **换图/换音必走重建**：资产 URL 带内容指纹版本戳（`?v=<sha256 前 8 位>`，由 `sync-assets.mjs` 生成），
+  同名文件被替换后浏览器靠新 URL 绕开 `/assets/` 的 `immutable` 长缓存；手工改清单里的 `?v=` 属违规。
 
 ### 相关 owner（改了要一起改）
 
@@ -42,7 +44,7 @@
 | `web/scripts/lib/thumbs.mjs` | 目标目录、208px 规格、幂等判据、校验逻辑（唯一 owner） |
 | `web/scripts/check-thumbs.mjs` | 集成门禁：缺/过期/孤儿 → 自动补齐 → 复验 |
 | `web/scripts/gen-thumbs.mjs` | 生成 CLI（`--force` 全量重算） |
-| `web/scripts/sync-assets.mjs` | 扫描原图与缩略图，生成 `lib/zoo/assets.generated.ts` |
+| `web/scripts/sync-assets.mjs` | 扫描原图与缩略图，生成 `lib/zoo/assets.generated.ts`；唯一 owner 的内容指纹版本戳（`?v=`）也在这里 |
 | `web/lib/zoo/model.ts` | `thumbUrl`、`zoneBadgeThumbUrl()`、`LUCKY_MASCOT_THUMB_URL` |
 | `web/docs/ADR/0002-thumbnail-strategy.md` | 为什么分两档、为什么 208px |
 
