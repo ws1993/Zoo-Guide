@@ -52,6 +52,23 @@
     gap: 10px;
   }
 
+  /* 童声设置弹层：面板是 340px 固定宽 + right: 0 对齐触发按钮，
+     窄屏下按钮位于顶栏左侧，面板会被推出视口左边（390px 下溢出 222px）。
+     改为以顶栏为锚点、贴视口内缩，并允许面板自身纵向滚动。 */
+  .kid-settings-wrap {
+    position: static;
+  }
+
+  .kid-settings-popover {
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: none;
+    max-height: calc(100vh - 100% - 22px);
+    max-height: calc(100dvh - 100% - 22px);
+    overflow-y: auto;
+  }
+
   .search-box {
     width: 100%;
     order: 3;
@@ -67,6 +84,37 @@
 
   .map-stage-card {
     padding: 12px;
+  }
+
+  /* 地图筛选条：5 枚群落地貌胶囊在窄屏会折成 3 行（末行只剩一枚、右侧大片留白），
+     再叠上缩放条共 4 行，观感零碎且吃掉地图高度。
+     改为胶囊单行横向滑动（独占一行）+ 缩放条右对齐，整体压到 2 行。 */
+  .cluster-pills {
+    flex: 1 1 100%;
+    flex-wrap: nowrap;
+    min-width: 0;
+    padding-bottom: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .cluster-pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cluster-pill {
+    flex: 0 0 auto;
+  }
+
+  .zoom-group {
+    margin-left: auto;
+  }
+
+  /* nowrap 胶囊行会把 auto 最小宽度顶给卡片（360px 下卡片被撑出视口 6.7px），
+     让工具条与卡片都可收缩，滚动交给胶囊行自己。 */
+  .stage-bar,
+  .map-stage-card {
+    min-width: 0;
   }
 
   .info-strip {
@@ -136,8 +184,18 @@
     font-size: 19px;
   }
 
+  /* Lucky 气泡：180px 宽把内容压到 146px，「换个小秘密 / 去看它」两枚按钮
+     刚好挤爆（文字各断成两行）。适度放宽并给萌宠按钮留出让位。 */
   .lucky-bubble {
-    max-width: 180px;
+    max-width: min(250px, calc(100vw - 118px));
     font-size: 13.5px;
+  }
+
+  .lucky-bubble-actions {
+    flex-wrap: wrap;
+  }
+
+  .lucky-mini-btn {
+    white-space: nowrap;
   }
 }
