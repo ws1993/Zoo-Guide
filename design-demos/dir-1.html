@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lucky动物园 — 方向一：森屿手账 · 阳光博物画册</title>
+<style>
+:root{
+  --paper:#F5F0E4;
+  --paper-card:#FBF7EC;
+  --paper-deep:#EAE2D0;
+  --ink:#2A2520;
+  --ink-soft:#595146;
+  --ink-muted:#736A5D;
+  --forest:#2D6A4F;
+  --forest-soft:#E4F1E9;
+  --forest-deep:#1E4A36;
+  --amber:#C7691E;
+  --amber-soft:#FDF0E2;
+  --lake:#1F748A;
+  --lake-soft:#E3F2F6;
+  --berry:#B84A39;
+  --line:rgba(42,37,32,.11);
+  --line-strong:rgba(42,37,32,.2);
+  --shadow-card:0 4px 16px rgba(42,37,32,.06), 0 1px 3px rgba(42,37,32,.05);
+  --shadow-float:0 14px 36px rgba(42,37,32,.13), 0 3px 10px rgba(42,37,32,.06);
+  --r-xl:24px;
+  --r-lg:18px;
+  --r-md:12px;
+  --r-sm:8px;
+  --f-display:"PingFang SC","HarmonyOS Sans SC","Hiragino Sans GB","Microsoft YaHei UI",sans-serif;
+  --f-body:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --f-serif:Georgia,"Songti SC","Noto Serif SC",serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%}
+::selection{background:var(--forest);color:#FBF7EC}
+body{
+  font-family:var(--f-body);
+  font-size:15px;
+  line-height:1.6;
+  color:var(--ink);
+  background:var(--paper);
+  overflow-x:hidden;
+  scrollbar-color:rgba(45,106,79,.32) transparent;
+}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(45,106,79,.28);border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:rgba(45,106,79,.46)}
+button,input{font-family:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none;padding:0}
+button:focus-visible,input:focus-visible{outline:2.5px solid var(--forest);outline-offset:2px}
+img{display:block;max-width:100%}
+
+/* ============ 整体桌面/平板/手机骨架 ============ */
+.app{
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+}
+
+/* 顶栏：紧凑清晰，给地图与画册让出最大视口 */
+.topbar{
+  position:sticky;top:0;z-index:40;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  padding:12px 24px;
+  background:rgba(245,240,228,.92);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-seal{
+  width:42px;height:42px;border-radius:14px;flex:0 0 auto;
+  background:var(--forest);color:#FBF7EC;
+  display:grid;place-items:center;
+  box-shadow:0 4px 12px rgba(45,106,79,.22);
+}
+.brand-name{
+  font-family:var(--f-display);
+  font-size:21px;font-weight:700;letter-spacing:.3px;line-height:1.15;margin:0;
+}
+.brand-sub{font-size:12.5px;color:var(--ink-soft);margin:1px 0 0}
+
+.nav-center{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mode-switch{
+  display:inline-flex;padding:4px;border-radius:99px;
+  background:var(--paper-deep);border:1px solid var(--line);
+}
+.mode-btn{
+  min-height:36px;padding:0 16px;border-radius:99px;
+  font-size:14px;font-weight:600;color:var(--ink-soft);
+  display:inline-flex;align-items:center;gap:6px;
+  transition-property:background-color,color,transform;transition-duration:.18s;transition-timing-function:ease-out;
+}
+.mode-btn[aria-pressed="true"]{background:var(--forest);color:#FBF7EC;box-shadow:0 2px 8px rgba(45,106,79,.24)}
+.mode-btn:active{transform:scale(.96)}
+
+.top-right{display:flex;align-items:center;gap:10px}
+.search-box{
+  position:relative;display:flex;align-items:center;
+  width:230px;height:40px;border-radius:99px;
+  background:var(--paper-card);border:1px solid var(--line-strong);
+  padding:0 14px 0 36px;
+  transition-property:border-color,box-shadow;transition-duration:.18s;
+}
+.search-box:focus-within{border-color:var(--forest);box-shadow:0 0 0 3px rgba(45,106,79,.14)}
+.search-box svg{position:absolute;left:12px;color:var(--ink-muted);pointer-events:none}
+.search-box input{
+  width:100%;border:none;background:none;outline:none;font-size:14px;color:var(--ink);
+  caret-color:var(--forest);
+}
+.search-box input::placeholder{color:var(--ink-muted)}
+.footprint-pill{
+  height:40px;padding:0 14px;border-radius:99px;
+  background:var(--amber-soft);border:1px solid rgba(199,105,30,.24);
+  color:#8D4610;font-size:13.5px;font-weight:600;
+  display:inline-flex;align-items:center;gap:6px;
+  font-variant-numeric:tabular-nums;
+}
+
+/* ============ 模式一：宽幅地图舞台 + 右侧博物画栏 ============ */
+.workspace{
+  flex:1 1 auto;
+  display:grid;
+  grid-template-columns:minmax(0,1.95fr) minmax(350px,1fr);
+  gap:20px;
+  padding:18px 24px 28px;
+  max-width:1620px;width:100%;margin:0 auto;
+  align-items:start;
+}
+.workspace.hidden{display:none}
+
+/* 左侧地图大舞台 */
+.map-stage-card{
+  background:var(--paper-card);
+  border:1px solid var(--line);
+  border-radius:var(--r-xl);
+  box-shadow:var(--shadow-card);
+  padding:16px;
+  display:flex;flex-direction:column;gap:12px;
+}
+.stage-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+.cluster-pills{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cluster-pill{
+  min-height:36px;padding:0 14px;border-radius:99px;
+  font-size:13.5px;font-weight:600;color:var(--ink-soft);
+  background:var(--paper);border:1px solid var(--line);
+  display:inline-flex;align-items:center;gap:7px;
+  transition-property:background-color,color,border-color,transform;transition-duration:.18s;
+}
+.cluster-pill .dot{width:9px;height:9px;border-radius:50%;background:var(--c,var(--forest))}
+.cluster-pill[aria-pressed="true"]{
+  background:var(--c,var(--forest));color:#FBF7EC;border-color:transparent;
+}
+.cluster-pill[aria-pressed="true"] .dot{background:#FBF7EC}
+.cluster-pill:active{transform:scale(.96)}
+
+.zoom-group{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px;border-radius:99px;background:var(--paper);border:1px solid var(--line);
+}
+.zoom-btn{
+  width:34px;height:34px;border-radius:50%;
+  display:grid;place-items:center;font-size:15px;font-weight:600;color:var(--ink-soft);
+  transition-property:background-color,color,transform;transition-duration:.15s;
+}
+.zoom-btn:hover{background:var(--paper-deep);color:var(--ink)}
+.zoom-btn:active{transform:scale(.96)}
+.zoom-reset{
+  width:auto;padding:0 12px;border-radius:99px;font-size:13px;
+}
+.zoom-val{
+  min-width:44px;text-align:center;font-size:12.5px;color:var(--ink-muted);
+  font-variant-numeric:tabular-nums;
+}
+
+.map-viewport{
+  position:relative;
+  width:100%;
+  aspect-ratio:1000 / 690;
+  border-radius:16px;
+  overflow:hidden;
+  background:#EEF3E4;
+  border:1px solid rgba(45,106,79,.14);
+  touch-action:none;
+  user-select:none;
+  cursor:grab;
+}
+.map-viewport.dragging{cursor:grabbing}
+.map-viewport svg#luckyMap{
+  width:100%;height:100%;display:block;
+}
+.map-legend{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  font-size:13px;color:var(--ink-soft);padding:2px 4px 0;
+}
+.legend-items{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.legend-item{display:inline-flex;align-items:center;gap:6px}
+.legend-swatch{width:12px;height:12px;border-radius:4px;display:inline-block}
+
+/* 地图内部交互元素 */
+.zone-node{cursor:pointer;transition-property:opacity,transform;transition-duration:.22s;transition-timing-function:ease-out}
+.zone-node.dimmed{opacity:.32}
+.zone-node:hover .zone-medallion{transform:translateY(-4px) scale(1.05)}
+.zone-node.active .zone-ring{stroke-width:3.5;opacity:1}
+.zone-medallion{
+  transform-box:fill-box;transform-origin:center;
+  transition-property:transform;transition-duration:.22s;transition-timing-function:cubic-bezier(.2,.8,.2,1);
+}
+
+/* 右侧博物画栏 */
+.side-atlas{
+  background:var(--paper-card);
+  border:1px solid var(--line);
+  border-radius:var(--r-xl);
+  box-shadow:var(--shadow-card);
+  display:flex;flex-direction:column;
+  max-height:calc(100vh - 102px);
+  overflow:hidden;
+}
+.zone-banner{
+  padding:18px 20px 15px;
+  background:linear-gradient(155deg,var(--zb-tint,#E6F3EA) 0%,var(--paper-card) 100%);
+  border-bottom:1px solid var(--line);
+}
+.zone-banner-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.zone-banner h2{margin:0;font-size:21px;font-weight:700;line-height:1.25}
+.zone-count-tag{
+  flex:0 0 auto;padding:4px 11px;border-radius:99px;
+  font-size:12.5px;font-weight:600;
+  background:rgba(42,37,32,.07);color:var(--ink-soft);
+  font-variant-numeric:tabular-nums;
+}
+.zone-slogan{margin:6px 0 8px;font-size:14px;color:var(--ink-soft)}
+.zone-meta-row{display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-soft)}
+.zone-meta-chip{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.72);
+  border:1px solid var(--line);
+}
+
+.class-filter-row{
+  display:flex;gap:6px;padding:10px 16px;
+  border-bottom:1px solid var(--line);overflow-x:auto;
+}
+.chip-btn{
+  min-height:34px;padding:0 12px;border-radius:99px;flex:0 0 auto;
+  font-size:13px;font-weight:600;color:var(--ink-soft);
+  background:var(--paper);border:1px solid var(--line);
+  transition-property:background-color,color,transform;transition-duration:.15s;
+}
+.chip-btn[aria-pressed="true"]{background:var(--ink);color:#FBF7EC;border-color:transparent}
+.chip-btn:active{transform:scale(.96)}
+
+.card-stream{
+  flex:1 1 auto;
+  overflow-y:auto;
+  padding:14px 16px 24px;
+  display:flex;flex-direction:column;gap:14px;
+}
+
+/* ============ 四类多样化动物特征卡片（核心亮点） ============ */
+.acard{
+  position:relative;overflow:hidden;
+  display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;
+  padding:13px;border-radius:var(--r-lg);
+  background:var(--paper-card);
+  border:1.5px solid var(--line);
+  box-shadow:0 2px 8px rgba(42,37,32,.04);
+  text-align:left;width:100%;
+  transition-property:transform,box-shadow,border-color;transition-duration:.2s;transition-timing-function:ease-out;
+}
+.acard:hover{
+  transform:translateY(-2px);
+  box-shadow:0 10px 24px rgba(42,37,32,.09);
+  border-color:var(--ac-accent,var(--forest));
+}
+.acard:active{transform:scale(.98)}
+.card-motif{
+  position:absolute;right:-6px;top:-6px;width:98px;height:98px;pointer-events:none;z-index:0;
+}
+.acard > *:not(.card-motif){position:relative;z-index:1}
+
+/* 样式 1：森林哺乳 · 博物邮票压痕卡 */
+.acard.theme-mammal-forest{
+  background:linear-gradient(145deg,#FBF7EC 0%,#F6EFE0 100%);
+  border-color:rgba(120,96,62,.24);
+}
+.acard.theme-mammal-forest::before{
+  content:"";position:absolute;inset:5px;border-radius:13px;
+  border:1px dashed rgba(120,96,62,.22);pointer-events:none;
+}
+.acard.theme-mammal-forest .animal-art-frame{
+  border-radius:10px;
+}
+
+/* 样式 2：鸟纲 · 拱门羽色卡 */
+.acard.theme-bird-canopy{
+  background:linear-gradient(155deg,#FFFBF4 0%,#FDF2E6 100%);
+  border-color:rgba(184,84,55,.24);
+}
+.acard.theme-bird-canopy .animal-art-frame{
+  border-radius:52px 52px 12px 12px;
+  border:1.5px solid rgba(184,84,55,.22);
+}
+
+/* 样式 3：水岸/湖泊 · 水波晴空卡 */
+.acard.theme-aquatic-shore{
+  background:linear-gradient(160deg,#F7FCFD 0%,#E8F4F8 100%);
+  border-color:rgba(31,116,138,.24);
+}
+.acard.theme-aquatic-shore .animal-art-frame{
+  border-radius:50%;
+  border:2px solid rgba(31,116,138,.26);
+}
+
+/* 样式 4：两爬秘境 · 热带标本卡 */
+.acard.theme-reptile-tropic{
+  background:linear-gradient(150deg,#F4F8F2 0%,#E9F1E5 100%);
+  border-color:rgba(63,125,76,.28);
+}
+.acard.theme-reptile-tropic .animal-art-frame{
+  border-radius:14px 4px 14px 4px;
+  border:1.5px solid rgba(63,125,76,.26);
+}
+
+.animal-art-frame{
+  width:104px;height:104px;overflow:hidden;
+  background:#FBF7EC;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.animal-art-frame img{
+  width:100%;height:100%;object-fit:cover;
+  transition-property:transform;transition-duration:.3s;transition-timing-function:ease-out;
+}
+.acard:hover .animal-art-frame img{transform:scale(1.06)}
+.art-stamp-wrap{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.art-stamp{width:100%;height:100%;color:var(--st-c0,#2E2B26)}
+
+.acard-body{display:flex;flex-direction:column;justify-content:center;gap:5px;min-width:0}
+.acard-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.acard-name{font-size:17px;font-weight:700;margin:0;color:var(--ink)}
+.acard-swatch{display:inline-flex;gap:3px;align-items:center}
+.acard-swatch i{width:8px;height:8px;border-radius:50%;display:block;border:1px solid rgba(0,0,0,.08)}
+.acard-tag{
+  font-size:13px;font-weight:600;color:var(--ac-accent,var(--forest));
+}
+.acard-intro{
+  margin:0;font-size:13.5px;color:var(--ink-soft);line-height:1.5;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.acard-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.mini-pill{
+  font-size:12px;padding:2px 8px;border-radius:99px;
+  background:rgba(42,37,32,.06);color:var(--ink-soft);font-weight:500;
+}
+.mini-pill.status{background:var(--amber-soft);color:#8A4510}
+
+/* ============ 模式二：全屏博物图鉴大厅 ============ */
+.gallery-view{
+  max-width:1440px;width:100%;margin:0 auto;padding:20px 24px 64px;
+}
+.gallery-view.hidden{display:none}
+.gallery-toolbar{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  margin-bottom:20px;padding:14px 18px;
+  background:var(--paper-card);border:1px solid var(--line);border-radius:var(--r-lg);
+}
+.gallery-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(310px,1fr));
+  gap:16px;
+}
+.gallery-empty{
+  text-align:center;padding:54px 20px;background:var(--paper-card);
+  border:1px dashed var(--line-strong);border-radius:var(--r-xl);color:var(--ink-soft);
+}
+.gallery-empty button{
+  margin-top:12px;min-height:40px;padding:0 18px;border-radius:99px;
+  background:var(--forest);color:#FBF7EC;font-weight:600;
+}
+
+/* ============ 对开博物详情弹卡（Modal） ============ */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:80;
+  background:rgba(32,28,22,.48);
+  backdrop-filter:blur(4px);
+  display:grid;place-items:center;padding:20px;
+  opacity:0;pointer-events:none;
+  transition-property:opacity;transition-duration:.22s;
+}
+.modal-backdrop.open{opacity:1;pointer-events:auto}
+.spread-card{
+  width:min(880px,100%);max-height:90vh;overflow-y:auto;
+  background:var(--paper-card);
+  border:1.5px solid var(--line-strong);
+  border-radius:var(--r-xl);
+  box-shadow:var(--shadow-float);
+  display:grid;grid-template-columns:340px minmax(0,1fr);
+  transform:translateY(14px) scale(.98);
+  transition-property:transform;transition-duration:.24s;transition-timing-function:ease-out;
+}
+.modal-backdrop.open .spread-card{transform:translateY(0) scale(1)}
+
+.spread-left{
+  position:relative;padding:24px;
+  background:linear-gradient(165deg,var(--sp-tint,#E6F3EA) 0%,#FBF7EC 100%);
+  border-right:1px solid var(--line);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+}
+.spread-art{
+  width:260px;height:260px;border-radius:20px;overflow:hidden;
+  background:#FBF7EC;border:1.5px solid rgba(42,37,32,.12);
+  box-shadow:0 10px 26px rgba(42,37,32,.09);
+}
+.spread-art .animal-art-frame{width:100%;height:100%;border-radius:0;border:none}
+.spread-taxon{
+  display:flex;gap:6px;flex-wrap:wrap;justify-content:center;
+  font-size:12.5px;color:var(--ink-soft);
+}
+.spread-taxon span{
+  padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.78);border:1px solid var(--line);
+}
+
+.spread-right{padding:24px 26px 26px;display:flex;flex-direction:column;gap:16px;position:relative}
+.modal-close{
+  position:absolute;top:16px;right:16px;
+  width:40px;height:40px;border-radius:50%;
+  background:var(--paper);border:1px solid var(--line);
+  display:grid;place-items:center;color:var(--ink-soft);
+  transition-property:background-color,transform;transition-duration:.15s;
+}
+.modal-close:hover{background:var(--paper-deep);color:var(--ink)}
+.modal-close:active{transform:scale(.96)}
+
+.spread-title-row h3{margin:0;font-size:28px;font-weight:700;line-height:1.15}
+.spread-en{font-family:var(--f-serif);font-style:italic;font-size:14.5px;color:var(--ink-muted);margin:3px 0 0}
+.spread-badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.spread-badge{
+  padding:4px 12px;border-radius:99px;font-size:13px;font-weight:600;
+  background:var(--forest-soft);color:var(--forest-deep);
+}
+.spread-badge.warm{background:var(--amber-soft);color:#8D4610}
+.spread-badge.lake{background:var(--lake-soft);color:#145668}
+
+.spread-intro{margin:0;font-size:15.5px;line-height:1.7;color:var(--ink)}
+
+/* 小朋友身高对比条 */
+.height-box{
+  padding:14px 16px;border-radius:var(--r-md);
+  background:var(--paper);border:1px solid var(--line);
+}
+.height-head{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;margin-bottom:10px}
+.height-head b{color:var(--ink)}
+.height-head span{color:var(--ink-muted);font-size:12.5px}
+.height-bars{display:flex;flex-direction:column;gap:8px}
+.hbar-row{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:10px;font-size:13px}
+.hbar-track{height:12px;border-radius:99px;background:rgba(42,37,32,.08);overflow:hidden}
+.hbar-fill{height:100%;border-radius:99px;background:var(--forest)}
+.hbar-fill.kid{background:var(--amber)}
+.height-note{margin:8px 0 0;font-size:13px;color:var(--ink-soft)}
+
+/* 互动冷知识翻翻卡 */
+.fact-flip{
+  padding:14px 16px;border-radius:var(--r-md);
+  background:linear-gradient(135deg,#FFF8EB 0%,#FDF1DC 100%);
+  border:1.5px solid rgba(199,105,30,.28);
+  text-align:left;width:100%;
+  transition-property:transform,box-shadow;transition-duration:.18s;
+}
+.fact-flip:hover{box-shadow:0 6px 16px rgba(199,105,30,.12)}
+.fact-flip:active{transform:scale(.98)}
+.fact-flip-top{display:flex;align-items:center;justify-content:space-between;font-size:13.5px;font-weight:700;color:#8D4610}
+.fact-flip-body{margin:8px 0 0;font-size:14.5px;color:var(--ink);line-height:1.6}
+
+.info-strip{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;
+}
+.info-cell{
+  padding:10px 12px;border-radius:var(--r-md);background:var(--paper);border:1px solid var(--line);
+}
+.info-cell span{display:block;font-size:12px;color:var(--ink-muted)}
+.info-cell strong{display:block;font-size:14px;color:var(--ink);margin-top:2px}
+
+/* ============ 右下角 3D Lucky 电子导览萌宠 ============ */
+.lucky-dock{
+  position:fixed;right:22px;bottom:22px;z-index:60;
+  display:flex;align-items:flex-end;gap:12px;pointer-events:none;
+}
+.lucky-bubble{
+  pointer-events:auto;
+  max-width:276px;padding:13px 16px;border-radius:18px 18px 4px 18px;
+  background:var(--paper-card);border:1.5px solid rgba(45,106,79,.28);
+  box-shadow:var(--shadow-float);
+  font-size:14.5px;line-height:1.58;color:var(--ink);
+  transition-property:opacity,transform;transition-duration:.22s;
+}
+.lucky-bubble.hidden{display:none}
+.lucky-bubble-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:12px;font-weight:700;color:var(--forest);margin-bottom:4px;
+}
+.lucky-bubble-close{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:var(--ink-muted)}
+.lucky-bubble-close:hover{background:var(--paper-deep)}
+.lucky-bubble-actions{display:flex;gap:8px;margin-top:8px}
+.lucky-mini-btn{
+  padding:4px 10px;border-radius:99px;font-size:12.5px;font-weight:600;
+  background:var(--forest-soft);color:var(--forest-deep);
+}
+.lucky-mini-btn:hover{background:var(--forest);color:#FBF7EC}
+
+.lucky-btn{
+  pointer-events:auto;
+  width:86px;height:86px;border-radius:26px;
+  background:radial-gradient(circle at 32% 28%, #FFFFFF 0%, #FBF7EC 62%, #EFE6D3 100%);
+  border:2px solid rgba(45,106,79,.26);
+  box-shadow:0 12px 28px rgba(42,37,32,.16), inset 0 2px 6px rgba(255,255,255,.9);
+  display:grid;place-items:center;position:relative;
+  transition-property:transform,box-shadow;transition-duration:.2s;
+}
+.lucky-btn:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 16px 34px rgba(42,37,32,.2)}
+.lucky-btn:active{transform:scale(.96)}
+.lucky-name-pill{
+  position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);
+  padding:2px 9px;border-radius:99px;background:var(--forest);color:#FBF7EC;
+  font-size:11.5px;font-weight:700;white-space:nowrap;
+  box-shadow:0 3px 8px rgba(45,106,79,.3);
+}
+.lucky-pet-visual{position:relative;display:grid;place-items:center}
+.lucky-pet-real{width:100%;height:100%;object-fit:contain;border-radius:20px}
+
+/* 一处克制的呼吸与眨眼微动效（仅作用于 3D Lucky 导览萌宠） */
+@keyframes luckyBreath{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+@keyframes luckyBlink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.12)}}
+.lucky-pet-fallback .lk-head{animation:luckyBreath 3.4s ease-in-out infinite;transform-origin:59px 62px}
+.lucky-pet-fallback .lk-eyes{animation:luckyBlink 4.6s ease-in-out infinite;transform-origin:59px 51px}
+
+@media (prefers-reduced-motion:reduce){
+  .lucky-pet-fallback .lk-head,.lucky-pet-fallback .lk-eyes{animation:none}
+  *{transition-duration:.01ms !important}
+}
+
+/* ============ 平板 & 手机响应式断点 ============ */
+@media (max-width:1080px){
+  .workspace{
+    grid-template-columns:1fr;
+    padding:14px 16px 110px;
+  }
+  .side-atlas{max-height:none}
+  .card-stream{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;
+  }
+  .spread-card{grid-template-columns:1fr;max-width:560px}
+  .spread-left{border-right:none;border-bottom:1px solid var(--line);padding:20px}
+  .spread-art{width:210px;height:210px}
+}
+@media (max-width:680px){
+  .topbar{padding:10px 14px;gap:10px}
+  .search-box{width:100%;order:3}
+  .footprint-pill{display:none}
+  .card-stream{grid-template-columns:1fr}
+  .map-stage-card{padding:12px}
+  .info-strip{grid-template-columns:1fr}
+  .lucky-dock{right:14px;bottom:14px}
+  .lucky-btn{width:72px;height:72px;border-radius:22px}
+  .lucky-bubble{max-width:220px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-seal" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3c4.5 0 8 3.2 8 7.6 0 4.8-3.8 8.4-8 10.4-4.2-2-8-5.6-8-10.4C4 6.2 7.5 3 12 3z"/>
+          <circle cx="12" cy="10.2" r="2.6"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="brand-name">Lucky动物园</h1>
+        <p class="brand-sub">森屿手账 · 12 个自然生态区与 57 位动物朋友</p>
+      </div>
+    </div>
+
+    <div class="nav-center">
+      <div class="mode-switch" role="group" aria-label="页面视图切换">
+        <button class="mode-btn" id="btnModeMap" aria-pressed="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+          漫游地图
+        </button>
+        <button class="mode-btn" id="btnModeGallery" aria-pressed="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          完整图鉴
+        </button>
+      </div>
+    </div>
+
+    <div class="top-right">
+      <label class="search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.4" y2="16.4"/></svg>
+        <input id="searchInput" type="search" placeholder="找动物、食性或展区…" aria-label="搜索动物或展区">
+      </label>
+      <div class="footprint-pill" id="visitCounter" title="已探访的生态区数量">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="12" cy="15.5" rx="5.2" ry="5.6"/><circle cx="6.5" cy="8.2" r="2.1"/><circle cx="10.2" cy="6.2" r="2.2"/><circle cx="14.2" cy="6.4" r="2.1"/><circle cx="17.6" cy="8.8" r="1.9"/></svg>
+        已探索 1 / 12 区
+      </div>
+    </div>
+  </header>
+
+  <!-- 模式一：宽幅地图舞台 + 右侧博物画栏 -->
+  <main class="workspace" id="mapWorkspace">
+    <section class="map-stage-card" aria-label="Lucky动物园互动生态地图">
+      <div class="stage-bar">
+        <div class="cluster-pills" id="clusterPills" role="group" aria-label="按地貌群落筛选"></div>
+        <div class="zoom-group" aria-label="地图缩放控制">
+          <button class="zoom-btn" id="zoomOut" aria-label="缩小地图">−</button>
+          <span class="zoom-val" id="zoomVal">100%</span>
+          <button class="zoom-btn" id="zoomIn" aria-label="放大地图">+</button>
+          <button class="zoom-btn zoom-reset" id="zoomReset">复位</button>
+        </div>
+      </div>
+
+      <div class="map-viewport" id="mapViewport">
+        <svg id="luckyMap" viewBox="0 0 1000 690" role="img" aria-labelledby="d1MapTitle d1MapDesc">
+          <title id="d1MapTitle">Lucky动物园全景生态地图</title>
+          <desc id="d1MapDesc">包含北坡高地、林冠秘境、阳光原野与南岸水世界四大群落共 12 个生态区的可点击导览地图</desc>
+        </svg>
+      </div>
+
+      <div class="map-legend">
+        <div class="legend-items">
+          <span class="legend-item"><i class="legend-swatch" style="background:#3B7A57"></i>北坡高地</span>
+          <span class="legend-item"><i class="legend-swatch" style="background:#5C6F38"></i>林冠秘境</span>
+          <span class="legend-item"><i class="legend-swatch" style="background:#C97B2A"></i>阳光原野</span>
+          <span class="legend-item"><i class="legend-swatch" style="background:#1F7A8C"></i>南岸水世界</span>
+        </div>
+        <span>点击任意展区圆徽查看居民，滚轮缩放或拖动浏览</span>
+      </div>
+    </section>
+
+    <aside class="side-atlas" aria-label="展区动物博物卡">
+      <div class="zone-banner" id="zoneBanner"></div>
+      <div class="class-filter-row" id="sideClassFilter" role="group" aria-label="按动物纲筛选"></div>
+      <div class="card-stream" id="sideCardStream"></div>
+    </aside>
+  </main>
+
+  <!-- 模式二：全屏博物图鉴大厅 -->
+  <section class="gallery-view hidden" id="galleryView" aria-label="Lucky动物园全量动物图鉴">
+    <div class="gallery-toolbar">
+      <div class="cluster-pills" id="galleryClassFilter" role="group" aria-label="图鉴分类筛选"></div>
+      <div id="gallerySummary" style="font-size:14px;color:var(--ink-soft);font-weight:600"></div>
+    </div>
+    <div class="gallery-grid" id="galleryGrid"></div>
+  </section>
+
+</div>
+
+<!-- 对开博物详情弹卡 -->
+<div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalAnimalName">
+  <article class="spread-card" id="spreadCard"></article>
+</div>
+
+<!-- 右下角 3D Lucky 电子导览萌宠（默认收起气泡不遮挡右侧卡片，点 Lucky 或选区时展开） -->
+<div class="lucky-dock">
+  <div class="lucky-bubble hidden" id="luckyBubble">
+    <div class="lucky-bubble-head">
+      <span>Lucky 小队长</span>
+      <button class="lucky-bubble-close" id="closeBubble" aria-label="收起提示">×</button>
+    </div>
+    <div id="luckyText">欢迎来到 Lucky动物园！点击地图上的圆徽，看看谁住在翠绿竹谷和阳光草原里吧。</div>
+    <div class="lucky-bubble-actions">
+      <button class="lucky-mini-btn" id="luckyNextTip">换个小秘密</button>
+      <button class="lucky-mini-btn" id="luckyOpenAnimal">去看它</button>
+    </div>
+  </div>
+  <button class="lucky-btn" id="luckyToggle" aria-label="点击和 Lucky 导览萌宠互动">
+    <div id="luckyAvatarSlot"></div>
+    <span class="lucky-name-pill">Lucky</span>
+  </button>
+</div>
+
+<script src="lucky-data.js"></script>
+<script>
+(function () {
+  'use strict';
+  const Z = window.LUCKY_ZOO;
+  const $ = s => document.querySelector(s);
+
+  const state = {
+    mode: 'map',
+    cluster: 'all',
+    zoneId: 'panda',
+    clsFilter: 'all',
+    q: '',
+    visited: new Set(['panda']),
+    luckyAnimalId: 'panda',
+    zoom: 1,
+    pan: { x: 0, y: 0 }
+  };
+
+  /* 1. 渲染 3D Lucky 导览萌宠 */
+  $('#luckyAvatarSlot').innerHTML = Z.luckyMascotHTML(76);
+
+  /* 2. 绘制 2.5D 纸雕博物风格 Lucky动物园完整地图 */
+  function buildMap() {
+    const svg = $('#luckyMap');
+    let out = '<defs>' +
+      '<linearGradient id="d1Land" x1="0" y1="0" x2="0.2" y2="1">' +
+        '<stop offset="0%" stop-color="#E5EFE0"/><stop offset="52%" stop-color="#EDF2DF"/><stop offset="100%" stop-color="#E7ECDB"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="d1Water" x1="0" y1="0" x2="1" y2="1">' +
+        '<stop offset="0%" stop-color="#BCE3EE"/><stop offset="100%" stop-color="#8ECADB"/>' +
+      '</linearGradient>' +
+      '<filter id="d1MedShadow" x="-25%" y="-25%" width="150%" height="150%">' +
+        '<feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#2A2520" flood-opacity="0.18"/>' +
+      '</filter>' +
+      '<pattern id="d1Dots" width="12" height="12" patternUnits="userSpaceOnUse">' +
+        '<circle cx="2" cy="2" r="0.8" fill="#5D7052" opacity="0.16"/>' +
+      '</pattern>';
+
+    /* 为每个有实图的展区定义圆形裁切 */
+    Z.ZONES.forEach(function (z) {
+      out += '<clipPath id="d1clip-' + z.id + '"><circle cx="' + z.x + '" cy="' + z.y + '" r="29"/></clipPath>';
+    });
+    out += '</defs>';
+
+    out += '<g id="mapCamera">';
+    /* 背景纸面与温和园区岛屿边界 */
+    out += '<rect width="1000" height="690" fill="#E3ECDC"/>';
+    out += '<path d="M56 128 C78 58 232 32 496 36 C770 40 936 74 956 168 C978 272 968 486 922 584 C878 666 720 672 508 666 C260 660 88 648 52 548 C24 468 34 198 56 128 Z" fill="url(#d1Land)" stroke="#C8D5BC" stroke-width="2.5"/>';
+    out += '<rect width="1000" height="690" fill="url(#d1Dots)"/>';
+
+    /* 四大地貌区块柔光色块（柔和有机曲线，绝不用同心数学椭圆） */
+    /* 北坡高地山峦层 */
+    out += '<path d="M168 238 C178 118 282 64 510 58 C734 52 868 104 888 228 C852 262 738 258 620 244 C464 226 306 266 168 238 Z" fill="#D4E6CD" opacity=".78"/>';
+    out += '<path d="M402 186 C428 96 520 66 648 92 C718 106 752 152 736 196 C660 218 486 218 402 186 Z" fill="#C6DCBE" opacity=".68"/>';
+    /* 阳光原野暖黄草场 */
+    out += '<path d="M104 494 C100 398 242 362 430 356 C616 350 756 322 768 432 C776 502 652 518 468 514 C282 510 112 562 104 494 Z" fill="#F4EAD2" opacity=".78"/>';
+    /* 林冠秘境东/西树影 */
+    out += '<ellipse cx="164" cy="316" rx="92" ry="64" fill="#DCE9CF" opacity=".75"/>';
+    out += '<ellipse cx="838" cy="356" rx="94" ry="74" fill="#DCE7D8" opacity=".76"/>';
+
+    /* 蜿蜒溪流与星月天鹅湖（纯虚拟水系） */
+    out += '<path d="M312 246 C348 310 388 370 342 440 C298 506 276 556 318 612 C372 646 472 656 594 646 C698 638 730 588 688 538 C646 492 528 504 456 534 C402 556 354 554 336 516" fill="none" stroke="#9ED3E3" stroke-width="18" stroke-linecap="round" opacity=".52"/>';
+    out += '<path d="M438 594 C446 534 522 508 614 516 C694 524 724 576 688 622 C652 658 514 664 456 632 C440 622 435 610 438 594 Z" fill="url(#d1Water)" stroke="#75B8CD" stroke-width="2"/>';
+    out += '<path d="M512 568 q14 -6 28 0 t28 0 M586 608 q12 -5 24 0 t24 0 M484 612 q10 -4 20 0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity=".62"/>';
+
+    /* 绘本微缩树丛、竹叶与草坡点缀 */
+    const trees = [
+      [118,176,'#7AA874'],[136,192,'#5E8F5C'],[376,120,'#6B9B68'],[396,134,'#84B37E'],
+      [678,104,'#6B9B68'],[894,160,'#77A272'],[906,256,'#5E8F5C'],[728,292,'#77A272'],
+      [96,396,'#86AF77'],[254,368,'#8BB37C'],[494,334,'#7CA672'],[748,476,'#84A876'],
+      [896,464,'#6B996B'],[206,576,'#79A574'],[732,620,'#6B996B']
+    ];
+    trees.forEach(function (t) {
+      out += '<g opacity=".72"><circle cx="' + t[0] + '" cy="' + t[1] + '" r="13" fill="' + t[2] + '"/>' +
+        '<circle cx="' + (t[0] + 10) + '" cy="' + (t[1] + 4) + '" r="9" fill="' + t[2] + '"/>' +
+        '<rect x="' + (t[0] + 2) + '" y="' + (t[1] + 10) + '" width="3.5" height="9" rx="1.5" fill="#8C6D4F"/></g>';
+    });
+
+    /* 温暖沙石环线主步道 + 支路（清晰连贯全园） */
+    const mainLoop = 'M92 436 C116 320 202 226 350 218 C482 212 634 196 760 250 C854 290 874 426 782 486 C684 548 486 498 310 510 C196 518 112 504 92 436 Z';
+    out += '<path d="' + mainLoop + '" fill="none" stroke="#CDBB98" stroke-width="18" stroke-linecap="round" opacity=".45"/>';
+    out += '<path d="' + mainLoop + '" fill="none" stroke="#FBF7EC" stroke-width="12" stroke-linecap="round"/>';
+    out += '<path d="' + mainLoop + '" fill="none" stroke="#D5C4A2" stroke-width="1.8" stroke-dasharray="5 8" stroke-linecap="round"/>';
+
+    /* 观景小缆车虚线：从草坡站升至青岩虎豹岭 */
+    out += '<path d="M598 378 Q562 256 525 148" fill="none" stroke="#8C6D4F" stroke-width="1.8" stroke-dasharray="6 5" opacity=".7"/>';
+    out += '<rect x="556" y="254" width="14" height="11" rx="3" fill="#C7691E" stroke="#FBF7EC" stroke-width="1.5"/>';
+
+    /* 园区森林主大门标牌 */
+    out += '<g transform="translate(88,434)">' +
+      '<rect x="-38" y="-15" width="76" height="28" rx="14" fill="#2D6A4F" stroke="#FBF7EC" stroke-width="2"/>' +
+      '<text x="0" y="4.5" text-anchor="middle" font-size="14.5" font-weight="700" fill="#FBF7EC">森林大门</text>' +
+    '</g>';
+
+    /* 12 个生态区 3D 圆徽地标节点 */
+    Z.ZONES.forEach(function (z) {
+      const aniList = Z.animalsInZone(z.id);
+      const cover = Z.ANIMAL_BY_ID[z.coverId] || aniList[0];
+      const visited = state.visited.has(z.id);
+      const active = state.zoneId === z.id;
+      const dimmed = state.cluster !== 'all' && z.cluster !== state.cluster;
+
+      out += '<g class="zone-node' + (active ? ' active' : '') + (dimmed ? ' dimmed' : '') + '" data-zone="' + z.id + '" tabindex="0" role="button" aria-label="' + z.name + '，共 ' + aniList.length + ' 种动物">';
+      /* 柔和生态领地圈 */
+      out += '<circle cx="' + z.x + '" cy="' + z.y + '" r="' + (z.r * 0.72).toFixed(0) + '" fill="' + z.tint + '" stroke="' + z.accent + '" stroke-width="1.4" stroke-dasharray="4 4" opacity=".68"/>';
+
+      /* 3D 立体圆徽 */
+      out += '<g class="zone-medallion" filter="url(#d1MedShadow)">';
+      out += '<circle class="zone-ring" cx="' + z.x + '" cy="' + z.y + '" r="33" fill="#FBF7EC" stroke="' + (active ? '#2D6A4F' : z.accent) + '" stroke-width="' + (active ? '3.5' : '2.2') + '"/>';
+      if (cover && cover.hasArt) {
+        out += '<image href="' + cover.artUrl + '" x="' + (z.x - 29) + '" y="' + (z.y - 29) + '" width="58" height="58" clip-path="url(#d1clip-' + z.id + ')" preserveAspectRatio="xMidYMid slice"/>';
+      } else {
+        out += '<circle cx="' + z.x + '" cy="' + z.y + '" r="28" fill="' + z.tint + '"/>';
+        out += '<text x="' + z.x + '" y="' + (z.y + 6) + '" text-anchor="middle" font-size="16" font-weight="700" fill="' + z.accent + '">' + z.name.slice(0, 2) + '</text>';
+      }
+      /* 右上角已探索脚印小章 */
+      if (visited) {
+        out += '<circle cx="' + (z.x + 24) + '" cy="' + (z.y - 23) + '" r="9.5" fill="#2D6A4F" stroke="#FBF7EC" stroke-width="2"/>' +
+          '<path d="M' + (z.x + 20.5) + ' ' + (z.y - 23) + ' l2.4 2.4 l4.6 -4.6" fill="none" stroke="#FBF7EC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+      }
+      out += '</g>';
+
+      /* 清晰圆角地名牌（确保缩放到屏上 ≥13px） */
+      const labelW = z.name.length * 16 + 38;
+      out += '<g transform="translate(' + z.x + ',' + (z.y + 46) + ')">' +
+        '<rect x="' + (-labelW / 2) + '" y="-14" width="' + labelW + '" height="28" rx="14" fill="' + (active ? '#2A2520' : '#FBF7EC') + '" stroke="' + (active ? '#2A2520' : 'rgba(42,37,32,.2)') + '" stroke-width="1.3"/>' +
+        '<text x="0" y="5" text-anchor="middle" font-size="15" font-weight="700" fill="' + (active ? '#FBF7EC' : '#2A2520') + '">' + z.name + ' ' + aniList.length + '</text>' +
+      '</g>';
+      out += '</g>';
+    });
+
+    out += '</g>';
+    svg.innerHTML = out;
+    applyCamera();
+
+    svg.querySelectorAll('.zone-node').forEach(function (node) {
+      node.addEventListener('click', function () { selectZone(node.dataset.zone); });
+      node.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectZone(node.dataset.zone); }
+      });
+    });
+  }
+
+  function applyCamera() {
+    const cam = $('#mapCamera');
+    if (!cam) return;
+    const cx = 500, cy = 345;
+    cam.setAttribute('transform', 'translate(' + (cx + state.pan.x) + ',' + (cy + state.pan.y) + ') scale(' + state.zoom + ') translate(' + (-cx) + ',' + (-cy) + ')');
+    $('#zoomVal').textContent = Math.round(state.zoom * 100) + '%';
+  }
+
+  /* 3. 渲染地貌群落胶囊 */
+  function renderClusters() {
+    let html = '<button class="cluster-pill" data-cluster="all" aria-pressed="' + (state.cluster === 'all') + '" style="--c:#2A2520"><i class="dot"></i>全园 12 区</button>';
+    Z.CLUSTERS.forEach(function (c) {
+      html += '<button class="cluster-pill" data-cluster="' + c.id + '" aria-pressed="' + (state.cluster === c.id) + '" style="--c:' + c.color + '"><i class="dot"></i>' + c.name + '</button>';
+    });
+    $('#clusterPills').innerHTML = html;
+    $('#clusterPills').querySelectorAll('button').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.cluster = btn.dataset.cluster;
+        if (state.cluster !== 'all') {
+          const cl = Z.CLUSTER_BY_ID[state.cluster];
+          if (cl && cl.zones.indexOf(state.zoneId) === -1) state.zoneId = cl.zones[0];
+        }
+        renderAll();
+      });
+    });
+  }
+
+  /* 4. 构造多样化动物特征卡片 */
+  function animalCardHTML(a) {
+    const swatches = (a.palette || []).slice(0, 3).map(function (c) {
+      return '<i style="background:' + c + '"></i>';
+    }).join('');
+    return (
+      '<button class="acard theme-' + a.cardTheme + '" data-animal="' + a.id + '" style="--ac-accent:' + a.zoneAccent + '">' +
+        Z.cardPatternSVG(a.pattern, a.palette && a.palette[0]) +
+        Z.animalArtHTML(a) +
+        '<div class="acard-body">' +
+          '<div class="acard-head">' +
+            '<h3 class="acard-name">' + a.name + '</h3>' +
+            '<span class="acard-swatch" aria-hidden="true">' + swatches + '</span>' +
+          '</div>' +
+          '<div class="acard-tag">' + a.tag + '</div>' +
+          '<p class="acard-intro">' + a.intro + '</p>' +
+          '<div class="acard-pills">' +
+            '<span class="mini-pill">' + a.cls + '</span>' +
+            '<span class="mini-pill">' + a.dietType + '</span>' +
+            '<span class="mini-pill status">' + a.status + '</span>' +
+          '</div>' +
+        '</div>' +
+      '</button>'
+    );
+  }
+
+  /* 5. 右侧展区画栏 */
+  function renderSideAtlas() {
+    const z = Z.ZONE_BY_ID[state.zoneId];
+    const allInZone = Z.animalsInZone(z.id);
+    const q = state.q.trim().toLowerCase();
+
+    const banner = $('#zoneBanner');
+    banner.style.setProperty('--zb-tint', z.tint);
+    banner.innerHTML =
+      '<div class="zone-banner-top">' +
+        '<h2>' + (q ? '搜索结果' : z.name) + '</h2>' +
+        '<span class="zone-count-tag">' + (q ? '全园检索' : (allInZone.length + ' 位邻居')) + '</span>' +
+      '</div>' +
+      '<p class="zone-slogan">' + (q ? ('正在全园寻找与「' + q + '」相关的动物朋友') : z.slogan) + '</p>' +
+      (q ? '' : (
+        '<div class="zone-meta-row">' +
+          '<span class="zone-meta-chip">地标：' + z.landmark + '</span>' +
+          '<span class="zone-meta-chip">听见：' + z.sound + '</span>' +
+        '</div>'
+      ));
+
+    /* 分类小胶囊 */
+    const baseList = q ? Z.ANIMALS.filter(matchQuery) : allInZone;
+    const classes = ['all'].concat(Array.from(new Set(baseList.map(function (a) { return a.cls; }))));
+    $('#sideClassFilter').innerHTML = classes.map(function (c) {
+      return '<button class="chip-btn" data-cls="' + c + '" aria-pressed="' + (state.clsFilter === c) + '">' + (c === 'all' ? '全部 (' + baseList.length + ')' : c) + '</button>';
+    }).join('');
+    $('#sideClassFilter').querySelectorAll('button').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.clsFilter = btn.dataset.cls;
+        renderSideAtlas();
+      });
+    });
+
+    const filtered = state.clsFilter === 'all' ? baseList : baseList.filter(function (a) { return a.cls === state.clsFilter; });
+    const stream = $('#sideCardStream');
+    if (!filtered.length) {
+      stream.innerHTML = '<div class="gallery-empty"><p>这个筛选下暂时没有找到动物朋友。</p><button id="resetSearchBtn">回到当前展区</button></div>';
+      const rb = $('#resetSearchBtn');
+      if (rb) rb.addEventListener('click', function () { state.q = ''; state.clsFilter = 'all'; $('#searchInput').value = ''; renderAll(); });
+      return;
+    }
+    /* 有真实插图的优先排前，便于第一时间体验精美博物画 */
+    const sorted = filtered.slice().sort(function (a, b) { return (b.hasArt ? 1 : 0) - (a.hasArt ? 1 : 0); });
+    stream.innerHTML = sorted.map(animalCardHTML).join('');
+    stream.querySelectorAll('.acard').forEach(function (card) {
+      card.addEventListener('click', function () { openDetail(card.dataset.animal); });
+    });
+  }
+
+  /* 6. 全屏图鉴大厅 */
+  function renderGallery() {
+    const q = state.q.trim().toLowerCase();
+    const list = Z.ANIMALS.filter(function (a) {
+      const okCls = state.clsFilter === 'all' || a.cls === state.clsFilter;
+      return okCls && (!q || matchQuery(a));
+    }).sort(function (a, b) { return (b.hasArt ? 1 : 0) - (a.hasArt ? 1 : 0); });
+
+    let fhtml = '<button class="cluster-pill" data-cls="all" aria-pressed="' + (state.clsFilter === 'all') + '" style="--c:#2A2520"><i class="dot"></i>全部 ' + Z.ANIMALS.length + '</button>';
+    Z.CLASSES.forEach(function (c) {
+      fhtml += '<button class="cluster-pill" data-cls="' + c.cls + '" aria-pressed="' + (state.clsFilter === c.cls) + '" style="--c:#2D6A4F"><i class="dot"></i>' + c.cls + ' ' + c.count + '</button>';
+    });
+    $('#galleryClassFilter').innerHTML = fhtml;
+    $('#galleryClassFilter').querySelectorAll('button').forEach(function (btn) {
+      btn.addEventListener('click', function () { state.clsFilter = btn.dataset.cls; renderGallery(); });
+    });
+
+    $('#gallerySummary').textContent = '共 ' + list.length + ' 种动物（已绘博物插图 ' + Z.stats.illustrated + ' 种，持续更新中）';
+    const grid = $('#galleryGrid');
+    if (!list.length) {
+      grid.innerHTML = '<div class="gallery-empty" style="grid-column:1/-1"><p>没有找到匹配的动物朋友，换个关键词试试吧。</p><button id="clearGalBtn">查看全部动物</button></div>';
+      $('#clearGalBtn').addEventListener('click', function () { state.q = ''; state.clsFilter = 'all'; $('#searchInput').value = ''; renderGallery(); });
+      return;
+    }
+    grid.innerHTML = list.map(animalCardHTML).join('');
+    grid.querySelectorAll('.acard').forEach(function (card) {
+      card.addEventListener('click', function () { openDetail(card.dataset.animal); });
+    });
+  }
+
+  function matchQuery(a) {
+    const q = state.q.trim().toLowerCase();
+    if (!q) return true;
+    return [a.name, a.en, a.zoneName, a.family, a.cls, a.food, a.tag, a.habitat].join(' ').toLowerCase().indexOf(q) !== -1;
+  }
+
+  /* 7. 对开博物详情弹卡 */
+  function openDetail(id) {
+    const a = Z.ANIMAL_BY_ID[id];
+    if (!a) return;
+    const z = Z.ZONE_BY_ID[a.zone];
+    const hc = Z.heightCompare(a);
+    state.luckyAnimalId = a.id;
+    updateLuckyBubble(a.luckyTip);
+
+    const card = $('#spreadCard');
+    card.style.setProperty('--sp-tint', z ? z.tint : '#E6F3EA');
+    card.innerHTML =
+      '<div class="spread-left">' +
+        '<div class="spread-art">' + Z.animalArtHTML(a) + '</div>' +
+        '<div class="spread-taxon">' +
+          '<span>' + a.cls + '</span><span>' + a.order + '</span><span>' + a.family + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="spread-right">' +
+        '<button class="modal-close" id="closeModalBtn" aria-label="关闭动物档案">✕</button>' +
+        '<div class="spread-title-row">' +
+          '<h3 id="modalAnimalName">' + a.name + '</h3>' +
+          '<p class="spread-en">' + a.en + '</p>' +
+          '<div class="spread-badges">' +
+            '<span class="spread-badge">' + a.zoneName + '</span>' +
+            '<span class="spread-badge warm">' + a.status + '</span>' +
+            '<span class="spread-badge lake">' + a.habitat + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<p class="spread-intro">' + a.intro + '</p>' +
+        '<div class="info-strip">' +
+          '<div class="info-cell"><span>爱吃什么</span><strong>' + a.food + '</strong></div>' +
+          '<div class="info-cell"><span>活跃时间</span><strong>' + a.active + '活动</strong></div>' +
+          '<div class="info-cell"><span>个性标签</span><strong>' + a.tag + '</strong></div>' +
+        '</div>' +
+        '<div class="height-box">' +
+          '<div class="height-head"><b>和 6 岁小朋友比一比</b><span>' + hc.label + '</span></div>' +
+          '<div class="height-bars">' +
+            '<div class="hbar-row"><span>6 岁小朋友</span><div class="hbar-track"><div class="hbar-fill kid" style="width:' + hc.kidPct + '%"></div></div></div>' +
+            '<div class="hbar-row"><span>' + a.name + '</span><div class="hbar-track"><div class="hbar-fill" style="width:' + hc.aniPct + '%"></div></div></div>' +
+          '</div>' +
+          '<p class="height-note">' + hc.summary + '</p>' +
+        '</div>' +
+        '<button class="fact-flip" id="factFlipBtn" aria-expanded="false">' +
+          '<div class="fact-flip-top"><span>神奇冷知识（点我揭晓秘密）</span><span id="factFlipState">展开</span></div>' +
+          '<p class="fact-flip-body" id="factFlipBody" style="display:none">' + a.fact + '</p>' +
+        '</button>' +
+      '</div>';
+
+    $('#detailModal').classList.add('open');
+    $('#closeModalBtn').addEventListener('click', closeDetail);
+    $('#factFlipBtn').addEventListener('click', function () {
+      const body = $('#factFlipBody');
+      const open = body.style.display === 'none';
+      body.style.display = open ? 'block' : 'none';
+      $('#factFlipState').textContent = open ? '收起' : '展开';
+      $('#factFlipBtn').setAttribute('aria-expanded', String(open));
+    });
+  }
+
+  function closeDetail() { $('#detailModal').classList.remove('open'); }
+  $('#detailModal').addEventListener('click', function (e) { if (e.target === $('#detailModal')) closeDetail(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDetail(); });
+
+  /* 8. 选区与 Lucky 萌宠互动 */
+  function selectZone(zid) {
+    state.zoneId = zid;
+    state.clsFilter = 'all';
+    state.visited.add(zid);
+    const list = Z.animalsInZone(zid);
+    const lead = list.find(function (a) { return a.hasArt; }) || list[0];
+    if (lead) {
+      state.luckyAnimalId = lead.id;
+      updateLuckyBubble(lead.luckyTip);
+    }
+    $('#visitCounter').lastChild.textContent = ' 已探索 ' + state.visited.size + ' / ' + Z.ZONES.length + ' 区';
+    renderAll();
+  }
+
+  function updateLuckyBubble(text) {
+    $('#luckyText').textContent = text;
+    $('#luckyBubble').classList.remove('hidden');
+  }
+
+  $('#luckyToggle').addEventListener('click', function () {
+    $('#luckyBubble').classList.toggle('hidden');
+  });
+  $('#closeBubble').addEventListener('click', function () {
+    $('#luckyBubble').classList.add('hidden');
+  });
+  $('#luckyNextTip').addEventListener('click', function () {
+    const featured = Z.ANIMALS.filter(function (a) { return a.hasArt; });
+    const next = featured[Math.floor(Math.random() * featured.length)] || Z.ANIMALS[0];
+    state.luckyAnimalId = next.id;
+    state.zoneId = next.zone;
+    state.visited.add(next.zone);
+    updateLuckyBubble(next.luckyTip);
+    renderAll();
+  });
+  $('#luckyOpenAnimal').addEventListener('click', function () {
+    openDetail(state.luckyAnimalId);
+  });
+
+  /* 9. 顶栏切换与搜索 */
+  $('#btnModeMap').addEventListener('click', function () { setMode('map'); });
+  $('#btnModeGallery').addEventListener('click', function () { setMode('gallery'); });
+  function setMode(m) {
+    state.mode = m;
+    state.clsFilter = 'all';
+    $('#btnModeMap').setAttribute('aria-pressed', String(m === 'map'));
+    $('#btnModeGallery').setAttribute('aria-pressed', String(m === 'gallery'));
+    $('#mapWorkspace').classList.toggle('hidden', m !== 'map');
+    $('#galleryView').classList.toggle('hidden', m !== 'gallery');
+    renderAll();
+  }
+
+  $('#searchInput').addEventListener('input', function (e) {
+    state.q = e.target.value;
+    state.clsFilter = 'all';
+    if (state.mode === 'map') renderSideAtlas();
+    else renderGallery();
+  });
+
+  /* 10. 地图缩放和平移 */
+  $('#zoomIn').addEventListener('click', function () { state.zoom = Math.min(2.1, +(state.zoom + 0.2).toFixed(2)); applyCamera(); });
+  $('#zoomOut').addEventListener('click', function () { state.zoom = Math.max(0.85, +(state.zoom - 0.2).toFixed(2)); applyCamera(); });
+  $('#zoomReset').addEventListener('click', function () { state.zoom = 1; state.pan = { x: 0, y: 0 }; applyCamera(); });
+
+  const vp = $('#mapViewport');
+  let drag = null;
+  vp.addEventListener('pointerdown', function (e) {
+    if (e.target.closest('.zone-node')) return;
+    drag = { sx: e.clientX, sy: e.clientY, px: state.pan.x, py: state.pan.y };
+    vp.classList.add('dragging');
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    state.pan.x = Math.max(-260, Math.min(260, drag.px + (e.clientX - drag.sx)));
+    state.pan.y = Math.max(-180, Math.min(180, drag.py + (e.clientY - drag.sy)));
+    applyCamera();
+  });
+  window.addEventListener('pointerup', function () { drag = null; vp.classList.remove('dragging'); });
+  vp.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    const delta = e.deltaY < 0 ? 0.12 : -0.12;
+    state.zoom = Math.max(0.85, Math.min(2.1, +(state.zoom + delta).toFixed(2)));
+    applyCamera();
+  }, { passive: false });
+
+  function renderAll() {
+    renderClusters();
+    buildMap();
+    if (state.mode === 'map') renderSideAtlas();
+    else renderGallery();
+  }
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
