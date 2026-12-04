@@ -3,6 +3,7 @@
 import type { MouseEvent } from 'react';
 import { useAnimalAudio, isPlaying } from '@/components/audio/AudioProvider';
 import { CallIcon, SpeakerIcon, StopIcon } from '@/components/audio/icons';
+import { KidVoiceInlineButton } from '@/components/audio/KidVoiceControls';
 import type { Animal } from '@/lib/zoo/types';
 
 /**
@@ -22,7 +23,7 @@ interface Props {
 }
 
 export function AnimalAudioControls({ animal, variant = 'card' }: Props) {
-  const { activeKey, muted, ttsSupported, toggleName, toggleCall } = useAnimalAudio();
+  const { activeKey, muted, ttsSupported, kidConfig, toggleName, toggleCall } = useAnimalAudio();
 
   const namePlaying = isPlaying(activeKey, 'name', animal.id);
   const callPlaying = isPlaying(activeKey, 'call', animal.id);
@@ -91,6 +92,10 @@ export function AnimalAudioControls({ animal, variant = 'card' }: Props) {
         {callPlaying ? <StopIcon /> : <CallIcon />}
         <span className="audio-btn-label">{hasCall ? (callPlaying ? '停止' : '听叫声') : '待补充'}</span>
       </button>
+
+      {variant === 'card' && kidConfig.placement === 'audio-row' ? (
+        <KidVoiceInlineButton animal={animal} />
+      ) : null}
     </div>
   );
 }

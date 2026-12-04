@@ -16,6 +16,7 @@ const root = resolve(import.meta.dirname, '..');
 const PUBLIC = resolve(root, 'public');
 const ART_DIR = resolve(PUBLIC, 'assets/animals');
 const SOUND_DIR = resolve(PUBLIC, 'assets/sounds');
+const MASCOT_DIR = resolve(PUBLIC, 'assets/mascot');
 const OUT = resolve(root, 'lib/zoo/assets.generated.ts');
 
 const ART_EXT = new Set(['.jpg', '.jpeg', '.png', '.webp', '.avif']);
@@ -38,13 +39,14 @@ function scan(dir, allowed, urlPrefix) {
 
 const art = scan(ART_DIR, ART_EXT, '/assets/animals/');
 const calls = scan(SOUND_DIR, SOUND_EXT, '/assets/sounds/');
+const mascot = scan(MASCOT_DIR, ART_EXT, '/assets/mascot/');
 
 const body = `/* eslint-disable */
 /**
  * 自动生成文件，请勿手工编辑。
  * 由 scripts/sync-assets.mjs 扫描 public/assets 生成（npm run sync:assets，构建前自动执行）。
  *
- * 新增资源无需改代码：把文件按 <animalId>.jpg / <animalId>.mp3 放进对应目录即可。
+ * 新增资源无需改代码：把文件按 <animalId>.jpg / <animalId>.mp3 / lucky-guide.jpg / badge-<zoneId>.jpg 放进对应目录即可。
  */
 
 /** 有博物插图的物种（键为文件名主干，匹配时忽略大小写与分隔符）。 */
@@ -53,17 +55,26 @@ export const ANIMAL_ART: Readonly<Record<string, string>> = ${JSON.stringify(art
 /** 有叫声录音的物种（键同上）。 */
 export const ANIMAL_CALLS: Readonly<Record<string, string>> = ${JSON.stringify(calls, null, 2)};
 
+/** 萌宠导览形象（lucky-guide）与展区 3D 徽章（badge-<zoneId>）。 */
+export const MASCOT_ASSETS: Readonly<Record<string, string>> = ${JSON.stringify(mascot, null, 2)};
+
 /** 资源统计，用于构建日志与测试断言。 */
-export const ASSET_STATS = { art: ${Object.keys(art).length}, calls: ${Object.keys(calls).length} } as const;
+export const ASSET_STATS = {
+  art: ${Object.keys(art).length},
+  calls: ${Object.keys(calls).length},
+  mascot: ${Object.keys(mascot).length},
+} as const;
 `;
 mkdirSync(dirname(OUT), { recursive: true });
 writeFileSync(OUT, body, 'utf8');
 
 const artCount = Object.keys(art).length;
 const callCount = Object.keys(calls).length;
+const mascotCount = Object.keys(mascot).length;
 console.log(
   `✓ 资产清单 ${OUT}` +
     `\n  插图 ${artCount} 个 → ${ART_DIR}` +
     `\n  叫声 ${callCount} 个 → ${SOUND_DIR}` +
+    `\n  萌宠/徽章 ${mascotCount} 个 → ${MASCOT_DIR}` +
     (callCount === 0 ? '\n  提示：叫声目录为空，卡片显示「叫声待补充」降级态。' : ''),
 );

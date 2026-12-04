@@ -48,10 +48,12 @@
 }
 
 @keyframes audioPulse {
+
   0%,
   100% {
     box-shadow: 0 0 0 0 rgba(45, 106, 79, 0.34);
   }
+
   60% {
     box-shadow: 0 0 0 5px rgba(45, 106, 79, 0);
   }
@@ -84,10 +86,12 @@
 }
 
 @keyframes audioPulseAmber {
+
   0%,
   100% {
     box-shadow: 0 0 0 0 rgba(199, 105, 30, 0.36);
   }
+
   60% {
     box-shadow: 0 0 0 5px rgba(199, 105, 30, 0);
   }
@@ -135,7 +139,555 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .audio-btn.is-playing {
+
+  .audio-btn.is-playing,
+  .kid-bar.is-playing .kid-avatar,
+  .kid-art-sticker.is-playing,
+  .kid-wave-dots i {
     animation: none;
   }
+}
+
+/* ============================================================
+   小小讲解员 · 小朋友语音介绍（3 种摆放位置 × 3 种手账配色 + 顶栏配置）
+   ============================================================ */
+
+.kid-theme-cream {
+  --kv-bg: var(--kid-cream);
+  --kv-bg-hover: var(--kid-cream-hover);
+  --kv-border: var(--kid-cream-border);
+  --kv-ink: var(--kid-cream-ink);
+  --kv-accent: var(--kid-cream-accent);
+  --kv-bubble: var(--kid-cream-bubble);
+}
+
+.kid-theme-leaf {
+  --kv-bg: var(--kid-leaf);
+  --kv-bg-hover: var(--kid-leaf-hover);
+  --kv-border: var(--kid-leaf-border);
+  --kv-ink: var(--kid-leaf-ink);
+  --kv-accent: var(--kid-leaf-accent);
+  --kv-bubble: var(--kid-leaf-bubble);
+}
+
+.kid-theme-peach {
+  --kv-bg: var(--kid-peach);
+  --kv-bg-hover: var(--kid-peach-hover);
+  --kv-border: var(--kid-peach-border);
+  --kv-ink: var(--kid-peach-ink);
+  --kv-accent: var(--kid-peach-accent);
+  --kv-bubble: var(--kid-peach-bubble);
+}
+
+/* 位置 A：底部手账语音条 */
+.kid-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 11px;
+  border-radius: 13px;
+  background: var(--kv-bg);
+  border: 1.5px dashed var(--kv-border);
+  color: var(--kv-ink);
+  width: 100%;
+  text-align: left;
+  transition-property: transform, background-color, box-shadow, border-color;
+  transition-duration: 0.16s;
+  transition-timing-function: ease-out;
+}
+
+.kid-bar:hover:not(:disabled) {
+  background: var(--kv-bg-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(42, 37, 32, 0.07);
+}
+
+.kid-bar:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.kid-bar:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+
+.kid-bar.is-playing {
+  border-style: solid;
+  box-shadow: 0 4px 14px rgba(224, 145, 27, 0.2);
+}
+
+.kid-bar-detail {
+  padding: 10px 13px;
+}
+
+.kid-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1.5px solid var(--kv-border);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 0 rgba(42, 37, 32, 0.06);
+}
+
+.kid-bar.is-playing .kid-avatar {
+  animation: kidAvatarBob 0.9s ease-in-out infinite;
+}
+
+@keyframes kidAvatarBob {
+
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+
+  50% {
+    transform: translateY(-2.5px) rotate(4deg);
+  }
+}
+
+.kid-bar-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.kid-bar-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--kv-ink);
+}
+
+.kid-role-tag {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(42, 37, 32, 0.1);
+  color: var(--kv-ink);
+}
+
+.kid-bar-sub {
+  font-size: 12px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kid-play-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 99px;
+  background: var(--kv-accent);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+  box-shadow: 0 2px 0 rgba(42, 37, 32, 0.14);
+}
+
+/* 位置 B：语音按钮区第 3 颗童趣胶囊 */
+.audio-btn-kid:not(:disabled) {
+  background: var(--kv-bg);
+  color: var(--kv-ink);
+  border: 1.5px dashed var(--kv-border);
+  padding: 0 10px 0 5px;
+  gap: 5px;
+}
+
+.audio-btn-kid:hover:not(:disabled),
+.audio-btn-kid.is-playing {
+  background: var(--kv-accent);
+  color: #ffffff;
+  border-style: solid;
+  border-color: var(--kv-accent);
+}
+
+.kid-mini-avatar {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #ffffff;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+/* 位置 C：照片角标贴纸 */
+.kid-art-sticker {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px 4px 5px;
+  border-radius: 99px;
+  background: var(--kv-bg);
+  color: var(--kv-ink);
+  border: 1.5px solid var(--kv-border);
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(42, 37, 32, 0.22);
+  transition: transform 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+
+.kid-art-sticker:hover:not(:disabled),
+.kid-art-sticker.is-playing {
+  background: var(--kv-accent);
+  color: #ffffff;
+  border-color: #ffffff;
+}
+
+.kid-art-sticker:hover:not(:disabled) {
+  transform: scale(1.05);
+}
+
+.kid-art-sticker:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* 声波跳动小豆子 */
+.kid-wave-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.5px;
+  height: 13px;
+}
+
+.kid-wave-dots i {
+  width: 3px;
+  height: 5px;
+  border-radius: 99px;
+  background: currentColor;
+  display: block;
+  animation: kidWaveBounce 0.72s ease-in-out infinite;
+}
+
+.kid-wave-dots i:nth-child(2) {
+  animation-delay: 0.14s;
+}
+
+.kid-wave-dots i:nth-child(3) {
+  animation-delay: 0.28s;
+}
+
+.kid-wave-dots i:nth-child(4) {
+  animation-delay: 0.42s;
+}
+
+@keyframes kidWaveBounce {
+
+  0%,
+  100% {
+    height: 4px;
+    opacity: 0.72;
+  }
+
+  50% {
+    height: 13px;
+    opacity: 1;
+  }
+}
+
+/* 播放时展开的「逐字跟读」对话气泡 */
+.kid-bubble {
+  padding: 10px 12px 9px;
+  border-radius: 13px;
+  background: var(--kv-bubble);
+  border: 1.5px solid var(--kv-border);
+  box-shadow: 0 4px 12px rgba(42, 37, 32, 0.05);
+  cursor: default;
+}
+
+.kid-bubble-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--kv-ink);
+}
+
+.kid-bubble-speaker {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.kid-bubble-text {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.kid-bubble-text .spoken {
+  color: var(--kv-ink);
+  background: linear-gradient(180deg, transparent 58%, rgba(229, 184, 75, 0.36) 58%);
+  border-radius: 2px;
+}
+
+.kid-bubble-progress {
+  margin-top: 8px;
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(42, 37, 32, 0.08);
+  overflow: hidden;
+}
+
+.kid-bubble-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--kv-accent);
+  transition: width 0.12s linear;
+}
+
+.detail-kid-voice {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* 顶栏「童声设置」按钮与弹出面板 */
+.kid-settings-wrap {
+  position: relative;
+}
+
+.kid-settings-trigger {
+  height: 40px;
+  padding: 0 13px;
+  border-radius: 99px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--kv-ink);
+  background: var(--kv-bg);
+  border: 1.5px dashed var(--kv-border);
+  white-space: nowrap;
+  transition: background-color 0.16s ease, border-style 0.16s ease, transform 0.16s ease;
+}
+
+.kid-settings-trigger:hover,
+.kid-settings-trigger.is-open {
+  background: var(--kv-bg-hover);
+  border-style: solid;
+}
+
+.kid-settings-trigger:active {
+  transform: scale(0.96);
+}
+
+.kid-settings-popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 340px;
+  max-width: calc(100vw - 24px);
+  z-index: 60;
+  background: var(--paper-card);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-float);
+  overflow: hidden;
+}
+
+.kid-settings-head {
+  padding: 13px 16px;
+  background: linear-gradient(155deg, var(--kid-cream) 0%, var(--paper-card) 100%);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.kid-settings-head h3 {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.kid-settings-head p {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.kid-settings-reset {
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  background: rgba(42, 37, 32, 0.06);
+  white-space: nowrap;
+}
+
+.kid-settings-reset:hover {
+  background: rgba(42, 37, 32, 0.12);
+  color: var(--ink);
+}
+
+.kid-settings-body {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.kid-cfg-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kid-cfg-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.kid-cfg-label small {
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.kid-seg-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.kid-seg-btn {
+  padding: 7px 6px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  background: rgba(42, 37, 32, 0.045);
+  border: 1.5px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: all 0.15s ease;
+}
+
+.kid-seg-btn:hover {
+  background: rgba(42, 37, 32, 0.08);
+}
+
+.kid-seg-btn.active {
+  background: var(--forest-soft);
+  color: var(--forest-deep);
+  border-color: var(--forest);
+}
+
+.kid-theme-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--kv-bg);
+  border: 1.5px solid var(--kv-border);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.kid-cfg-input {
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.kid-cfg-input:focus {
+  outline: 2px solid rgba(45, 106, 79, 0.25);
+  border-color: var(--forest);
+}
+
+.kid-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(42, 37, 32, 0.04);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.kid-switch {
+  position: relative;
+  width: 34px;
+  height: 20px;
+  border-radius: 99px;
+  background: rgba(42, 37, 32, 0.22);
+  transition: background 0.16s ease;
+  flex-shrink: 0;
+}
+
+.kid-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform 0.16s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.kid-switch.on {
+  background: var(--forest);
+}
+
+.kid-switch.on::after {
+  transform: translateX(14px);
+}
+
+.kid-slider-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.kid-slider-box {
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: rgba(42, 37, 32, 0.04);
+}
+
+.kid-slider-box input[type='range'] {
+  width: 100%;
+  margin-top: 5px;
+  accent-color: var(--forest);
 }

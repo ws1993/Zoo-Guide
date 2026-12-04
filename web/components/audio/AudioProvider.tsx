@@ -19,7 +19,16 @@ import {
   subscribeMuted,
 } from '@/lib/audio/bridge';
 import { getAudioChannel } from '@/lib/audio/channel';
-import { audioKey, type AudioState } from '@/lib/audio/plan';
+import {
+  getKidConfigServerSnapshot,
+  getKidConfigSnapshot,
+  getKidScript,
+  resetKidConfig,
+  subscribeKidConfig,
+  updateKidConfig,
+  type KidVoiceConfig,
+} from '@/lib/audio/kidVoice';
+import { audioKey, type AudioKind, type AudioState } from '@/lib/audio/plan';
 import { isSpeechSupported } from '@/lib/audio/speech';
 import { getAnimal } from '@/lib/zoo/model';
 import type { Animal } from '@/lib/zoo/types';
@@ -44,9 +53,13 @@ interface AudioContextValue {
   readonly activeKey: string | null;
   readonly muted: boolean;
   readonly ttsSupported: boolean;
+  readonly kidConfig: KidVoiceConfig;
   readonly toggleMuted: () => void;
   readonly toggleName: (animal: Animal) => void;
   readonly toggleCall: (animal: Animal) => void;
+  readonly toggleKid: (animal: Animal) => void;
+  readonly updateKid: (patch: Partial<KidVoiceConfig>) => void;
+  readonly resetKid: () => void;
   readonly stopAll: () => void;
 }
 
@@ -60,6 +73,11 @@ export function AudioProvider({ children }: { children: ReactNode }) {
   );
   const muted = useSyncExternalStore(subscribeMuted, getMutedSnapshot, getMutedServerSnapshot);
   const ttsSupported = useSyncExternalStore(noopUnsubscribe, isSpeechSupported, getServerTrueSnapshot);
+  const kidConfig = useSyncExternalStore(
+    subscribeKidConfig,
+    getKidConfigSnapshot,
+    getKidConfigServerSnapshot,
+  );
 
   const toggleMuted = useCallback(() => {
     const next = !getMutedSnapshot();
@@ -83,6 +101,23 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  const toggleKid = useCallback((animal: Animal) => {
+    if (getMutedSnapshot()) return;
+    const cfg = getKidConfigSnapshot();
+    const script = getKidScript(animal, cfg.tone);
+    void channel.toggleKid(animal, script, { pitch: cfg.pitch, rate: cfg.rate });
+  }, []);
+
+  const updateKid = useCallback((patch: Partial<KidVoiceConfig>) => {
+    if (patch.tone !== undefined) channel.stop();
+    updateKidConfig(patch);
+  }, []);
+
+  const resetKid = useCallback(() => {
+    channel.stop();
+    resetKidConfig();
+  }, []);
+
   const stopAll = useCallback(() => channel.stop(), []);
 
   // 页面切到后台时停止播放，避免"看不见还在响"。
@@ -95,8 +130,32 @@ export function AudioProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<AudioContextValue>(
-    () => ({ activeKey, muted, ttsSupported, toggleMuted, toggleName, toggleCall, stopAll }),
-    [activeKey, muted, ttsSupported, toggleMuted, toggleName, toggleCall, stopAll],
+    () => ({
+      activeKey,
+      muted,
+      ttsSupported,
+      kidConfig,
+      toggleMuted,
+      toggleName,
+      toggleCall,
+      toggleKid,
+      updateKid,
+      resetKid,
+      stopAll,
+    }),
+    [
+      activeKey,
+      muted,
+      ttsSupported,
+      kidConfig,
+      toggleMuted,
+      toggleName,
+      toggleCall,
+      toggleKid,
+      updateKid,
+      resetKid,
+      stopAll,
+    ],
   );
 
   return (
@@ -115,7 +174,9 @@ function AudioAnnouncer({ activeKey, muted }: { activeKey: string | null; muted:
     const [kind, id] = activeKey.split(':');
     if (!kind || !id) return '';
     const label = getAnimal(id)?.name ?? id;
-    return kind === 'name' ? `正在朗读：${label}，中英文名称` : `正在播放：${label}，动物叫声`;
+    if (kind === 'name') return `正在朗读：${label}，中英文名称`;
+    if (kind === 'kid') return `正在播放小朋友介绍：${label}`;
+    return `正在播放：${label}，动物叫声`;
   }, [activeKey, muted]);
 
   return (
@@ -132,6 +193,6 @@ export function useAnimalAudio(): AudioContextValue {
 }
 
 /** 判断某个按钮是否处于"正在播放"态。 */
-export function isPlaying(activeKey: string | null, kind: 'name' | 'call', animalId: string): boolean {
+export function isPlaying(activeKey: string | null, kind: AudioKind, animalId: string): boolean {
   return activeKey === audioKey(kind, animalId);
 }

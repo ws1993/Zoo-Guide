@@ -5,10 +5,12 @@ import {
   CALL_VOLUME,
   SEGMENT_GAP_MS,
   audioKey,
+  buildKidIntroSegments,
   buildNameSegments,
   IDLE_STATE,
   type SpeechSegment,
 } from '@/lib/audio/plan';
+import { DEFAULT_KID_VOICE_CONFIG, getKidScript } from '@/lib/audio/kidVoice';
 import type { SpeechEngine, SpeechStatus } from '@/lib/audio/speech';
 import type { Animal } from '@/lib/zoo/types';
 
@@ -252,5 +254,52 @@ describe('AudioChannel：独立触发 + 单通道互斥', () => {
     await done;
 
     expect(listener).not.toHaveBeenCalled();
+  });
+
+  it('小朋友语音介绍：使用配置音调语速播报，且与读名字/听叫声互斥', async () => {
+    const segments = buildKidIntroSegments('哇！大团子在啃竹子！', { pitch: 1.45, rate: 1 });
+    expect(segments).toEqual([{ text: '哇！大团子在啃竹子！', lang: 'zh-CN', rate: 1, pitch: 1.45 }]);
+
+    const kidDone = channel.playKid(panda, '哇！大团子在啃竹子！', { pitch: 1.45, rate: 1 });
+    await tick();
+    expect(channel.getState()).toEqual({ key: 'kid:panda', kind: 'kid' });
+
+    // 切到叫声应立刻中断小朋友介绍
+    const callDone = channel.playCall(panda);
+    await tick();
+    expect(channel.getState()).toEqual({ key: 'call:panda', kind: 'call' });
+    expect(speech.stop).toHaveBeenCalled();
+
+    clips.pending()!.resolve('done');
+    await callDone;
+    await kidDone;
+    expect(channel.getState()).toEqual(IDLE_STATE);
+  });
+
+  it('小朋友语音默认配置与脚本生成符合预期', () => {
+    expect(DEFAULT_KID_VOICE_CONFIG).toMatchObject({
+      placement: 'bottom-bar',
+      theme: 'cream',
+      tone: 'curious',
+      avatar: 'sun',
+      buttonLabel: '听小朋友讲',
+      showBubble: true,
+      pitch: 1.45,
+      rate: 1,
+    });
+    expect(getKidScript({ ...panda, tag: '', intro: '', fact: '', food: '' }, 'curious')).toContain('黑白大团子');
+    expect(
+      getKidScript(
+        {
+          id: 'unknown_animal',
+          name: '长颈鹿',
+          tag: '草原望远镜',
+          intro: '脖子长长的温柔大高个。',
+          fact: '它的舌头是紫黑色的，不怕晒伤。',
+          food: '嫩树叶',
+        },
+        'whisper',
+      ),
+    ).toContain('悄悄告诉你关于长颈鹿');
   });
 });

@@ -1,5 +1,6 @@
 'use client';
 
+import { KidVoiceSettings } from '@/components/audio/KidVoiceSettings';
 import { SoundToggle } from '@/components/audio/SoundToggle';
 import { STATS } from '@/lib/zoo/model';
 
@@ -106,6 +107,7 @@ export function TopBar({
           已探索 {visitedCount} / {STATS.zones} 区
         </div>
 
+        <KidVoiceSettings />
         <SoundToggle />
       </div>
     </header>

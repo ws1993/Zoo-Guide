@@ -2,9 +2,9 @@
 .acard {
   position: relative;
   overflow: hidden;
-  display: grid;
-  grid-template-columns: 104px minmax(0, 1fr);
-  gap: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   padding: 13px;
   border-radius: var(--r-lg);
   background: linear-gradient(145deg, #fbf7ec 0%, #f6efe0 100%);
@@ -19,6 +19,28 @@
   transition-property: transform, box-shadow, border-color;
   transition-duration: 0.2s;
   transition-timing-function: ease-out;
+}
+
+.acard-main {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 14px;
+}
+
+.acard-art-slot {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  flex-shrink: 0;
+}
+
+.acard.is-kid-playing {
+  border-color: var(--kv-border, var(--kid-cream-border));
+  box-shadow: 0 10px 24px rgba(224, 145, 27, 0.14);
+}
+
+.acard.is-kid-playing .animal-art-frame {
+  box-shadow: 0 0 0 2px var(--kv-border, var(--kid-cream-border));
 }
 
 /* 统一装帧：全站物种卡共用同一套「博物邮票压痕」卡面（不再按纲分化异形装帧）。 */
@@ -55,7 +77,7 @@
   z-index: 0;
 }
 
-.acard > *:not(.card-motif) {
+.acard>*:not(.card-motif) {
   position: relative;
   z-index: 1;
 }

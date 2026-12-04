@@ -1,4 +1,4 @@
-import { ANIMAL_ART, ANIMAL_CALLS, ASSET_STATS } from './assets.generated';
+import { ANIMAL_ART, ANIMAL_CALLS, ASSET_STATS, MASCOT_ASSETS } from './assets.generated';
 import { ANIMALS as ANIMAL_RECORDS, CLUSTERS, ZONES } from './data';
 import type { Animal, Cluster, HeightComparison, Zone } from './types';
 
@@ -20,6 +20,15 @@ function indexAssets(map: Readonly<Record<string, string>>): ReadonlyMap<string,
 
 const ART_INDEX = indexAssets(ANIMAL_ART);
 const CALL_INDEX = indexAssets(ANIMAL_CALLS);
+const MASCOT_INDEX = indexAssets(MASCOT_ASSETS);
+
+/** Lucky 全园 3D 软陶导览萌宠静态图（放入 public/assets/mascot/lucky-guide.* 后自动生效）。 */
+export const LUCKY_MASCOT_URL: string | null = MASCOT_INDEX.get('luckyguide') ?? null;
+
+/** 生态区 3D 软萌微缩徽章（放入 public/assets/mascot/badge-<zoneId>.* 后自动生效）。 */
+export function zoneBadgeUrl(zoneId: string): string | null {
+  return MASCOT_INDEX.get(normalizeAssetKey(`badge-${zoneId}`)) ?? null;
+}
 
 export const ZONE_BY_ID: Readonly<Record<string, Zone>> = Object.freeze(
   Object.fromEntries(ZONES.map((zone) => [zone.id, zone])),
@@ -150,6 +159,7 @@ export const STATS = Object.freeze({
   withCall: ANIMALS.filter((animal) => animal.callUrl !== null).length,
   artAssets: ASSET_STATS.art,
   callAssets: ASSET_STATS.calls,
+  mascotAssets: ASSET_STATS.mascot,
 });
 
 export { ASSET_STATS };

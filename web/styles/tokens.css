@@ -26,4 +26,23 @@
   --f-display: "PingFang SC", "HarmonyOS Sans SC", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
   --f-body: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --f-serif: Georgia, "Songti SC", "Noto Serif SC", serif;
+  /* 小朋友讲解员童趣色板（贴合森屿手账暖纸体系） */
+  --kid-cream: #fff6d9;
+  --kid-cream-hover: #ffefc2;
+  --kid-cream-border: #e5b84b;
+  --kid-cream-ink: #6e4707;
+  --kid-cream-accent: #e0911b;
+  --kid-cream-bubble: #fffbf0;
+  --kid-leaf: #eaf7e6;
+  --kid-leaf-hover: #dcf2d6;
+  --kid-leaf-border: #76b86a;
+  --kid-leaf-ink: #22542b;
+  --kid-leaf-accent: #3d8c4a;
+  --kid-leaf-bubble: #f4fbf2;
+  --kid-peach: #ffefe5;
+  --kid-peach-hover: #ffe2d1;
+  --kid-peach-border: #e7966e;
+  --kid-peach-ink: #7d3616;
+  --kid-peach-accent: #d96b38;
+  --kid-peach-bubble: #fff7f2;
 }

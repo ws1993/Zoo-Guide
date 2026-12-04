@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { AnimalAudioControls } from '@/components/audio/AnimalAudioControls';
+import { isPlaying, useAnimalAudio } from '@/components/audio/AudioProvider';
+import { KidVoiceBar, KidVoiceBubble } from '@/components/audio/KidVoiceControls';
 import { AnimalArt } from '@/components/zoo/art';
 import { getZone, heightCompare } from '@/lib/zoo/model';
 import type { Animal } from '@/lib/zoo/types';
@@ -11,6 +13,7 @@ import type { Animal } from '@/lib/zoo/types';
  * 语音按钮与卡片内的一致（独立触发 + 单通道互斥），仅尺寸更舒展。
  */
 export function DetailModal({ animal, onClose }: { animal: Animal | null; onClose: () => void }) {
+  const { activeKey, kidConfig } = useAnimalAudio();
   // 冷知识展开态按物种记录：切换物种自然收起，无需在 effect 里重置状态。
   const [openFactId, setOpenFactId] = useState<string | null>(null);
   const factOpen = animal !== null && openFactId === animal.id;
@@ -77,6 +80,12 @@ export function DetailModal({ animal, onClose }: { animal: Animal | null; onClos
           </div>
 
           <AnimalAudioControls animal={animal} variant="detail" />
+          <div className="detail-kid-voice">
+            <KidVoiceBar animal={animal} variant="detail" />
+            {isPlaying(activeKey, 'kid', animal.id) && kidConfig.showBubble ? (
+              <KidVoiceBubble animal={animal} />
+            ) : null}
+          </div>
 
           <p className="spread-intro">{animal.intro}</p>
 

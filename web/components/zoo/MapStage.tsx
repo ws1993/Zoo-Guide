@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useMemo, useRef, useState, type PointerEvent, type WheelEvent } from 'react';
-import { animalsInZone, CLUSTERS, STATS, ZONES, zoneCoverAnimal } from '@/lib/zoo/model';
+import { animalsInZone, CLUSTERS, STATS, ZONES, zoneBadgeUrl, zoneCoverAnimal } from '@/lib/zoo/model';
 import type { Cluster, Zone } from '@/lib/zoo/types';
 
 /**
@@ -271,6 +271,7 @@ function ZoneNode({
 }) {
   const members = animalsInZone(zone.id);
   const cover = zoneCoverAnimal(zone);
+  const badgeHref = zoneBadgeUrl(zone.id) ?? cover?.artUrl ?? null;
   const labelWidth = zone.name.length * 16 + 38;
 
   return (
@@ -309,9 +310,9 @@ function ZoneNode({
           stroke={active ? '#2D6A4F' : zone.accent}
           strokeWidth={active ? 3.5 : 2.2}
         />
-        {cover?.artUrl ? (
+        {badgeHref ? (
           <image
-            href={cover.artUrl}
+            href={badgeHref}
             x={zone.x - 29}
             y={zone.y - 29}
             width="58"
