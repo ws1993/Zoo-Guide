@@ -10,9 +10,12 @@
     "gen:data": "node scripts/gen-data.mjs",
     "gen:tts": "node scripts/gen-tts.mjs",
     "sync:assets": "node scripts/sync-assets.mjs",
-    "predev": "node scripts/sync-assets.mjs",
+    "gen:thumbs": "node scripts/gen-thumbs.mjs",
+    "check:thumbs": "node scripts/check-thumbs.mjs",
+    "integrate:assets": "node scripts/check-thumbs.mjs && node scripts/sync-assets.mjs",
+    "predev": "node scripts/check-thumbs.mjs && node scripts/sync-assets.mjs",
     "dev": "next dev",
-    "prebuild": "node scripts/sync-assets.mjs",
+    "prebuild": "node scripts/check-thumbs.mjs && node scripts/sync-assets.mjs",
     "build": "next build",
     "preview": "node scripts/preview.mjs",
     "lint": "eslint .",
@@ -34,6 +37,7 @@
     "@types/three": "^0.187.0",
     "eslint": "10.16.0",
     "eslint-config-next": "16.5.0",
+    "sharp": "^0.35.6",
     "typescript": "5.9.3",
     "vitest": "5.1.2"
   }

@@ -49,6 +49,7 @@ web/
 │       ├── ZooApp.tsx        # 唯一状态容器
 │       ├── TopBar.tsx  MapStage.tsx  SideAtlas.tsx
 │       ├── AnimalCard.tsx  GalleryView.tsx  DetailModal.tsx
+│       ├── ArtLightbox.tsx   # 缩略图 → 原图 的全屏查看器
 │       ├── LuckyDock.tsx     # 导览萌宠
 │       └── art.tsx           # 版画插图 / 卡片纹样 / 萌宠 SVG
 ├── lib/
@@ -66,6 +67,7 @@ web/
 ├── scripts/
 │   ├── gen-data.mjs          # 从原型数据层生成 lib/zoo/data.ts
 │   ├── sync-assets.mjs       # 扫描 public/assets 生成资产清单
+│   ├── gen-thumbs.mjs        # 生成 208px 缩略图（列表/圆徽等小尺寸位用）
 │   └── preview.mjs           # 零依赖静态预览服务器
 ├── styles/                   # 分区样式（tokens/base/shell/map/cards/...）
 ├── tests/                    # Vitest：内容不变量 + 语音通道契约
@@ -85,12 +87,15 @@ web/
 ```bash
 npm install
 
-npm run dev        # 开发（自动先跑资产同步）
-npm run build      # 生产构建 → out/（静态导出）
+npm run dev        # 开发（自动先跑缩略图 + 资产同步）
+npm run build      # 生产构建 → out/（静态导出，同样先跑缩略图 + 资产同步）
 npm run preview    # 预览 out/（零依赖静态服务器）
 npm run typecheck  # tsc --noEmit
 npm run lint       # eslint（Next 官方规则集）
-npm run test       # vitest（33 个用例）
+npm run test       # vitest（45 个用例）
+npm run integrate:assets # 集成新图片：核对并补齐缩略图 → 重建资产清单
+npm run check:thumbs     # 只核对缩略图（加 -- --check 只检查不写盘，有缺口退出 1）
+npm run gen:thumbs       # 生成 208px 缩略图（-- --force 强制全量重算）
 npm run verify     # typecheck + lint + test + build 全链路
 ```
 
@@ -107,6 +112,17 @@ npm run verify     # typecheck + lint + test + build 全链路
 **未提供录音的物种**：按钮保持禁用并提示「待补充」，不发请求、不产生 404（已在浏览器端验证）。
 
 新增/替换插图同理：`public/assets/animals/<animalId>.jpg`。
+
+### 插图缩略图（列表性能）
+
+插图原图是 ~300KB/张的 1:1 大图，而卡片位只显示 104px、地图圆徽 58px。因此构建期会额外生成
+**208px 宽 webp 缩略图**（`public/assets/animals/thumb/<id>-208.webp`、`public/assets/mascot/thumb/<name>-208.webp`）：
+
+- 卡片、地图圆徽、萌宠浮窗等小尺寸位统一用缩略图（`animal.thumbUrl` / `zoneBadgeThumbUrl()`）；
+- 详情弹卡（260px）与「查看原图」全屏查看器用原图（`animal.artUrl`），点击卡片插图即打开；
+- `npm run gen:thumbs` 手动生成（`-- --force` 强制重算），`predev` / `prebuild` 自动执行；
+- 缩略图按源文件大小 + 修改时间做幂等缓存（`.thumbs-manifest.json`），原图没变就不重复解码；
+- 缩略图是构建产物，已加入 `.gitignore`，`npm install` 会通过 devDependencies 装上 `sharp`。
 
 ---
 

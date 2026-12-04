@@ -1,4 +1,12 @@
-import { ANIMAL_ART, ANIMAL_CALLS, ANIMAL_TTS, ASSET_STATS, MASCOT_ASSETS } from './assets.generated';
+import {
+  ANIMAL_ART,
+  ANIMAL_ART_THUMBS,
+  ANIMAL_CALLS,
+  ANIMAL_TTS,
+  ASSET_STATS,
+  MASCOT_ASSETS,
+  MASCOT_THUMBS,
+} from './assets.generated';
 import { ANIMALS as ANIMAL_RECORDS, CLUSTERS, ZONES } from './data';
 import type { Animal, Cluster, HeightComparison, Zone } from './types';
 
@@ -19,8 +27,10 @@ function indexAssets(map: Readonly<Record<string, string>>): ReadonlyMap<string,
 }
 
 const ART_INDEX = indexAssets(ANIMAL_ART);
+const ART_THUMB_INDEX = indexAssets(ANIMAL_ART_THUMBS);
 const CALL_INDEX = indexAssets(ANIMAL_CALLS);
 const MASCOT_INDEX = indexAssets(MASCOT_ASSETS);
+const MASCOT_THUMB_INDEX = indexAssets(MASCOT_THUMBS);
 const TTS_NAME_INDEX = indexAssets(ANIMAL_TTS.name);
 const TTS_KID_INDEX = {
   curious: indexAssets(ANIMAL_TTS.curious),
@@ -30,9 +40,17 @@ const TTS_KID_INDEX = {
 /** Lucky 全园 3D 软陶导览萌宠静态图（放入 public/assets/mascot/lucky-guide.* 后自动生效）。 */
 export const LUCKY_MASCOT_URL: string | null = MASCOT_INDEX.get('luckyguide') ?? null;
 
+/** 同上的 208px 缩略图：萌宠浮窗（86px）等小尺寸位使用，缺图时调用方回退原图。 */
+export const LUCKY_MASCOT_THUMB_URL: string | null = MASCOT_THUMB_INDEX.get('luckyguide') ?? null;
+
 /** 生态区 3D 软萌微缩徽章（放入 public/assets/mascot/badge-<zoneId>.* 后自动生效）。 */
 export function zoneBadgeUrl(zoneId: string): string | null {
   return MASCOT_INDEX.get(normalizeAssetKey(`badge-${zoneId}`)) ?? null;
+}
+
+/** 展区徽章的 208px 缩略图（地图圆徽 58px、检视页 92px 位使用）；缺图时回退原图。 */
+export function zoneBadgeThumbUrl(zoneId: string): string | null {
+  return MASCOT_THUMB_INDEX.get(normalizeAssetKey(`badge-${zoneId}`)) ?? null;
 }
 
 export const ZONE_BY_ID: Readonly<Record<string, Zone>> = Object.freeze(
@@ -49,6 +67,8 @@ export const ANIMALS: readonly Animal[] = Object.freeze(
     const zone = ZONE_BY_ID[record.zone];
     const key = normalizeAssetKey(record.id);
     const artUrl = ART_INDEX.get(key) ?? null;
+    // 缩略图只在小尺寸展示位使用；缺失时由组件回退到原图，不影响可用性。
+    const thumbUrl = ART_THUMB_INDEX.get(key) ?? null;
     const callUrl = CALL_INDEX.get(key) ?? null;
     const nameAudioUrl = TTS_NAME_INDEX.get(key) ?? null;
     const kidAudioUrls: Partial<Record<'curious' | 'scout', string>> = {};
@@ -63,6 +83,7 @@ export const ANIMALS: readonly Animal[] = Object.freeze(
       zoneAccent: zone?.accent ?? '#2D6A4F',
       hasArt: artUrl !== null,
       artUrl,
+      thumbUrl,
       callUrl,
       nameAudioUrl,
       kidAudioUrls: Object.freeze(kidAudioUrls),
@@ -173,7 +194,12 @@ export const STATS = Object.freeze({
   withCall: ANIMALS.filter((animal) => animal.callUrl !== null).length,
   artAssets: ASSET_STATS.art,
   callAssets: ASSET_STATS.calls,
+  /** 已生成 208px 缩略图的物种数（gen-thumbs 产出，缺图时列表位回退原图）。 */
+  withThumb: ANIMALS.filter((animal) => animal.thumbUrl !== null).length,
+  thumbAssets: ASSET_STATS.thumbs,
   mascotAssets: ASSET_STATS.mascot,
+  /** 萌宠/展区徽章的 208px 缩略图数量（地图圆徽等小尺寸位使用）。 */
+  mascotThumbAssets: ASSET_STATS.mascotThumbs,
 });
 
 export { ASSET_STATS };

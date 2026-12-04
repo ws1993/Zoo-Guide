@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { LuckyMascotArt } from '@/components/zoo/LuckyMascotArt';
+import { LUCKY_MASCOT_THUMB_URL, LUCKY_MASCOT_URL } from '@/lib/zoo/model';
 
 /** 右下角 Lucky 电子导览萌宠：加载软陶生图并附带呼吸/轻摇/点击弹跳，缺失时自动回退 SVG。 */
 export function LuckyDock({
@@ -57,7 +58,12 @@ export function LuckyDock({
         aria-label="点击和 Lucky 导览萌宠互动"
         onClick={handleToggle}
       >
-        <LuckyMascotArt size={76} bounceToken={waveToken} />
+        {/* 浮窗只显示 76px，用 208px 缩略图；缩略图缺失时回退原图。 */}
+        <LuckyMascotArt
+          size={76}
+          bounceToken={waveToken}
+          src={LUCKY_MASCOT_THUMB_URL ?? LUCKY_MASCOT_URL}
+        />
         <span className="lucky-name-pill">Lucky</span>
       </button>
     </div>

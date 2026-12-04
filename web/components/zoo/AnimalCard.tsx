@@ -17,8 +17,18 @@ import type { Animal } from '@/lib/zoo/types';
  * 全站统一装帧（博物邮票压痕卡面），视觉差异只由数据驱动：底纹纹样、三色取色板、
  * 展区强调色与是否已有插图。卡片整体可点击打开详情档案；卡内语音按钮独立触发
  * （见 ADR 0001），因此容器使用 role="button" 而非 <button>，避免嵌套按钮的非法结构。
+ *
+ * 插图位使用 208px 缩略图，点击插图可单独查看原图（onZoom），避免同一次点击既开原图又开档案。
  */
-export function AnimalCard({ animal, onOpen }: { animal: Animal; onOpen: (id: string) => void }) {
+export function AnimalCard({
+  animal,
+  onOpen,
+  onZoom,
+}: {
+  animal: Animal;
+  onOpen: (id: string) => void;
+  onZoom?: (id: string) => void;
+}) {
   const { activeKey, kidConfig } = useAnimalAudio();
   const kidPlaying = isPlaying(activeKey, 'kid', animal.id);
   const open = () => onOpen(animal.id);
@@ -50,7 +60,7 @@ export function AnimalCard({ animal, onOpen }: { animal: Animal; onOpen: (id: st
       <CardMotif pattern={animal.pattern} color={animal.palette[0]} />
       <div className="acard-main">
         <div className="acard-art-slot">
-          <AnimalArt animal={animal} />
+          <AnimalArt animal={animal} onZoom={onZoom} />
           {kidConfig.placement === 'art-badge' ? <KidVoiceArtSticker animal={animal} /> : null}
         </div>
         <div className="acard-body">

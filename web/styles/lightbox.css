@@ -1,0 +1,104 @@
+/* 原图查看器（卡片缩略图 → 全屏原图）：z-index 高于 .modal-backdrop(80)，可叠在档案弹卡之上 */
+.lightbox-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  background: rgba(26, 22, 17, 0.82);
+  backdrop-filter: blur(6px);
+  animation: lightbox-fade 0.18s ease-out;
+}
+
+.lightbox-card {
+  position: relative;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.lightbox-img {
+  width: auto;
+  height: auto;
+  max-width: min(92vw, 720px);
+  max-height: calc(92vh - 72px);
+  border-radius: var(--r-lg);
+  background: var(--paper-card);
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 26px 64px rgba(0, 0, 0, 0.46);
+  animation: lightbox-pop 0.2s ease-out;
+}
+
+.lightbox-cap {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+  color: #f7f2e6;
+}
+
+.lightbox-cap strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.lightbox-cap span {
+  color: rgba(247, 242, 230, 0.7);
+}
+
+.lightbox-close {
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--paper-card);
+  box-shadow: var(--shadow-float);
+  transition-property: transform, background-color;
+  transition-duration: 0.18s;
+  transition-timing-function: ease-out;
+}
+
+@media (hover: hover) {
+  .lightbox-close:hover {
+    transform: scale(1.08);
+    background: #fff;
+  }
+}
+
+.lightbox-close:focus-visible {
+  outline: 2.5px solid var(--paper-card);
+  outline-offset: 2px;
+}
+
+@keyframes lightbox-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes lightbox-pop {
+  from {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}

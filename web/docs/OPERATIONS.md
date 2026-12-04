@@ -78,8 +78,8 @@ Vercel 每次部署都是不可变产物：
 
 1. **命名**：`<animalId>.mp3` / `<animalId>.jpg`（`animalId` 见 `lib/zoo/data.ts`）。
 2. **放置**：`web/public/assets/sounds/` 或 `web/public/assets/animals/`。
-3. **校验**：`cd web && npm run sync:assets`，输出中的「叫声 N 个 / 插图 N 个」应立即增长。
-4. **自检**：`npm run build && npm run preview`，确认目标物种的按钮从「待补充」变为「听叫声」。
+3. **校验**：`cd web && npm run gen:thumbs && npm run sync:assets`，输出中的「插图 N 个 / 缩略图 N 个 / 叫声 N 个」应立即增长。
+4. **自检**：`npm run build && npm run preview`，确认目标物种的按钮从「待补充」变为「听叫声」，且卡片插图为缩略图、点开可看原图。
 5. **发布**：`vercel deploy --prod`。
 6. **验收**：线上点击该物种「听叫声」，确认有声且按钮播完自动复位。
 
@@ -95,6 +95,45 @@ Vercel 每次部署都是不可变产物：
 | 响度 | 统一到 -16 LUFS 左右；播放端已把音量压到 0.9 防惊吓 |
 | 采样率 | 44.1 kHz 或 48 kHz |
 
+### 4.2 插图缩略图（208px）
+
+插图/徽章原图都是 ~300KB 大图，卡片位只显示 104px、地图圆徽 58px，直接加载会在首屏解码十几 MB。
+因此构建期由 `scripts/gen-thumbs.mjs` 额外生成 **208px 宽 webp 缩略图**：
+
+| 项 | 说明 |
+| --- | --- |
+| 输出 | `public/assets/animals/thumb/<id>-208.webp`、`public/assets/mascot/thumb/<name>-208.webp` |
+| 触发 | `predev` / `prebuild` 自动执行 `check:thumbs`；集成新图走 `npm run integrate:assets`；手动 `npm run gen:thumbs`（`-- --force` 全量重算） |
+| 缓存 | `.thumbs-manifest.json` 记录源文件大小与 mtime，原图未变则跳过解码；原图删除/改名会清掉孤儿缩略图 |
+| 使用位 | 卡片、地图圆徽、萌宠浮窗、徽章检视页（`thumbUrl` / `zoneBadgeThumbUrl()`）；详情弹卡与「查看原图」用原图 |
+| 入库 | 否（`.gitignore` 已排除），依赖构建期生成；`sharp` 在 devDependencies 中 |
+
+### 4.3 集成新图片的门禁（`integrate:assets`）
+
+新增/替换插图或徽章后，**唯一入口**是：
+
+```powershell
+cd web
+npm run integrate:assets    # = check:thumbs（核对并补齐缩略图）→ sync:assets（更新资产清单）
+```
+
+`check:thumbs` 会指出三类缺口并自动修复，修复后**复验**才放行：
+
+| 缺口 | 判定 | 处理 |
+| --- | --- | --- |
+| missing | 原图有、缩略图没有（新图刚放进 `public/`） | 生成该张缩略图 |
+| stale | 原图大小/时间变了、manifest 无记录、实际宽度不是 208 | 只重算这一张 |
+| orphan | 原图已删除/改名，缩略图还留着 | 删除孤儿文件 |
+
+只检查不写盘（交付前自检、人工核对）用 `npm run check:thumbs -- --check`：
+齐全退出 `0`，有缺口退出 `1` 并逐条列出文件名。
+
+> **CI 里不要加这一步**：缩略图不入库，CI 从仓库 checkout 后必然「全缺」；
+> `npm run build` 的 `prebuild` 会自行补齐，这才是 CI 的正确路径。
+
+> 换图后若发现列表仍是旧图：确认 `npm run check:thumbs` 已跑（同名文件靠 manifest 判断新鲜度），
+> 必要时 `npm run gen:thumbs -- --force` 后重新构建。
+
 ## 5. 缓存与 CDN
 
 `vercel.json` 对静态资源设置长缓存：
@@ -104,6 +143,9 @@ Vercel 每次部署都是不可变产物：
 
 **因此替换同名音频文件后必须重新部署**才能让 CDN 生效；若只想热替换少量文件，
 改用带版本号的文件名（如 `panda-v2.mp3` 并同步更新清单）。
+
+缩略图目录（`/assets/animals/thumb/`、`/assets/mascot/thumb/`）落在同一条 `/assets/(.*)` 规则下；
+因其文件名带规格后缀（`-208`），需要换规格时应改用新后缀而不是原地覆盖。
 
 ## 6. 健康检查与验收清单
 
@@ -135,3 +177,4 @@ Vercel 每次部署都是不可变产物：
 | --- | --- |
 | 2026-12-04 | 首版：dir-1 设计实现 + 名称朗读 / 叫声试听（独立触发 + 单通道互斥）+ 静态导出 + Vercel 部署 |
 | 2026-12-04 | 接入物种叫声录音：新增黑天鹅 / 鸳鸯 / 白鹈鹕 / 梅花鹿 / 豚鼠 / 细尾獴 6 种，`sync:assets` 叫声清单 22 → 28 条；资产目录补 `CREDITS.md` 许可与署名 |
+| 2026-12-04 | 图片加载性能：新增 `gen-thumbs`（208px webp 缩略图）+ 卡片/圆徽/浮窗改用缩略图，详情与新增「查看原图」全屏查看器使用原图；首屏图片传输 3.8 MB → 52 KB |

@@ -15,8 +15,10 @@ import { dirname, resolve, extname, basename } from 'node:path';
 const root = resolve(import.meta.dirname, '..');
 const PUBLIC = resolve(root, 'public');
 const ART_DIR = resolve(PUBLIC, 'assets/animals');
+const THUMB_DIR = resolve(ART_DIR, 'thumb');
 const SOUND_DIR = resolve(PUBLIC, 'assets/sounds');
 const MASCOT_DIR = resolve(PUBLIC, 'assets/mascot');
+const MASCOT_THUMB_DIR = resolve(MASCOT_DIR, 'thumb');
 const TTS_DIR = resolve(PUBLIC, 'assets/tts');
 const TTS_ROLES = ['name', 'curious', 'scout'];
 const OUT = resolve(root, 'lib/zoo/assets.generated.ts');
@@ -40,12 +42,29 @@ function scan(dir, allowed, urlPrefix) {
 }
 
 const art = scan(ART_DIR, ART_EXT, '/assets/animals/');
+// 缩略图由 scripts/gen-thumbs.mjs 生成（208px 宽 webp），这里只做清单登记。
+const artThumbs = scan(THUMB_DIR, ART_EXT, '/assets/animals/thumb/');
+// 萌宠/展区徽章同样有大图位（地图圆徽 58px、萌宠浮窗 76px），小尺寸位统一用 208px 缩略图。
+const mascotThumbs = scan(MASCOT_THUMB_DIR, ART_EXT, '/assets/mascot/thumb/');
 const calls = scan(SOUND_DIR, SOUND_EXT, '/assets/sounds/');
 const mascot = scan(MASCOT_DIR, ART_EXT, '/assets/mascot/');
 const tts = Object.fromEntries(
   TTS_ROLES.map((role) => [role, scan(resolve(TTS_DIR, role), SOUND_EXT, `/assets/tts/${role}/`)]),
 );
 const ttsCount = Object.values(tts).reduce((sum, map) => sum + Object.keys(map).length, 0);
+// 缩略图文件名带 -208 规格后缀，清单键去掉后缀后与原图清单严格对齐（便于按同一 id 查找）。
+const THUMB_SUFFIX = '-208';
+const byStem = (map) =>
+  Object.fromEntries(
+    Object.entries(map)
+      .map(([key, url]) => [
+        key.endsWith(THUMB_SUFFIX) ? key.slice(0, -THUMB_SUFFIX.length) : key,
+        url,
+      ])
+      .sort(([a], [b]) => a.localeCompare(b)),
+  );
+const artThumbsByStem = byStem(artThumbs);
+const mascotThumbsByStem = byStem(mascotThumbs);
 
 const body = `/* eslint-disable */
 /**
@@ -58,11 +77,17 @@ const body = `/* eslint-disable */
 /** 有博物插图的物种（键为文件名主干，匹配时忽略大小写与分隔符）。 */
 export const ANIMAL_ART: Readonly<Record<string, string>> = ${JSON.stringify(art, null, 2)};
 
+/** 列表用 208px 缩略图（由 scripts/gen-thumbs.mjs 生成，键与原图清单一致）。 */
+export const ANIMAL_ART_THUMBS: Readonly<Record<string, string>> = ${JSON.stringify(artThumbsByStem, null, 2)};
+
 /** 有叫声录音的物种（键同上）。 */
 export const ANIMAL_CALLS: Readonly<Record<string, string>> = ${JSON.stringify(calls, null, 2)};
 
 /** 萌宠导览形象（lucky-guide）与展区 3D 徽章（badge-<zoneId>）。 */
 export const MASCOT_ASSETS: Readonly<Record<string, string>> = ${JSON.stringify(mascot, null, 2)};
+
+/** 萌宠/展区徽章的 208px 缩略图（地图圆徽、萌宠浮窗等小尺寸位使用，键与原图清单一致）。 */
+export const MASCOT_THUMBS: Readonly<Record<string, string>> = ${JSON.stringify(mascotThumbsByStem, null, 2)};
 
 /** 预生成的拟人语音（小米 MiMo TTS），按角色分目录存放在 public/assets/tts/<role>/。 */
 export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<Record<string, string>>>> = ${JSON.stringify(tts, null, 2)};
@@ -73,6 +98,8 @@ export const ASSET_STATS = {
   calls: ${Object.keys(calls).length},
   mascot: ${Object.keys(mascot).length},
   tts: ${ttsCount},
+  thumbs: ${Object.keys(artThumbsByStem).length},
+  mascotThumbs: ${Object.keys(mascotThumbsByStem).length},
 } as const;
 `;
 mkdirSync(dirname(OUT), { recursive: true });
@@ -81,11 +108,14 @@ writeFileSync(OUT, body, 'utf8');
 const artCount = Object.keys(art).length;
 const callCount = Object.keys(calls).length;
 const mascotCount = Object.keys(mascot).length;
+const thumbCount = Object.keys(artThumbsByStem).length;
+const mascotThumbCount = Object.keys(mascotThumbsByStem).length;
 console.log(
   `✓ 资产清单 ${OUT}` +
   `\n  插图 ${artCount} 个 → ${ART_DIR}` +
   `\n  叫声 ${callCount} 个 → ${SOUND_DIR}` +
-  `\n  萌宠/徽章 ${mascotCount} 个 → ${MASCOT_DIR}` +
+  `\n  缩略图 ${thumbCount} 个 → ${THUMB_DIR}` +
+  `\n  萌宠/徽章 ${mascotCount} 个（缩略图 ${mascotThumbCount} 个）→ ${MASCOT_DIR}` +
   `\n  拟人语音 ${ttsCount} 条 → ${TTS_DIR}` +
   (callCount === 0 ? '\n  提示：叫声目录为空，卡片显示「叫声待补充」降级态。' : ''),
 );

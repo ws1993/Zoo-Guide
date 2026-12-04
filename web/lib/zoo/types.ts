@@ -106,6 +106,11 @@ export interface Animal extends AnimalBase {
   readonly hasArt: boolean;
   /** 插图 URL（有则为真实资源，无则为占位印章，不请求网络）。 */
   readonly artUrl: string | null;
+  /**
+   * 列表用 208px 缩略图 URL（构建期由 scripts/gen-thumbs.mjs 生成）。
+   * 卡片/图鉴等小尺寸展示位用它可以避免解码整张原图；缺失时回退 artUrl。
+   */
+  readonly thumbUrl: string | null;
   /** 叫声资源 URL；缺失时为 null（按钮进入「待补充」降级态）。 */
   readonly callUrl: string | null;
   /** 预生成的拟人中英名称朗读音频 URL；缺失时自动回退浏览器 Web Speech。 */

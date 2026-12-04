@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { LuckyMascot } from '@/components/zoo/art';
 import { LuckyMascotArt } from '@/components/zoo/LuckyMascotArt';
-import { ZONES, zoneBadgeUrl } from '@/lib/zoo/model';
+import { ZONES, zoneBadgeThumbUrl, zoneBadgeUrl } from '@/lib/zoo/model';
 
 /**
  * 萌宠与 12 展区 3D 软陶徽章检视页。
@@ -87,7 +87,7 @@ export default function Lucky3DShowcasePage() {
 
         <div className="lucky-lab-zone-grid">
           {ZONES.map((zone) => {
-            const url = zoneBadgeUrl(zone.id);
+            const url = zoneBadgeThumbUrl(zone.id) ?? zoneBadgeUrl(zone.id);
             return (
               <div key={zone.id} className="lucky-lab-zone-item">
                 <div className="lucky-lab-zone-medallion" style={{ borderColor: zone.accent, background: zone.tint }}>

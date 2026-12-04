@@ -10,12 +10,14 @@ export function GalleryView({
   onClsFilterChange,
   onReset,
   onOpen,
+  onZoom,
 }: {
   query: string;
   clsFilter: string;
   onClsFilterChange: (cls: string) => void;
   onReset: () => void;
   onOpen: (id: string) => void;
+  onZoom: (id: string) => void;
 }) {
   const list = ANIMALS.filter(
     (animal) =>
@@ -67,7 +69,7 @@ export function GalleryView({
       ) : (
         <div className="gallery-grid">
           {list.map((animal) => (
-            <AnimalCard key={animal.id} animal={animal} onOpen={onOpen} />
+            <AnimalCard key={animal.id} animal={animal} onOpen={onOpen} onZoom={onZoom} />
           ))}
         </div>
       )}

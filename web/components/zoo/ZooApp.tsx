@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useState } from 'react';
 import { AudioProvider } from '@/components/audio/AudioProvider';
+import { ArtLightbox } from '@/components/zoo/ArtLightbox';
 import { DetailModal } from '@/components/zoo/DetailModal';
 import { GalleryView } from '@/components/zoo/GalleryView';
 import { LuckyDock } from '@/components/zoo/LuckyDock';
@@ -34,11 +35,14 @@ export function ZooApp() {
   const [visited, setVisited] = useState<ReadonlySet<string>>(() => new Set([INITIAL_ZONE_ID]));
   const [detailId, setDetailId] = useState<string | null>(null);
   const [luckyAnimalId, setLuckyAnimalId] = useState(INITIAL_ZONE_ID);
+  /** 正在查看原图的物种 id（与档案弹卡互不影响，原图层覆盖在最上面）。 */
+  const [zoomId, setZoomId] = useState<string | null>(null);
   const [luckyText, setLuckyText] = useState(INITIAL_TIP);
   const [bubbleOpen, setBubbleOpen] = useState(false);
 
   const zone = ZONE_BY_ID[zoneId] ?? ZONES[0]!;
   const detailAnimal = detailId ? (ANIMAL_BY_ID[detailId] ?? null) : null;
+  const zoomAnimal = zoomId ? (ANIMAL_BY_ID[zoomId] ?? null) : null;
 
   const selectZone = useCallback((nextZoneId: string) => {
     const nextZone = ZONE_BY_ID[nextZoneId];
@@ -107,6 +111,8 @@ export function ZooApp() {
 
   const openDetail = useCallback((id: string) => setDetailId(id), []);
   const closeDetail = useCallback(() => setDetailId(null), []);
+  const openZoom = useCallback((id: string) => setZoomId(id), []);
+  const closeZoom = useCallback(() => setZoomId(null), []);
 
   const openLuckyAnimal = useCallback(() => {
     setDetailId(luckyAnimalId);
@@ -129,10 +135,23 @@ export function ZooApp() {
           onClsFilterChange={setClsFilter}
           onReset={resetFilters}
           onOpen={openDetail}
+          onZoom={openZoom}
         />
       </main>
     ),
-    [changeCluster, clsFilter, cluster, openDetail, query, resetFilters, selectZone, visited, zone, zoneId],
+    [
+      changeCluster,
+      clsFilter,
+      cluster,
+      openDetail,
+      openZoom,
+      query,
+      resetFilters,
+      selectZone,
+      visited,
+      zone,
+      zoneId,
+    ],
   );
 
   return (
@@ -153,6 +172,7 @@ export function ZooApp() {
             onClsFilterChange={setClsFilter}
             onReset={resetFilters}
             onOpen={openDetail}
+            onZoom={openZoom}
           />
         )}
       </div>
@@ -167,6 +187,9 @@ export function ZooApp() {
       />
 
       <DetailModal animal={detailAnimal} onClose={closeDetail} />
+
+      {/* 原图查看器叠在档案弹卡之上：缩略图点开才请求原图，列表首屏保持轻量。 */}
+      <ArtLightbox animal={zoomAnimal} onClose={closeZoom} />
     </AudioProvider>
   );
 }

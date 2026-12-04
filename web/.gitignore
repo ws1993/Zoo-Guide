@@ -9,3 +9,10 @@ coverage/
 .vercel
 .env
 .env*.local
+
+# 构建期生成的 208px 缩略图（scripts/gen-thumbs.mjs，prebuild/predev 自动产出，不入库）
+public/assets/animals/thumb/
+public/assets/mascot/thumb/
+
+# 图片压缩工具（image-compress）的账本与回滚备份，属本地工具状态，不入库
+.image-compress/

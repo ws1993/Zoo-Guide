@@ -128,17 +128,63 @@ function PendingStamp({ animal }: { animal: Animal }) {
   );
 }
 
-/** 动物插图：有版画资源时无缝嵌入，否则显示印章占位。 */
-export function AnimalArt({ animal, className }: { animal: Animal; className?: string }) {
+/** 插图展示档位：列表位取缩略图，详情/大图位取原图。 */
+export type ArtSize = 'thumb' | 'full';
+
+/**
+ * 动物插图：有版画资源时无缝嵌入，否则显示印章占位。
+ *
+ * - size='thumb'（默认）：列表/卡片位用构建期生成的 208px 缩略图，避免解码整张原图；
+ * - size='full'：详情页等大尺寸位用原图；
+ * - 传 onZoom 时整块插图变成「查看原图」按钮（缩略图 → 原图的升级入口）。
+ */
+export function AnimalArt({
+  animal,
+  className,
+  size = 'thumb',
+  onZoom,
+}: {
+  animal: Animal;
+  className?: string;
+  size?: ArtSize;
+  onZoom?: ((id: string) => void) | undefined;
+}) {
   const extra = className ? ` ${className}` : '';
 
   if (animal.artUrl) {
-    return (
+    // 缩略图缺失（例如刚补的原图还没跑 gen:thumbs）时回退原图，保证永远有图可看。
+    const src = size === 'thumb' ? (animal.thumbUrl ?? animal.artUrl) : animal.artUrl;
+    const frame = (
       <div className={`animal-art-frame has-art${extra}`}>
         {/* 静态导出无图片优化管线，直接使用固定尺寸位图 */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={animal.artUrl} alt={`${animal.name}博物插图`} loading="lazy" decoding="async" />
+        <img src={src} alt={`${animal.name}博物插图`} loading="lazy" decoding="async" />
+        {onZoom ? (
+          <span className="art-zoom-hint" aria-hidden="true" title="查看原图">
+            ⤢
+          </span>
+        ) : null}
       </div>
+    );
+
+    if (!onZoom) return frame;
+
+    return (
+      <button
+        type="button"
+        className="art-zoom"
+        aria-label={`查看「${animal.name}」原图`}
+        onClick={(event) => {
+          // 卡片本体也响应点击（打开档案），这里必须截断冒泡。
+          event.stopPropagation();
+          onZoom(animal.id);
+        }}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' || event.key === ' ') event.stopPropagation();
+        }}
+      >
+        {frame}
+      </button>
     );
   }
 

@@ -15,6 +15,7 @@ export function SideAtlas({
   onClsFilterChange,
   onReset,
   onOpen,
+  onZoom,
 }: {
   zone: Zone;
   query: string;
@@ -22,6 +23,7 @@ export function SideAtlas({
   onClsFilterChange: (cls: string) => void;
   onReset: () => void;
   onOpen: (id: string) => void;
+  onZoom: (id: string) => void;
 }) {
   const searching = query.trim().length > 0;
   const zoneAnimals = animalsInZone(zone.id);
@@ -78,7 +80,9 @@ export function SideAtlas({
             </button>
           </div>
         ) : (
-          sorted.map((animal) => <AnimalCard key={animal.id} animal={animal} onOpen={onOpen} />)
+          sorted.map((animal) => (
+            <AnimalCard key={animal.id} animal={animal} onOpen={onOpen} onZoom={onZoom} />
+          ))
         )}
       </div>
     </aside>

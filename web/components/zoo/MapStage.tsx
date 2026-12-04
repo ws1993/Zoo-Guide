@@ -1,7 +1,15 @@
 'use client';
 
 import { useCallback, useMemo, useRef, useState, type PointerEvent, type WheelEvent } from 'react';
-import { animalsInZone, CLUSTERS, STATS, ZONES, zoneBadgeUrl, zoneCoverAnimal } from '@/lib/zoo/model';
+import {
+  animalsInZone,
+  CLUSTERS,
+  STATS,
+  ZONES,
+  zoneBadgeThumbUrl,
+  zoneBadgeUrl,
+  zoneCoverAnimal,
+} from '@/lib/zoo/model';
 import type { Cluster, Zone } from '@/lib/zoo/types';
 
 /**
@@ -271,7 +279,13 @@ function ZoneNode({
 }) {
   const members = animalsInZone(zone.id);
   const cover = zoneCoverAnimal(zone);
-  const badgeHref = zoneBadgeUrl(zone.id) ?? cover?.artUrl ?? null;
+  // 圆徽只显示 58px，优先 208px 缩略图；没有缩略图/徽章时回退动物封面（同样优先缩略图）。
+  const badgeHref =
+    zoneBadgeThumbUrl(zone.id) ??
+    zoneBadgeUrl(zone.id) ??
+    cover?.thumbUrl ??
+    cover?.artUrl ??
+    null;
   const labelWidth = zone.name.length * 16 + 38;
 
   return (

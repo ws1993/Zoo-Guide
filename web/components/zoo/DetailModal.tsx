@@ -55,7 +55,8 @@ export function DetailModal({ animal, onClose }: { animal: Animal | null; onClos
       <article className="spread-card" style={{ ['--sp-tint' as string]: zone?.tint ?? '#E6F3EA' }}>
         <div className="spread-left">
           <div className="spread-art">
-            <AnimalArt animal={animal} />
+            {/* 详情页展示位 260px，超出缩略图分辨率，这里用原图保证清晰度。 */}
+            <AnimalArt animal={animal} size="full" />
           </div>
           <div className="spread-taxon">
             <span>{animal.cls}</span>

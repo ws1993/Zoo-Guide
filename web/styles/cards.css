@@ -111,6 +111,44 @@
   }
 }
 
+/* 缩略图 → 原图 的入口按钮：铺满插图位，外观与插图完全一致（base.css 已重置按钮样式）。 */
+.art-zoom {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  cursor: zoom-in;
+}
+
+.art-zoom .animal-art-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* 角标只在插图位可点开原图时出现；小图上用符号而非文字，避免遮挡版画 */
+.art-zoom-hint {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  padding: 0 5px;
+  border-radius: 99px;
+  font-size: 11px;
+  line-height: 16px;
+  color: #fff;
+  background: rgba(42, 37, 32, 0.55);
+  pointer-events: none;
+  transition-property: background-color;
+  transition-duration: 0.18s;
+  transition-timing-function: ease-out;
+}
+
+@media (hover: hover) {
+  .art-zoom:hover .art-zoom-hint {
+    background: rgba(42, 37, 32, 0.78);
+  }
+}
+
 .art-stamp-wrap {
   width: 100%;
   height: 100%;
