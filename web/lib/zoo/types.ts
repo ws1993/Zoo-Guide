@@ -108,6 +108,10 @@ export interface Animal extends AnimalBase {
   readonly artUrl: string | null;
   /** 叫声资源 URL；缺失时为 null（按钮进入「待补充」降级态）。 */
   readonly callUrl: string | null;
+  /** 预生成的拟人中英名称朗读音频 URL；缺失时自动回退浏览器 Web Speech。 */
+  readonly nameAudioUrl: string | null;
+  /** 预生成的拟人小朋友介绍音频 URL（按语气风格索引）；缺失时自动回退浏览器 Web Speech。 */
+  readonly kidAudioUrls: Readonly<Partial<Record<'curious' | 'scout', string>>>;
 }
 
 /** 身高对比计算结果。 */

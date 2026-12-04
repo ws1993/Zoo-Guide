@@ -11,6 +11,7 @@ import {
   type SpeechSegment,
 } from '@/lib/audio/plan';
 import { DEFAULT_KID_VOICE_CONFIG, getKidScript } from '@/lib/audio/kidVoice';
+import { buildNameTtsText, MIMO_TTS_CONFIG, MIMO_VOICE_PROFILES } from '@/lib/audio/mimoVoices';
 import type { SpeechEngine, SpeechStatus } from '@/lib/audio/speech';
 import type { Animal } from '@/lib/zoo/types';
 
@@ -298,8 +299,47 @@ describe('AudioChannel：独立触发 + 单通道互斥', () => {
           fact: '它的舌头是紫黑色的，不怕晒伤。',
           food: '嫩树叶',
         },
-        'whisper',
+        'scout',
       ),
-    ).toContain('悄悄告诉你关于长颈鹿');
+    ).toContain('小观察家来播报啦！长颈鹿');
+  });
+
+  it('存在预生成拟人音频时优先走 ClipPlayer，加载失败自动降级 Web Speech', async () => {
+    const pandaWithTts = { ...panda, nameAudioUrl: '/assets/tts/name/panda.mp3' };
+
+    // 1) 名称预生成音频成功播放，不触发 Web Speech
+    const nameDone = channel.playName(pandaWithTts);
+    await tick();
+    expect(clips.played).toEqual(['/assets/tts/name/panda.mp3']);
+    expect(speech.spoken).toHaveLength(0);
+    clips.pending()!.resolve('done');
+    await nameDone;
+    expect(channel.getState()).toEqual(IDLE_STATE);
+
+    // 2) 小朋友介绍预生成音频失败（如 404/解码失败），无缝回退 Web Speech
+    const kidDone = channel.playKid(
+      panda,
+      '哇！大团子在啃竹子！',
+      { pitch: 1.45, rate: 1 },
+      '/assets/tts/curious/panda.mp3',
+    );
+    await tick();
+    expect(clips.played).toEqual(['/assets/tts/name/panda.mp3', '/assets/tts/curious/panda.mp3']);
+    clips.pending()!.resolve('error');
+    await tick();
+    expect(speech.spoken).toEqual([['zh-CN:哇！大团子在啃竹子！']]);
+    speech.pending()!.resolve('done');
+    await kidDone;
+    expect(channel.getState()).toEqual(IDLE_STATE);
+  });
+
+  it('小米 MiMo 音色规划清单完整且中英名拼接格式正确', () => {
+    expect(MIMO_TTS_CONFIG.models.voiceDesign).toBe('mimo-v2.5-tts-voicedesign');
+    for (const role of ['curious', 'scout', 'name'] as const) {
+      expect(MIMO_VOICE_PROFILES[role].instruct.length).toBeGreaterThan(20);
+      expect(MIMO_VOICE_PROFILES[role].sampleText.length).toBeGreaterThan(5);
+    }
+    expect(buildNameTtsText({ name: '大熊猫', en: 'Giant Panda' })).toBe('大熊猫。Giant Panda。');
+    expect(buildNameTtsText({ name: '丹顶鹤', en: '' })).toBe('丹顶鹤');
   });
 });

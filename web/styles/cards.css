@@ -57,10 +57,12 @@
   border-radius: 10px;
 }
 
-.acard:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgba(42, 37, 32, 0.09);
-  border-color: var(--ac-accent, var(--forest));
+@media (hover: hover) {
+  .acard:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(42, 37, 32, 0.09);
+    border-color: var(--ac-accent, var(--forest));
+  }
 }
 
 .acard:active {
@@ -103,8 +105,10 @@
   transition-timing-function: ease-out;
 }
 
-.acard:hover .animal-art-frame img {
-  transform: scale(1.06);
+@media (hover: hover) {
+  .acard:hover .animal-art-frame img {
+    transform: scale(1.06);
+  }
 }
 
 .art-stamp-wrap {

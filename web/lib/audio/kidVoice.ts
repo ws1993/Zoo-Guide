@@ -9,7 +9,7 @@ import type { Animal } from '@/lib/zoo/types';
 
 export type KidVoicePlacement = 'bottom-bar' | 'audio-row' | 'art-badge';
 export type KidVoiceTheme = 'cream' | 'leaf' | 'peach';
-export type KidVoiceTone = 'curious' | 'whisper' | 'scout';
+export type KidVoiceTone = 'curious' | 'scout';
 export type KidVoiceAvatar = 'sun' | 'panda' | 'hat';
 
 export interface KidVoiceConfig {
@@ -38,7 +38,6 @@ export const KID_VOICE_STORAGE_KEY = 'lucky-zoo:kid-voice-config';
 
 export const TONE_META: Record<KidVoiceTone, { readonly badge: string; readonly speaker: string }> = {
   curious: { badge: '6岁小导游', speaker: 'Lucky 小导游（6岁）' },
-  whisper: { badge: '悄悄话', speaker: '软萌小饲养员（5岁）' },
   scout: { badge: '小观察家', speaker: '森林小观察家（8岁）' },
 };
 
@@ -47,32 +46,24 @@ const CURATED_SCRIPTS: Readonly<Record<string, Readonly<Record<KidVoiceTone, str
   panda: {
     curious:
       '哇！你看这只圆滚滚的黑白大团子！它每天最忙的事就是咔嚓咔嚓啃竹子，手里还偷偷多长了一根小拇指，拿竹竿可稳啦！',
-    whisper:
-      '嘘——悄悄告诉你哦，大熊猫其实本来属于爱吃肉的小队，可它偏偏最爱脆脆的嫩竹笋，一天能吃掉好多好多呢！',
     scout:
       '小小观察家发现啦！注意看大熊猫的前爪，它用一根特别的“伪拇指”紧紧抓着竹子，像我们握铅笔一样厉害！',
   },
   redpanda: {
     curious:
       '快看快看！红棕色的毛毛大尾巴一圈一圈的，像一把超级软的大刷子！冬天冷的时候，它还会把尾巴卷起来当围巾盖住小脸蛋！',
-    whisper:
-      '偷偷告诉你一个小秘密：小熊猫可不是大熊猫的小宝宝哦，它们是住在同一片竹林里的好邻居，它还超级爱吃甜苹果！',
     scout:
       '今天我们数一数它的尾巴吧！小熊猫尾巴上有九节环纹，爬上高高树枝的时候，这条大尾巴就是它的平衡小帮手！',
   },
   southtiger: {
     curious:
       '哇塞，好威风的中国大猫！你看它额头上是不是写着一个大大的“王”字？而且它脚底有软软的肉垫，走路一点声音都没有！',
-    whisper:
-      '悄悄看它身上的黑条纹吧，世界上没有两只小老虎的花纹长得一模一样，就像我们每个小朋友独一无二的小指纹！',
     scout:
       '观察任务来啦！华南虎是我们中国特有的珍稀大猫，仔细看它粗粗的条纹，在山林光影里能帮它把自己藏得好好的！',
   },
   goldenpheasant: {
     curious:
       '哇！这只鸟先生穿了一件金灿灿、红彤彤的小斗篷！走起路来拖着长长的彩尾巴，在太阳底下亮晶晶的！',
-    whisper:
-      '我听说呀，古代故事里漂漂亮亮的小凤凰，好多人都猜是照着红腹锦鸡画出来的呢，是不是超级神奇？',
     scout:
       '快看红腹锦鸡脖子后面那圈金色小披肩！它喜欢在竹林灌丛里散步找浆果和小虫子吃，遇到它要轻轻走哦！',
   },
@@ -94,9 +85,6 @@ export function getKidScript(
   const intro = trimPunctuation(animal.intro);
   const fact = trimPunctuation(animal.fact);
 
-  if (tone === 'whisper') {
-    return `嘘——悄悄告诉你关于${animal.name}的小秘密！${fact}！它平时最爱吃${animal.food}呢！`;
-  }
   if (tone === 'scout') {
     return `小观察家来播报啦！${animal.name}有个好听的外号叫“${animal.tag}”。${fact}！下次来${animal.name}这边，记得仔细找找看！`;
   }
@@ -113,7 +101,7 @@ export function estimateKidDurationSec(text: string, rate: number): number {
 
 const PLACEMENTS: readonly KidVoicePlacement[] = ['bottom-bar', 'audio-row', 'art-badge'];
 const THEMES: readonly KidVoiceTheme[] = ['cream', 'leaf', 'peach'];
-const TONES: readonly KidVoiceTone[] = ['curious', 'whisper', 'scout'];
+const TONES: readonly KidVoiceTone[] = ['curious', 'scout'];
 const AVATARS: readonly KidVoiceAvatar[] = ['sun', 'panda', 'hat'];
 
 function clamp(value: number, min: number, max: number): number {

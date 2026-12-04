@@ -29,7 +29,6 @@ const THEME_OPTIONS: readonly { readonly id: KidVoiceTheme; readonly label: stri
 
 const TONE_OPTIONS: readonly { readonly id: KidVoiceTone; readonly label: string }[] = [
   { id: 'curious', label: '6岁好奇宝宝' },
-  { id: 'whisper', label: '5岁悄悄话' },
   { id: 'scout', label: '8岁小观察家' },
 ];
 

@@ -1,4 +1,4 @@
-import { ANIMAL_ART, ANIMAL_CALLS, ASSET_STATS, MASCOT_ASSETS } from './assets.generated';
+import { ANIMAL_ART, ANIMAL_CALLS, ANIMAL_TTS, ASSET_STATS, MASCOT_ASSETS } from './assets.generated';
 import { ANIMALS as ANIMAL_RECORDS, CLUSTERS, ZONES } from './data';
 import type { Animal, Cluster, HeightComparison, Zone } from './types';
 
@@ -21,6 +21,11 @@ function indexAssets(map: Readonly<Record<string, string>>): ReadonlyMap<string,
 const ART_INDEX = indexAssets(ANIMAL_ART);
 const CALL_INDEX = indexAssets(ANIMAL_CALLS);
 const MASCOT_INDEX = indexAssets(MASCOT_ASSETS);
+const TTS_NAME_INDEX = indexAssets(ANIMAL_TTS.name);
+const TTS_KID_INDEX = {
+  curious: indexAssets(ANIMAL_TTS.curious),
+  scout: indexAssets(ANIMAL_TTS.scout),
+} as const;
 
 /** Lucky 全园 3D 软陶导览萌宠静态图（放入 public/assets/mascot/lucky-guide.* 后自动生效）。 */
 export const LUCKY_MASCOT_URL: string | null = MASCOT_INDEX.get('luckyguide') ?? null;
@@ -42,8 +47,15 @@ export const CLUSTER_BY_ID: Readonly<Record<string, Cluster>> = Object.freeze(
 export const ANIMALS: readonly Animal[] = Object.freeze(
   ANIMAL_RECORDS.map((record) => {
     const zone = ZONE_BY_ID[record.zone];
-    const artUrl = ART_INDEX.get(normalizeAssetKey(record.id)) ?? null;
-    const callUrl = CALL_INDEX.get(normalizeAssetKey(record.id)) ?? null;
+    const key = normalizeAssetKey(record.id);
+    const artUrl = ART_INDEX.get(key) ?? null;
+    const callUrl = CALL_INDEX.get(key) ?? null;
+    const nameAudioUrl = TTS_NAME_INDEX.get(key) ?? null;
+    const kidAudioUrls: Partial<Record<'curious' | 'scout', string>> = {};
+    for (const tone of ['curious', 'scout'] as const) {
+      const url = TTS_KID_INDEX[tone].get(key);
+      if (url) kidAudioUrls[tone] = url;
+    }
     return {
       ...record,
       zoneName: record.zoneName,
@@ -52,6 +64,8 @@ export const ANIMALS: readonly Animal[] = Object.freeze(
       hasArt: artUrl !== null,
       artUrl,
       callUrl,
+      nameAudioUrl,
+      kidAudioUrls: Object.freeze(kidAudioUrls),
     } satisfies Animal;
   }),
 );

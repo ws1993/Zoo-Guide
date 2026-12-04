@@ -29,10 +29,12 @@
   flex: 0 0 auto;
 }
 
-.audio-btn:hover:not(:disabled) {
-  background: var(--forest);
-  color: var(--paper-card);
-  border-color: transparent;
+@media (hover: hover) {
+  .audio-btn:hover:not(:disabled) {
+    background: var(--forest);
+    color: var(--paper-card);
+    border-color: transparent;
+  }
 }
 
 .audio-btn:active:not(:disabled) {
@@ -73,10 +75,12 @@
   border-color: rgba(199, 105, 30, 0.22);
 }
 
-.audio-btn-call:hover:not(:disabled) {
-  background: var(--amber);
-  color: #fff8ef;
-  border-color: transparent;
+@media (hover: hover) {
+  .audio-btn-call:hover:not(:disabled) {
+    background: var(--amber);
+    color: #fff8ef;
+    border-color: transparent;
+  }
 }
 
 .audio-btn-call.is-playing {
@@ -123,9 +127,11 @@
   white-space: nowrap;
 }
 
-.sound-toggle:hover {
-  background: var(--forest);
-  color: var(--paper-card);
+@media (hover: hover) {
+  .sound-toggle:hover {
+    background: var(--forest);
+    color: var(--paper-card);
+  }
 }
 
 .sound-toggle:active {
@@ -197,10 +203,12 @@
   transition-timing-function: ease-out;
 }
 
-.kid-bar:hover:not(:disabled) {
-  background: var(--kv-bg-hover);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(42, 37, 32, 0.07);
+@media (hover: hover) {
+  .kid-bar:hover:not(:disabled) {
+    background: var(--kv-bg-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(42, 37, 32, 0.07);
+  }
 }
 
 .kid-bar:active:not(:disabled) {
@@ -307,7 +315,15 @@
   gap: 5px;
 }
 
-.audio-btn-kid:hover:not(:disabled),
+@media (hover: hover) {
+  .audio-btn-kid:hover:not(:disabled) {
+    background: var(--kv-accent);
+    color: #ffffff;
+    border-style: solid;
+    border-color: var(--kv-accent);
+  }
+}
+
 .audio-btn-kid.is-playing {
   background: var(--kv-accent);
   color: #ffffff;
@@ -345,15 +361,22 @@
   transition: transform 0.16s ease, background-color 0.16s ease, color 0.16s ease;
 }
 
-.kid-art-sticker:hover:not(:disabled),
+@media (hover: hover) {
+  .kid-art-sticker:hover:not(:disabled) {
+    background: var(--kv-accent);
+    color: #ffffff;
+    border-color: #ffffff;
+  }
+
+  .kid-art-sticker:hover:not(:disabled) {
+    transform: scale(1.05);
+  }
+}
+
 .kid-art-sticker.is-playing {
   background: var(--kv-accent);
   color: #ffffff;
   border-color: #ffffff;
-}
-
-.kid-art-sticker:hover:not(:disabled) {
-  transform: scale(1.05);
 }
 
 .kid-art-sticker:disabled {
@@ -486,7 +509,13 @@
   transition: background-color 0.16s ease, border-style 0.16s ease, transform 0.16s ease;
 }
 
-.kid-settings-trigger:hover,
+@media (hover: hover) {
+  .kid-settings-trigger:hover {
+    background: var(--kv-bg-hover);
+    border-style: solid;
+  }
+}
+
 .kid-settings-trigger.is-open {
   background: var(--kv-bg-hover);
   border-style: solid;
@@ -542,9 +571,11 @@
   white-space: nowrap;
 }
 
-.kid-settings-reset:hover {
-  background: rgba(42, 37, 32, 0.12);
-  color: var(--ink);
+@media (hover: hover) {
+  .kid-settings-reset:hover {
+    background: rgba(42, 37, 32, 0.12);
+    color: var(--ink);
+  }
 }
 
 .kid-settings-body {
@@ -595,8 +626,10 @@
   transition: all 0.15s ease;
 }
 
-.kid-seg-btn:hover {
-  background: rgba(42, 37, 32, 0.08);
+@media (hover: hover) {
+  .kid-seg-btn:hover {
+    background: rgba(42, 37, 32, 0.08);
+  }
 }
 
 .kid-seg-btn.active {

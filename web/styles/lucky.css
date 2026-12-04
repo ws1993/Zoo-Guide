@@ -47,8 +47,10 @@
   color: var(--ink-muted);
 }
 
-.lucky-bubble-close:hover {
-  background: var(--paper-deep);
+@media (hover: hover) {
+  .lucky-bubble-close:hover {
+    background: var(--paper-deep);
+  }
 }
 
 .lucky-bubble-actions {
@@ -66,9 +68,11 @@
   color: var(--forest-deep);
 }
 
-.lucky-mini-btn:hover {
-  background: var(--forest);
-  color: var(--paper-card);
+@media (hover: hover) {
+  .lucky-mini-btn:hover {
+    background: var(--forest);
+    color: var(--paper-card);
+  }
 }
 
 .lucky-btn {
@@ -86,9 +90,11 @@
   transition-duration: 0.2s;
 }
 
-.lucky-btn:hover {
-  transform: translateY(-3px) scale(1.03);
-  box-shadow: 0 16px 34px rgba(42, 37, 32, 0.2);
+@media (hover: hover) {
+  .lucky-btn:hover {
+    transform: translateY(-3px) scale(1.03);
+    box-shadow: 0 16px 34px rgba(42, 37, 32, 0.2);
+  }
 }
 
 .lucky-btn:active {
@@ -218,8 +224,10 @@
   text-decoration: none;
 }
 
-.lucky-lab-back:hover {
-  background: var(--forest-soft);
+@media (hover: hover) {
+  .lucky-lab-back:hover {
+    background: var(--forest-soft);
+  }
 }
 
 .lucky-lab-compare-grid {
@@ -315,8 +323,10 @@
   cursor: pointer;
 }
 
-.lucky-lab-btn:hover {
-  background: var(--forest-deep);
+@media (hover: hover) {
+  .lucky-lab-btn:hover {
+    background: var(--forest-deep);
+  }
 }
 
 .lucky-lab-btn.is-secondary {
@@ -324,9 +334,11 @@
   color: var(--forest-deep);
 }
 
-.lucky-lab-btn.is-secondary:hover {
-  background: var(--forest);
-  color: var(--paper-card);
+@media (hover: hover) {
+  .lucky-lab-btn.is-secondary:hover {
+    background: var(--forest);
+    color: var(--paper-card);
+  }
 }
 
 .lucky-lab-hint {

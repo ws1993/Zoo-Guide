@@ -103,9 +103,11 @@
   transition-duration: 0.15s;
 }
 
-.modal-close:hover {
-  background: var(--paper-deep);
-  color: var(--ink);
+@media (hover: hover) {
+  .modal-close:hover {
+    background: var(--paper-deep);
+    color: var(--ink);
+  }
 }
 
 .modal-close:active {
@@ -232,8 +234,10 @@
   transition-duration: 0.18s;
 }
 
-.fact-flip:hover {
-  box-shadow: 0 6px 16px rgba(199, 105, 30, 0.12);
+@media (hover: hover) {
+  .fact-flip:hover {
+    box-shadow: 0 6px 16px rgba(199, 105, 30, 0.12);
+  }
 }
 
 .fact-flip:active {

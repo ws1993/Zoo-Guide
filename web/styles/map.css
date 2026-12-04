@@ -88,9 +88,11 @@
   transition-duration: 0.15s;
 }
 
-.zoom-btn:hover {
-  background: var(--paper-deep);
-  color: var(--ink);
+@media (hover: hover) {
+  .zoom-btn:hover {
+    background: var(--paper-deep);
+    color: var(--ink);
+  }
 }
 
 .zoom-btn:active {
@@ -180,8 +182,10 @@
   opacity: 0.32;
 }
 
-.zone-node:hover .zone-medallion {
-  transform: translateY(-4px) scale(1.05);
+@media (hover: hover) {
+  .zone-node:hover .zone-medallion {
+    transform: translateY(-4px) scale(1.05);
+  }
 }
 
 .zone-node:focus,

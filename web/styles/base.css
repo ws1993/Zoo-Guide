@@ -17,11 +17,15 @@ textarea,
   user-select: text;
 }
 
+/* 移动端点击遮罩：iOS / Android 默认会在被点元素上盖一层半透明"激活背景"，
+   桌面端没有这种表现；本站按钮自带按下反馈（scale + 变色），故全局关掉系统高亮。
+   另：:hover 视觉统一收在 @media (hover: hover) 内，避免触摸设备点完 hover 粘住。 */
 html,
 body {
   margin: 0;
   padding: 0;
   min-height: 100%;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* 全局禁选后，选区配色仅对上面放行的输入控件生效 */

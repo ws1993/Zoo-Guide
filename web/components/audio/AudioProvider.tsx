@@ -105,7 +105,8 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     if (getMutedSnapshot()) return;
     const cfg = getKidConfigSnapshot();
     const script = getKidScript(animal, cfg.tone);
-    void channel.toggleKid(animal, script, { pitch: cfg.pitch, rate: cfg.rate });
+    const audioUrl = animal.kidAudioUrls?.[cfg.tone] ?? null;
+    void channel.toggleKid(animal, script, { pitch: cfg.pitch, rate: cfg.rate }, audioUrl);
   }, []);
 
   const updateKid = useCallback((patch: Partial<KidVoiceConfig>) => {

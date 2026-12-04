@@ -8,6 +8,7 @@
   },
   "scripts": {
     "gen:data": "node scripts/gen-data.mjs",
+    "gen:tts": "node scripts/gen-tts.mjs",
     "sync:assets": "node scripts/sync-assets.mjs",
     "predev": "node scripts/sync-assets.mjs",
     "dev": "next dev",

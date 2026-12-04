@@ -51,14 +51,25 @@ export class AudioChannel {
     };
   }
 
-  /** 播放名称（中文名 → 英文名）。 */
-  async playName(animal: Pick<Animal, 'id' | 'name' | 'en'>): Promise<void> {
+  /** 播放名称（中文名 → 英文名）；存在预生成拟人音频时优先播放，失败自动降级 Web Speech。 */
+  async playName(
+    animal: Pick<Animal, 'id' | 'name' | 'en'> & { readonly nameAudioUrl?: string | null },
+  ): Promise<void> {
+    const audioUrl = animal.nameAudioUrl ?? null;
     const segments = buildNameSegments(animal);
-    if (segments.length === 0 || !this.deps.speech.supported) return;
+    if (!audioUrl && (segments.length === 0 || !this.deps.speech.supported)) return;
 
     this.interrupt();
     this.setState({ key: audioKey('name', animal.id), kind: 'name' });
-    await this.run((signal) => this.deps.speech.speak(segments, signal));
+    await this.run(async (signal) => {
+      if (audioUrl) {
+        const status = await this.deps.clips.play(audioUrl, signal);
+        if (status !== 'error' || signal.aborted) return;
+      }
+      if (segments.length > 0 && this.deps.speech.supported) {
+        await this.deps.speech.speak(segments, signal);
+      }
+    });
   }
 
   /** 播放叫声录音；资源缺失时直接返回（按钮此时为禁用态）。 */
@@ -71,18 +82,27 @@ export class AudioChannel {
     await this.run((signal) => this.deps.clips.play(url, signal));
   }
 
-  /** 播放小朋友口吻介绍（与名称朗读、动物叫声共用单通道互斥）。 */
+  /** 播放小朋友口吻介绍（优先播放预生成拟人音频，缺失或失败自动降级 Web Speech）。 */
   async playKid(
     animal: Pick<Animal, 'id'>,
     text: string,
     voice: { readonly pitch: number; readonly rate: number },
+    audioUrl?: string | null,
   ): Promise<void> {
     const segments = buildKidIntroSegments(text, voice);
-    if (segments.length === 0 || !this.deps.speech.supported) return;
+    if (!audioUrl && (segments.length === 0 || !this.deps.speech.supported)) return;
 
     this.interrupt();
     this.setState({ key: audioKey('kid', animal.id), kind: 'kid' });
-    await this.run((signal) => this.deps.speech.speak(segments, signal));
+    await this.run(async (signal) => {
+      if (audioUrl) {
+        const status = await this.deps.clips.play(audioUrl, signal);
+        if (status !== 'error' || signal.aborted) return;
+      }
+      if (segments.length > 0 && this.deps.speech.supported) {
+        await this.deps.speech.speak(segments, signal);
+      }
+    });
   }
 
   /** 切换小朋友介绍：同一动物正在播放则停止，否则开始。 */
@@ -90,12 +110,13 @@ export class AudioChannel {
     animal: Pick<Animal, 'id'>,
     text: string,
     voice: { readonly pitch: number; readonly rate: number },
+    audioUrl?: string | null,
   ): Promise<void> {
     if (this.state.key === audioKey('kid', animal.id)) {
       this.stop();
       return;
     }
-    await this.playKid(animal, text, voice);
+    await this.playKid(animal, text, voice, audioUrl);
   }
 
   /** 切换：同一按钮正在播放则停止，否则开始。 */
