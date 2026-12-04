@@ -51,9 +51,12 @@ export const ANIMAL_ART: Readonly<Record<string, string>> = {
 
 /** 有叫声录音的物种（键同上）。 */
 export const ANIMAL_CALLS: Readonly<Record<string, string>> = {
+  "alligator": "/assets/sounds/alligator.mp3",
   "badger": "/assets/sounds/badger.mp3",
+  "blackbear": "/assets/sounds/blackbear.mp3",
   "blackswan": "/assets/sounds/blackswan.mp3",
   "chimp": "/assets/sounds/chimp.mp3",
+  "cockatoo": "/assets/sounds/cockatoo.mp3",
   "crane": "/assets/sounds/crane.mp3",
   "dhole": "/assets/sounds/dhole.mp3",
   "elephant": "/assets/sounds/elephant.mp3",
@@ -62,23 +65,42 @@ export const ANIMAL_CALLS: Readonly<Record<string, string>> = {
   "fox": "/assets/sounds/fox.mp3",
   "gibbon": "/assets/sounds/gibbon.mp3",
   "giraffe": "/assets/sounds/giraffe.mp3",
+  "goat": "/assets/sounds/goat.mp3",
+  "goldenmonkey": "/assets/sounds/goldenmonkey.mp3",
+  "goldenpheasant": "/assets/sounds/goldenpheasant.mp3",
   "guineapig": "/assets/sounds/guineapig.mp3",
   "hippo": "/assets/sounds/hippo.mp3",
   "kingsnake": "/assets/sounds/kingsnake.mp3",
+  "koala": "/assets/sounds/koala.mp3",
+  "lemur": "/assets/sounds/lemur.mp3",
+  "leopard": "/assets/sounds/leopard.mp3",
+  "lion": "/assets/sounds/lion.mp3",
   "lynx": "/assets/sounds/lynx.mp3",
   "macaque": "/assets/sounds/macaque.mp3",
+  "macaw": "/assets/sounds/macaw.mp3",
   "mandarinduck": "/assets/sounds/mandarinduck.mp3",
   "meerkat": "/assets/sounds/meerkat.mp3",
+  "mildeer": "/assets/sounds/mildeer.mp3",
   "orangutan": "/assets/sounds/orangutan.mp3",
+  "otter": "/assets/sounds/otter.mp3",
   "owl": "/assets/sounds/owl.mp3",
   "panda": "/assets/sounds/panda.mp3",
   "peacock": "/assets/sounds/peacock.mp3",
   "pelican": "/assets/sounds/pelican.mp3",
+  "python": "/assets/sounds/python.mp3",
+  "rabbit": "/assets/sounds/rabbit.mp3",
+  "raccoondog": "/assets/sounds/raccoondog.mp3",
+  "redpanda": "/assets/sounds/redpanda.mp3",
+  "rhino": "/assets/sounds/rhino.mp3",
+  "seal": "/assets/sounds/seal.mp3",
   "sikadeer": "/assets/sounds/sikadeer.mp3",
   "southtiger": "/assets/sounds/southtiger.mp3",
+  "squirrelmonkey": "/assets/sounds/squirrelmonkey.mp3",
   "swan": "/assets/sounds/swan.mp3",
   "tiger": "/assets/sounds/tiger.mp3",
-  "wolf": "/assets/sounds/wolf.mp3"
+  "treefrog": "/assets/sounds/treefrog.mp3",
+  "wolf": "/assets/sounds/wolf.mp3",
+  "zebra": "/assets/sounds/zebra.mp3"
 };
 
 /** 萌宠导览形象（lucky-guide）与展区 3D 徽章（badge-<zoneId>）。 */
@@ -280,7 +302,7 @@ export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<
 /** 资源统计，用于构建日志与测试断言。 */
 export const ASSET_STATS = {
   art: 39,
-  calls: 28,
+  calls: 50,
   mascot: 11,
   tts: 171,
 } as const;
