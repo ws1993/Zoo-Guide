@@ -15,6 +15,9 @@ export interface MimoVoiceProfile {
   readonly label: string;
   readonly scene: string;
   readonly presetVoice?: string;
+  readonly zhPresetVoice?: string;
+  readonly enPresetVoice?: string;
+  readonly gapMs?: number;
   readonly instruct: string;
   readonly sampleText: string;
 }

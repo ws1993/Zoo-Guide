@@ -83,9 +83,9 @@ const callCount = Object.keys(calls).length;
 const mascotCount = Object.keys(mascot).length;
 console.log(
   `✓ 资产清单 ${OUT}` +
-    `\n  插图 ${artCount} 个 → ${ART_DIR}` +
-    `\n  叫声 ${callCount} 个 → ${SOUND_DIR}` +
-    `\n  萌宠/徽章 ${mascotCount} 个 → ${MASCOT_DIR}` +
-    `\n  拟人语音 ${ttsCount} 条 → ${TTS_DIR}` +
-    (callCount === 0 ? '\n  提示：叫声目录为空，卡片显示「叫声待补充」降级态。' : ''),
+  `\n  插图 ${artCount} 个 → ${ART_DIR}` +
+  `\n  叫声 ${callCount} 个 → ${SOUND_DIR}` +
+  `\n  萌宠/徽章 ${mascotCount} 个 → ${MASCOT_DIR}` +
+  `\n  拟人语音 ${ttsCount} 条 → ${TTS_DIR}` +
+  (callCount === 0 ? '\n  提示：叫声目录为空，卡片显示「叫声待补充」降级态。' : ''),
 );

@@ -15,8 +15,9 @@
  *   4) 全量生成童声角色（curious + scout）：
  *      npm run gen:tts -- --mode=clone --roles=curious,scout
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import vm from 'node:vm';
 
@@ -246,6 +247,88 @@ async function synthesize({ baseUrl, apiKey, payload }) {
   return Buffer.from(base64, 'base64');
 }
 
+function stitchTwoClips(zhBuf, enBuf, format, gapMs = 220) {
+  const dir = mkdtempSync(join(tmpdir(), 'lucky-tts-'));
+  try {
+    const ext = format === 'wav' ? 'wav' : 'mp3';
+    const zhPath = join(dir, `zh.${ext}`);
+    const enPath = join(dir, `en.${ext}`);
+    const outPath = join(dir, `out.${ext}`);
+    writeFileSync(zhPath, zhBuf);
+    writeFileSync(enPath, enBuf);
+
+    const gapSec = (Math.max(50, gapMs) / 1000).toFixed(3);
+    const filter = [
+      // 去首尾纯静音（保留 40~50ms 气口防止切掉辅音），统一 24kHz 单声道后按固定间隔拼接
+      '[0:a]aformat=sample_rates=24000:channel_layouts=mono,areverse,silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.05,areverse[a0]',
+      `aevalsrc=0:d=${gapSec}:s=24000,aformat=sample_rates=24000:channel_layouts=mono[gap]`,
+      '[1:a]aformat=sample_rates=24000:channel_layouts=mono,silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.03[a1]',
+      '[a0][gap][a1]concat=n=3:v=0:a=1[out]',
+    ].join(';');
+
+    const codecArgs =
+      format === 'wav'
+        ? ['-c:a', 'pcm_s16le']
+        : ['-c:a', 'libmp3lame', '-b:a', '96k'];
+
+    execFileSync(
+      'ffmpeg',
+      ['-y', '-loglevel', 'error', '-i', zhPath, '-i', enPath, '-filter_complex', filter, '-map', '[out]', ...codecArgs, outPath],
+      { stdio: 'pipe' },
+    );
+    return readFileSync(outPath);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+async function synthesizeJob({ baseUrl, apiKey, spec, opts, job, voiceSamples }) {
+  const profile = spec.voices[job.role];
+  const useDualNamePreset =
+    opts.mode === 'preset' &&
+    job.role === 'name' &&
+    !opts.voice &&
+    profile?.zhPresetVoice &&
+    profile?.enPresetVoice &&
+    job.animalName &&
+    job.animalEn;
+
+  if (useDualNamePreset) {
+    const zhPayload = buildPayload({
+      spec,
+      mode: 'preset',
+      role: 'name',
+      text: job.animalName,
+      format: opts.format,
+      presetVoice: profile.zhPresetVoice,
+    });
+    const enPayload = buildPayload({
+      spec,
+      mode: 'preset',
+      role: 'name',
+      text: job.animalEn,
+      format: opts.format,
+      presetVoice: profile.enPresetVoice,
+    });
+    const [zhBuf, enBuf] = await Promise.all([
+      synthesize({ baseUrl, apiKey, payload: zhPayload }),
+      synthesize({ baseUrl, apiKey, payload: enPayload }),
+    ]);
+    return stitchTwoClips(zhBuf, enBuf, opts.format, profile.gapMs ?? 220);
+  }
+
+  const payload = buildPayload({
+    spec,
+    mode: opts.mode,
+    role: job.role,
+    text: job.text,
+    format: opts.format,
+    voiceSampleBase64: voiceSamples[job.role],
+    presetVoice: opts.voice,
+  });
+  return synthesize({ baseUrl, apiKey, payload });
+}
+
 async function main() {
   loadDotEnv(resolve(root, '.env.local'));
   loadDotEnv(resolve(root, '.env'));
@@ -366,7 +449,14 @@ async function main() {
     for (const animal of animals) {
       const text = role === 'name' ? buildNameText(animal) : getKidScript(animal, role);
       const outFile = resolve(TTS_OUT_DIR, role, `${animal.id}.${opts.format}`);
-      jobs.push({ role, animalId: animal.id, animalName: animal.name, text, outFile });
+      jobs.push({
+        role,
+        animalId: animal.id,
+        animalName: animal.name.trim(),
+        animalEn: animal.en.trim(),
+        text,
+        outFile,
+      });
     }
   }
 
@@ -406,21 +496,12 @@ async function main() {
       cursor += 1;
       if (idx >= pending.length) return;
       const job = pending[idx];
-      const payload = buildPayload({
-        spec,
-        mode: opts.mode,
-        role: job.role,
-        text: job.text,
-        format: opts.format,
-        voiceSampleBase64: voiceSamples[job.role],
-        presetVoice: opts.voice,
-      });
 
       let attempt = 0;
       while (attempt < 2 && !fatalStop) {
         attempt += 1;
         try {
-          const audioBuf = await synthesize({ baseUrl, apiKey, payload });
+          const audioBuf = await synthesizeJob({ baseUrl, apiKey, spec, opts, job, voiceSamples });
           mkdirSync(dirname(job.outFile), { recursive: true });
           writeFileSync(job.outFile, audioBuf);
           written += 1;

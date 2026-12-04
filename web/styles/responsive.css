@@ -25,6 +25,15 @@
     max-width: 560px;
   }
 
+  /* 详情卡两页在单列布局下必须可收缩：
+     童声条副标题（.kid-bar-sub）是 nowrap 单行省略，它的 min-content 宽度约 850px，
+     会把 1fr 网格列按内容最小宽度撑开，导致卡片横向溢出、内容被裁。
+     桌面端两列已是 minmax(0, 1fr)，不受此规则影响。 */
+  .spread-left,
+  .spread-right {
+    min-width: 0;
+  }
+
   .spread-left {
     border-right: none;
     border-bottom: 1px solid var(--line);

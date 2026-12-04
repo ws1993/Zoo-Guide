@@ -23,9 +23,12 @@
     },
     "name": {
       "role": "name",
-      "label": "Dean 双语朗读（官方预置）",
-      "scene": "动物中文名 + 英文名跟读，固定预置音色 Dean，稳定不串声",
-      "presetVoice": "Dean",
+      "label": "双语拼接（中文苏打 + 英文Dean）",
+      "scene": "中文名用官方预置「苏打」，英文名用官方预置「Dean」，离线拼接为单条音频",
+      "presetVoice": "苏打",
+      "zhPresetVoice": "苏打",
+      "enPresetVoice": "Dean",
+      "gapMs": 220,
       "instruct": "一位25岁左右、亲切活泼的中国年轻女性儿童绘本老师。能自然流利地朗读中英文双语，整体语速轻快流畅、节奏紧凑连贯；中文普通话圆润清晰，英文发音标准自然且单词之间流畅连读不生硬拆词；中英文之间只需极短的自然换气，语气温暖明快、无机械感，录音棚清晰人声。",
       "sampleText": "大熊猫。Giant Panda。"
     }
