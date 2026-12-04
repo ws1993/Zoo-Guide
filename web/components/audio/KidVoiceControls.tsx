@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { isPlaying, useAnimalAudio } from '@/components/audio/AudioProvider';
+import { canPlayKid } from '@/lib/audio/capability';
 import {
   estimateKidDurationSec,
   getKidScript,
@@ -85,7 +86,8 @@ function stopBubbleEvent(event: MouseEvent | KeyboardEvent) {
 function useKidVoiceMeta(animal: Animal) {
   const { activeKey, muted, ttsSupported, kidConfig, toggleKid } = useAnimalAudio();
   const playing = isPlaying(activeKey, 'kid', animal.id);
-  const disabled = muted || !ttsSupported;
+  const canPlay = canPlayKid(animal, kidConfig.tone, ttsSupported);
+  const disabled = muted || !canPlay;
   const script = getKidScript(animal, kidConfig.tone);
   const estSec = estimateKidDurationSec(script, kidConfig.rate);
   const toneMeta = TONE_META[kidConfig.tone];
@@ -93,8 +95,8 @@ function useKidVoiceMeta(animal: Animal) {
 
   const title = muted
     ? '声音已关闭，点击顶栏喇叭开启'
-    : !ttsSupported
-      ? '当前浏览器不支持语音朗读'
+    : !canPlay
+      ? '当前浏览器无法朗读，且该语气暂无预生成语音'
       : playing
         ? '停止小朋友介绍'
         : `听小朋友介绍「${animal.name}」`;

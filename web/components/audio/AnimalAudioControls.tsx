@@ -3,13 +3,14 @@
 import type { MouseEvent } from 'react';
 import { useAnimalAudio, isPlaying } from '@/components/audio/AudioProvider';
 import { CallIcon, SpeakerIcon, StopIcon } from '@/components/audio/icons';
+import { canPlayName } from '@/lib/audio/capability';
 import { KidVoiceInlineButton } from '@/components/audio/KidVoiceControls';
 import type { Animal } from '@/lib/zoo/types';
 
 /**
  * 动物卡片上的两个独立语音按钮（ADR 0001：独立触发 + 单通道互斥）。
  *
- *  - 「读名字」：浏览器 TTS 顺序朗读中文名与英文名，始终可用；
+ *  - 「读名字」：预生成 mp3 优先，缺失时用浏览器 TTS 合成朗读；
  *  - 「听叫声」：播放该物种录音，资源未到位时显示「待补充」禁用态。
  *
  * 为何独立而不是合并成一个按钮：两路语音的资源可用性、时长与语义都不同，
@@ -29,13 +30,13 @@ export function AnimalAudioControls({ animal, variant = 'card' }: Props) {
   const callPlaying = isPlaying(activeKey, 'call', animal.id);
   const hasCall = animal.callUrl !== null;
 
-  const nameDisabled = muted || !ttsSupported;
+  const nameDisabled = muted || !canPlayName(animal, ttsSupported);
   const callDisabled = muted || !hasCall;
 
   const nameTitle = muted
     ? '声音已关闭，点击顶栏喇叭开启'
-    : !ttsSupported
-      ? '当前浏览器不支持语音朗读'
+    : !canPlayName(animal, ttsSupported)
+      ? '当前浏览器无法朗读，且该物种暂无预生成语音'
       : namePlaying
         ? '停止朗读'
         : `朗读「${animal.name}」的中文名与英文名`;
