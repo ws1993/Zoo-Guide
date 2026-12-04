@@ -11,10 +11,12 @@ export interface SpeechSegment {
   readonly lang: 'zh-CN' | 'en-US';
   /** 语速（1 = 正常）。 */
   readonly rate: number;
+  /** 音调（1 = 正常，童声默认 1.45）。 */
+  readonly pitch?: number;
 }
 
 /** 播放通道种类。 */
-export type AudioKind = 'name' | 'call';
+export type AudioKind = 'name' | 'call' | 'kid';
 
 /** 通道快照：同一时刻最多一个 key 处于播放态。 */
 export interface AudioState {
@@ -44,6 +46,16 @@ export function buildNameSegments(animal: Pick<Animal, 'name' | 'en'>): readonly
   if (en) segments.push({ text: en, lang: 'en-US', rate: 0.92 });
 
   return segments;
+}
+
+/** 小朋友口吻介绍播报段：单段中文，支持配置音调与语速。 */
+export function buildKidIntroSegments(
+  text: string,
+  voice: { readonly pitch: number; readonly rate: number },
+): readonly SpeechSegment[] {
+  const clean = text.trim();
+  if (!clean) return [];
+  return [{ text: clean, lang: 'zh-CN', rate: voice.rate, pitch: voice.pitch }];
 }
 
 /** 两段播报之间的自然停顿（毫秒）。 */

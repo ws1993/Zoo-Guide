@@ -2,6 +2,7 @@ import type { Animal } from '@/lib/zoo/types';
 import { getClipPlayer, type ClipPlayer } from './clips';
 import {
   audioKey,
+  buildKidIntroSegments,
   buildNameSegments,
   IDLE_STATE,
   type AudioKind,
@@ -70,8 +71,35 @@ export class AudioChannel {
     await this.run((signal) => this.deps.clips.play(url, signal));
   }
 
+  /** 播放小朋友口吻介绍（与名称朗读、动物叫声共用单通道互斥）。 */
+  async playKid(
+    animal: Pick<Animal, 'id'>,
+    text: string,
+    voice: { readonly pitch: number; readonly rate: number },
+  ): Promise<void> {
+    const segments = buildKidIntroSegments(text, voice);
+    if (segments.length === 0 || !this.deps.speech.supported) return;
+
+    this.interrupt();
+    this.setState({ key: audioKey('kid', animal.id), kind: 'kid' });
+    await this.run((signal) => this.deps.speech.speak(segments, signal));
+  }
+
+  /** 切换小朋友介绍：同一动物正在播放则停止，否则开始。 */
+  async toggleKid(
+    animal: Pick<Animal, 'id'>,
+    text: string,
+    voice: { readonly pitch: number; readonly rate: number },
+  ): Promise<void> {
+    if (this.state.key === audioKey('kid', animal.id)) {
+      this.stop();
+      return;
+    }
+    await this.playKid(animal, text, voice);
+  }
+
   /** 切换：同一按钮正在播放则停止，否则开始。 */
-  async toggle(kind: AudioKind, animal: Animal): Promise<void> {
+  async toggle(kind: Exclude<AudioKind, 'kid'>, animal: Animal): Promise<void> {
     if (this.state.key === audioKey(kind, animal.id)) {
       this.stop();
       return;

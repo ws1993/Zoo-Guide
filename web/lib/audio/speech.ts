@@ -101,7 +101,7 @@ function utterOnce(
     const utterance = new SpeechSynthesisUtterance(segment.text);
     utterance.lang = segment.lang;
     utterance.rate = segment.rate;
-    utterance.pitch = 1;
+    utterance.pitch = segment.pitch ?? 1;
     if (voice) utterance.voice = voice;
 
     const finish = () => {
