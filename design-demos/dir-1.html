@@ -206,6 +206,8 @@ img{display:block;max-width:100%}
 .zone-node.dimmed{opacity:.32}
 .zone-node:hover .zone-medallion{transform:translateY(-4px) scale(1.05)}
 .zone-node.active .zone-ring{stroke-width:3.5;opacity:1}
+.zone-node:focus,.zone-node:focus-visible{outline:none}
+.zone-node:focus-visible .zone-ring{stroke:var(--forest);stroke-width:4}
 .zone-medallion{
   transform-box:fill-box;transform-origin:center;
   transition-property:transform;transition-duration:.22s;transition-timing-function:cubic-bezier(.2,.8,.2,1);
