@@ -1,0 +1,544 @@
+{
+  "generatedAt": "2026-12-04T08:55:56.295Z",
+  "source": "Wikimedia Commons (CC 授权音频)",
+  "spec": {
+    "format": "mp3",
+    "codec": "libmp3lame",
+    "durationSeconds": 5,
+    "channels": 1,
+    "sampleRate": 44100,
+    "bitrate": "192kbps",
+    "loudnessTarget": "-16 LUFS (单遍 loudnorm)",
+    "processing": "去首部静音 → 能量最优段选段 → 淡入 50ms / 淡出 450ms → 归一化"
+  },
+  "stats": {
+    "total": 55,
+    "covered": 26,
+    "missing": 29
+  },
+  "sounds": {
+    "panda": {
+      "file": "panda.mp3",
+      "dur": 5,
+      "cn": "大熊猫",
+      "en": "Giant Panda",
+      "sci": "Ailuropoda melanoleuca",
+      "zone": "panda",
+      "license": "Public domain",
+      "author": "Myself",
+      "source": "Giant panda twittering.ogg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AGiant_panda_twittering.ogg"
+    },
+    "tiger": {
+      "file": "tiger.mp3",
+      "dur": 4.97,
+      "cn": "东北虎",
+      "en": "Siberian Tiger",
+      "sci": "Panthera tigris",
+      "zone": "beast",
+      "license": "CC BY-SA 4.0",
+      "author": "Bilberryerer",
+      "source": "Tiger Mad.ogg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ATiger_Mad.ogg"
+    },
+    "southtiger": {
+      "file": "southtiger.mp3",
+      "dur": 5,
+      "cn": "华南虎",
+      "en": "South China Tiger",
+      "sci": "Panthera tigris amoyensis",
+      "zone": "beast",
+      "license": "CC0",
+      "author": "schots",
+      "source": "439280 schots angry-tiger.wav",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3A439280_schots_angry-tiger.wav"
+    },
+    "wolf": {
+      "file": "wolf.mp3",
+      "dur": 5,
+      "cn": "灰狼",
+      "en": "Grey Wolf",
+      "sci": "Canis lupus",
+      "zone": "wolf",
+      "license": "Public domain",
+      "author": null,
+      "source": "Wolf howls.ogg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AWolf_howls.ogg"
+    },
+    "fox": {
+      "file": "fox.mp3",
+      "dur": 5,
+      "cn": "赤狐",
+      "en": "Red Fox",
+      "sci": "Vulpes vulpes",
+      "zone": "wolf",
+      "license": "CC BY-SA 3.0",
+      "author": "Jugrü",
+      "source": "Bellender Fuchs.ogg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ABellender_Fuchs.ogg"
+    },
+    "dhole": {
+      "file": "dhole.mp3",
+      "dur": 5,
+      "cn": "豺",
+      "en": "Dhole",
+      "sci": "Cuon alpinus",
+      "zone": "wolf",
+      "license": "CC BY-SA 4.0",
+      "author": "Elsa Sandoval, Stichting Painted Dog Conservation",
+      "source": "Lycaon pictus hoo-sound.wav",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ALycaon_pictus_hoo-sound.wav",
+      "substitute": true,
+      "substituteNote": "豺（Cuon alpinus）无可用录音，改用同科近缘种；实际录音对象：Lycaon pictus（非洲野犬）"
+    },
+    "badger": {
+      "file": "badger.mp3",
+      "dur": 4.99,
+      "cn": "狗獾",
+      "en": "Eurasian Badger",
+      "sci": "Meles meles",
+      "zone": "wolf",
+      "license": "CC BY-SA 4.0",
+      "author": null,
+      "source": "European Badger (Meles meles) (W1CDR0001490 BD4).ogg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AEuropean_Badger_(Meles_meles)_(W1CDR0001490_BD4).ogg"
+    },
+    "chimp": {
+      "file": "chimp.mp3",
+      "dur": 4.95,
+      "cn": "黑猩猩",
+      "en": "Chimpanzee",
+      "sci": "Pan troglodytes",
+      "zone": "primate",
+      "license": "CC BY 4.0",
+      "author": "Pawel Fedurek et al.",
+      "source": "Pant-hoot call made by a male chimpanzee.ogg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3APant-hoot_call_made_by_a_male_chimpanzee.ogg"
+    },
+    "orangutan": {
+      "file": "orangutan.mp3",
+      "dur": 5,
+      "cn": "红毛猩猩",
+      "en": "Orangutan",
+      "sci": "Pongo pygmaeus",
+      "zone": "primate",
+      "license": "CC BY 2.5",
+      "author": "Wich S, Krützen M, Lameira A, Nater A, Arora N, Bastian M, Meulman E, Morrogh-Be",
+      "source": "Call-Cultures-in-Orang-Utans?-pone.0036180.s001.ogg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ACall-Cultures-in-Orang-Utans%3F-pone.0036180.s001.ogg"
+    },
+    "gibbon": {
+      "file": "gibbon.mp3",
+      "dur": 4.95,
+      "cn": "长臂猿",
+      "en": "Gibbon",
+      "sci": "Hylobates lar",
+      "zone": "primate",
+      "license": "CC BY-SA 3.0",
+      "author": "FunkMonk",
+      "source": "Lar Gibbon hoots.ogg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ALar_Gibbon_hoots.ogg"
+    },
+    "emu": {
+      "file": "emu.mp3",
+      "dur": 5,
+      "cn": "鸸鹋",
+      "en": "Emu",
+      "sci": "Dromaius novaehollandiae",
+      "zone": "austral",
+      "license": "CC BY-SA 3.0",
+      "author": "Lütgens, Hans",
+      "source": "Dromaius novaehollandiae Lue0043 03.wav",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ADromaius_novaehollandiae_Lue0043_03.wav"
+    },
+    "elephant": {
+      "file": "elephant.mp3",
+      "dur": 5,
+      "cn": "亚洲象",
+      "en": "Asian Elephant",
+      "sci": "Elephas maximus",
+      "zone": "savanna",
+      "license": "CC0",
+      "author": "தகவலுழவன்",
+      "source": "Elephant voice - trumpeting.ogg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AElephant_voice_-_trumpeting.ogg"
+    },
+    "giraffe": {
+      "file": "giraffe.mp3",
+      "dur": 4.98,
+      "cn": "长颈鹿",
+      "en": "Giraffe",
+      "sci": "Giraffa camelopardalis",
+      "zone": "savanna",
+      "license": "CC BY-SA 4.0",
+      "author": "Anton Baotic, Florian Sicks and Angela S. Stoeger",
+      "source": "Giraffe Hum.oga",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AGiraffe_Hum.oga"
+    },
+    "hippo": {
+      "file": "hippo.mp3",
+      "dur": 5,
+      "cn": "河马",
+      "en": "Hippopotamus",
+      "sci": "Hippopotamus amphibius",
+      "zone": "savanna",
+      "license": "CC0",
+      "author": "Zagzav12",
+      "source": "Hippopotamus sound effect.wav",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AHippopotamus_sound_effect.wav"
+    },
+    "meerkat": {
+      "file": "meerkat.mp3",
+      "dur": 5,
+      "cn": "细尾獴",
+      "en": "Meerkat",
+      "sci": "Suricata suricatta",
+      "zone": "savanna",
+      "license": "CC BY-SA 3.0",
+      "author": "Jugrü",
+      "source": "Erdmaennchen.ogg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AErdmaennchen.ogg"
+    },
+    "kingsnake": {
+      "file": "kingsnake.mp3",
+      "dur": 5,
+      "cn": "眼镜王蛇",
+      "en": "King Cobra",
+      "sci": "Ophiophagus hannah",
+      "zone": "reptile",
+      "license": "CC BY-SA 4.0",
+      "author": "Jason Quinn",
+      "source": "King Cobra (Ophiophagus hannah) crossing a path in the afternoon in Singapore's Sungei Buloh Wetland Reserve (May 27, 2023).ogg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AKing_Cobra_(Ophiophagus_hannah)_crossing_a_path_in_the_afternoon_in_Singapore's_Sungei_Buloh_Wetland_Reserve_(May_27%2C_2023).ogg"
+    },
+    "crane": {
+      "file": "crane.mp3",
+      "dur": 5,
+      "cn": "丹顶鹤",
+      "en": "Red-crowned Crane",
+      "sci": "Grus japonensis",
+      "zone": "birds",
+      "license": "CC BY-SA 3.0",
+      "author": "Sudipto Roy",
+      "source": "Grus virgo - Demoiselle Crane XC156368.mp3",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AGrus_virgo_-_Demoiselle_Crane_XC156368.mp3",
+      "substitute": true,
+      "substituteNote": "丹顶鹤（Grus japonensis）在 Commons 无可用叫声录音，改用同属近缘种；实际录音对象：Grus virgo（蓑羽鹤）"
+    },
+    "peacock": {
+      "file": "peacock.mp3",
+      "dur": 5,
+      "cn": "蓝孔雀",
+      "en": "Indian Peafowl",
+      "sci": "Pavo cristatus",
+      "zone": "birds",
+      "license": "CC BY-SA 4.0",
+      "author": "Pamela Rasmussen",
+      "source": "Pavo+cristatus.wav",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3APavo%2Bcristatus.wav"
+    },
+    "owl": {
+      "file": "owl.mp3",
+      "dur": 5,
+      "cn": "雕鸮",
+      "en": "Eurasian Eagle-Owl",
+      "sci": "Bubo bubo",
+      "zone": "birds",
+      "license": "CC BY-SA 4.0",
+      "author": "Mirko Tomasi",
+      "source": "Bubo bubo - Eurasian Eagle-Owl XC461330.mp3",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ABubo_bubo_-_Eurasian_Eagle-Owl_XC461330.mp3"
+    },
+    "flamingo": {
+      "file": "flamingo.mp3",
+      "dur": 4.94,
+      "cn": "火烈鸟",
+      "en": "Flamingo",
+      "sci": "Phoenicopterus roseus",
+      "zone": "birds",
+      "license": "CC BY-SA 4.0",
+      "author": "Joost van Bruggen",
+      "source": "Phoenicopterus roseus - Greater Flamingo XC432217.mp3",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3APhoenicopterus_roseus_-_Greater_Flamingo_XC432217.mp3"
+    },
+    "swan": {
+      "file": "swan.mp3",
+      "dur": 4.95,
+      "cn": "疣鼻天鹅",
+      "en": "Mute Swan",
+      "sci": "Cygnus olor",
+      "zone": "lake",
+      "license": "CC BY-SA 3.0",
+      "author": "Alexander Kürthy",
+      "source": "Cygnus olor - Mute Swan XC307509.mp3",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ACygnus_olor_-_Mute_Swan_XC307509.mp3"
+    },
+    "mandarinduck": {
+      "file": "mandarinduck.mp3",
+      "dur": 5,
+      "cn": "鸳鸯",
+      "en": "Mandarin Duck",
+      "sci": "Aix galericulata",
+      "zone": "lake",
+      "license": "CC BY-SA 3.0",
+      "author": "Jonathon Jongsma",
+      "source": "Aix sponsa - Wood Duck - XC63109.ogg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AAix_sponsa_-_Wood_Duck_-_XC63109.ogg",
+      "substitute": true,
+      "substituteNote": "鸳鸯（Aix galericulata）无可用录音，改用同属近缘种；实际录音对象：Aix sponsa（林鸳鸯）"
+    },
+    "pelican": {
+      "file": "pelican.mp3",
+      "dur": 5,
+      "cn": "白鹈鹕",
+      "en": "Great White Pelican",
+      "sci": "Pelecanus onocrotalus",
+      "zone": "lake",
+      "license": "CC BY 4.0",
+      "author": "Marco Dragonetti",
+      "source": "Great White Pelican (Pelecanus onocrotalus) sounds.ogg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AGreat_White_Pelican_(Pelecanus_onocrotalus)_sounds.ogg"
+    },
+    "blackswan": {
+      "file": "blackswan.mp3",
+      "dur": 5,
+      "cn": "黑天鹅",
+      "en": "Black Swan",
+      "sci": "Cygnus atratus",
+      "zone": "lake",
+      "license": "CC BY 4.0",
+      "author": "Marc Anderson",
+      "source": "Black Swan call (Cygnus atratus).ogg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ABlack_Swan_call_(Cygnus_atratus).ogg"
+    },
+    "sikadeer": {
+      "file": "sikadeer.mp3",
+      "dur": 5,
+      "cn": "梅花鹿",
+      "en": "Sika Deer",
+      "sci": "Cervus nippon",
+      "zone": "farm",
+      "license": "CC BY-SA 4.0",
+      "author": null,
+      "source": "Sika Deer (Cervus nippon) (W1CDR0001426 BD2).ogg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ASika_Deer_(Cervus_nippon)_(W1CDR0001426_BD2).ogg"
+    },
+    "guineapig": {
+      "file": "guineapig.mp3",
+      "dur": 4.98,
+      "cn": "豚鼠",
+      "en": "Guinea Pig",
+      "sci": "Cavia porcellus",
+      "zone": "farm",
+      "license": "Public domain",
+      "author": "myself",
+      "source": "Guinea Pig Feeding Wheek.ogg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AGuinea_Pig_Feeding_Wheek.ogg"
+    }
+  },
+  "missing": [
+    {
+      "id": "redpanda",
+      "cn": "小熊猫",
+      "en": "Red Panda",
+      "sci": "Ailurus fulgens",
+      "zone": "panda"
+    },
+    {
+      "id": "goldenpheasant",
+      "cn": "红腹锦鸡",
+      "en": "Golden Pheasant",
+      "sci": "Chrysolophus pictus",
+      "zone": "panda"
+    },
+    {
+      "id": "leopard",
+      "cn": "金钱豹",
+      "en": "Leopard",
+      "sci": "Panthera pardus",
+      "zone": "beast"
+    },
+    {
+      "id": "lynx",
+      "cn": "猞猁",
+      "en": "Eurasian Lynx",
+      "sci": "Lynx lynx",
+      "zone": "beast"
+    },
+    {
+      "id": "blackbear",
+      "cn": "亚洲黑熊",
+      "en": "Asiatic Black Bear",
+      "sci": "Ursus thibetanus",
+      "zone": "beast"
+    },
+    {
+      "id": "raccoondog",
+      "cn": "貉",
+      "en": "Raccoon Dog",
+      "sci": "Nyctereutes procyonoides",
+      "zone": "wolf"
+    },
+    {
+      "id": "goldenmonkey",
+      "cn": "川金丝猴",
+      "en": "Golden Snub-nosed Monkey",
+      "sci": "Rhinopithecus roxellana",
+      "zone": "primate"
+    },
+    {
+      "id": "macaque",
+      "cn": "猕猴",
+      "en": "Macaque",
+      "sci": "Macaca mulatta",
+      "zone": "primate"
+    },
+    {
+      "id": "lemur",
+      "cn": "环尾狐猴",
+      "en": "Ring-tailed Lemur",
+      "sci": "Lemur catta",
+      "zone": "primate"
+    },
+    {
+      "id": "squirrelmonkey",
+      "cn": "松鼠猴",
+      "en": "Squirrel Monkey",
+      "sci": "Saimiri sciureus",
+      "zone": "primate"
+    },
+    {
+      "id": "koala",
+      "cn": "考拉",
+      "en": "Koala",
+      "sci": "Phascolarctos cinereus",
+      "zone": "koala"
+    },
+    {
+      "id": "sloth",
+      "cn": "二趾树懒",
+      "en": "Two-toed Sloth",
+      "sci": "Choloepus didactylus",
+      "zone": "koala"
+    },
+    {
+      "id": "kangaroo",
+      "cn": "红大袋鼠",
+      "en": "Red Kangaroo",
+      "sci": "Macropus rufus",
+      "zone": "austral"
+    },
+    {
+      "id": "cockatoo",
+      "cn": "葵花凤头鹦鹉",
+      "en": "Sulphur-crested Cockatoo",
+      "sci": "Cacatua galerita",
+      "zone": "austral"
+    },
+    {
+      "id": "zebra",
+      "cn": "斑马",
+      "en": "Plains Zebra",
+      "sci": "Equus quagga",
+      "zone": "savanna"
+    },
+    {
+      "id": "rhino",
+      "cn": "白犀",
+      "en": "White Rhinoceros",
+      "sci": "Ceratotherium simum",
+      "zone": "savanna"
+    },
+    {
+      "id": "ostrich",
+      "cn": "非洲鸵鸟",
+      "en": "Ostrich",
+      "sci": "Struthio camelus",
+      "zone": "savanna"
+    },
+    {
+      "id": "alligator",
+      "cn": "扬子鳄",
+      "en": "Chinese Alligator",
+      "sci": "Alligator sinensis",
+      "zone": "reptile"
+    },
+    {
+      "id": "python",
+      "cn": "缅甸蟒",
+      "en": "Burmese Python",
+      "sci": "Python bivittatus",
+      "zone": "reptile"
+    },
+    {
+      "id": "tortoise",
+      "cn": "亚达伯拉象龟",
+      "en": "Aldabra Giant Tortoise",
+      "sci": "Aldabrachelys gigantea",
+      "zone": "reptile"
+    },
+    {
+      "id": "chameleon",
+      "cn": "高冠变色龙",
+      "en": "Veiled Chameleon",
+      "sci": "Chamaeleo calyptratus",
+      "zone": "reptile"
+    },
+    {
+      "id": "treefrog",
+      "cn": "红眼树蛙",
+      "en": "Red-eyed Tree Frog",
+      "sci": "Agalychnis callidryas",
+      "zone": "reptile"
+    },
+    {
+      "id": "macaw",
+      "cn": "金刚鹦鹉",
+      "en": "Scarlet Macaw",
+      "sci": "Ara macao",
+      "zone": "birds"
+    },
+    {
+      "id": "alpaca",
+      "cn": "羊驼",
+      "en": "Alpaca",
+      "sci": "Vicugna pacos",
+      "zone": "farm"
+    },
+    {
+      "id": "rabbit",
+      "cn": "垂耳兔",
+      "en": "Lop Rabbit",
+      "sci": "Oryctolagus cuniculus",
+      "zone": "farm"
+    },
+    {
+      "id": "goat",
+      "cn": "小山羊",
+      "en": "Dwarf Goat",
+      "sci": "Capra hircus",
+      "zone": "farm"
+    },
+    {
+      "id": "otter",
+      "cn": "亚洲小爪水獭",
+      "en": "Asian Small-clawed Otter",
+      "sci": "Aonyx cinereus",
+      "zone": "wetland"
+    },
+    {
+      "id": "seal",
+      "cn": "斑海豹",
+      "en": "Spotted Seal",
+      "sci": "Phoca largha",
+      "zone": "wetland"
+    },
+    {
+      "id": "crocmonitor",
+      "cn": "泽巨蜥",
+      "en": "Water Monitor",
+      "sci": "Varanus salvator",
+      "zone": "wetland"
+    }
+  ]
+}
