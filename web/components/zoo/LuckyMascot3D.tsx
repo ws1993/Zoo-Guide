@@ -5,10 +5,12 @@ import { LuckyMascot } from '@/components/zoo/art';
 
 export interface LuckyMascot3DProps {
   size?: number;
-  /** 每次递增触发一次开心挥手与小跳动效。 */
+  /** 每次递增触发一次开心挥手 + 小跳 + 摇尾互动。 */
   waveToken?: number;
-  /** 开启后支持水平拖拽 360° 旋转检视模型（原型预览页使用）。 */
+  /** 开启后支持水平拖拽 360° 旋转检视模型。 */
   allowOrbit?: boolean;
+  /** 拖拽松手后是否自动回正朝向正面（适合右下角浮窗；大图检视页设为 false）。 */
+  autoReturnOrbit?: boolean;
   /** 设为色值时填充画布底色；默认透明以透出父容器背景。 */
   backgroundColor?: string | null;
   className?: string;
@@ -17,13 +19,14 @@ export interface LuckyMascot3DProps {
 /**
  * Lucky 3D 软陶程序化原型（Three.js WebGL）。
  * - 默认加载期与 WebGL 不可用时无缝降级到 SVG `LuckyMascot`
- * - 支持鼠标跟随转头、呼吸、眨眼、尾巴轻摇与点击挥手
- * - 遵循 prefers-reduced-motion 与页面隐藏自动暂停，避免空转耗电
+ * - 支持全局鼠标跟随转头、悬停竖耳、拖拽 360° 旋转、呼吸、眨眼、尾巴轻摇与点击挥手小跳
+ * - 注意：即使用户系统开启了减少动效（如 Windows MinAnimate=0），仍保留响应式的互动动效
  */
 export function LuckyMascot3D({
   size = 76,
   waveToken = 0,
   allowOrbit = false,
+  autoReturnOrbit = false,
   backgroundColor = null,
   className = '',
 }: LuckyMascot3DProps) {
@@ -113,17 +116,21 @@ export function LuckyMascot3D({
 
         const baseRootY = rig.root.position.y;
         const baseHeadY = rig.headGroup.position.y;
-        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        // 指针追踪状态（相对画布中心归一化）
+        // 指针追踪与悬停状态
         let targetLookX = 0;
         let targetLookY = 0;
         let currentLookX = 0;
         let currentLookY = 0;
+        let isHovered = false;
+        let hoverEnergy = 0;
 
-        // 预览模式 360° 拖拽旋转状态
+        // 360° 拖拽旋转状态（区分点击与拖拽，避免拖完误触按钮）
         let isDragging = false;
+        let dragDistance = 0;
+        let suppressNextClick = false;
         let lastPointerX = 0;
+        let lastDragEndAt = -10;
         let targetOrbitY = 0;
         let currentOrbitY = 0;
 
@@ -131,29 +138,68 @@ export function LuckyMascot3D({
           if (isDragging) {
             const dx = e.clientX - lastPointerX;
             lastPointerX = e.clientX;
-            targetOrbitY += dx * 0.012;
+            dragDistance += Math.abs(dx);
+            targetOrbitY += dx * 0.015;
+            if (dragDistance > 6) {
+              suppressNextClick = true;
+            }
             return;
           }
           const rect = host.getBoundingClientRect();
           const cx = rect.left + rect.width / 2;
           const cy = rect.top + rect.height / 2;
-          const span = Math.max(window.innerWidth * 0.42, 260);
-          targetLookX = Math.max(-1, Math.min(1, (e.clientX - cx) / span));
-          targetLookY = Math.max(-1, Math.min(1, (e.clientY - cy) / span));
+          const spanX = Math.max(window.innerWidth * 0.5, 240);
+          const spanY = Math.max(window.innerHeight * 0.5, 220);
+          targetLookX = Math.max(-1, Math.min(1, (e.clientX - cx) / spanX));
+          targetLookY = Math.max(-1, Math.min(1, (e.clientY - cy) / spanY));
+        };
+
+        const onPointerEnter = () => {
+          isHovered = true;
+        };
+
+        const onPointerLeave = () => {
+          isHovered = false;
         };
 
         const onPointerDown = (e: PointerEvent) => {
-          if (!allowOrbit) return;
+          if (!allowOrbit || e.button !== 0) return;
           isDragging = true;
+          dragDistance = 0;
+          suppressNextClick = false;
           lastPointerX = e.clientX;
-          host.setPointerCapture(e.pointerId);
+          try {
+            host.setPointerCapture(e.pointerId);
+          } catch {
+            // 某些触控/合成事件不支持 pointer capture，安全忽略
+          }
+        };
+
+        let clearSuppressTimer: number | null = null;
+        const suppressClickOnce = (e: MouseEvent) => {
+          e.preventDefault();
+          e.stopPropagation();
         };
 
         const onPointerUp = (e: PointerEvent) => {
           if (!isDragging) return;
           isDragging = false;
-          if (host.hasPointerCapture(e.pointerId)) {
-            host.releasePointerCapture(e.pointerId);
+          lastDragEndAt = performance.now() / 1000;
+          try {
+            if (host.hasPointerCapture(e.pointerId)) {
+              host.releasePointerCapture(e.pointerId);
+            }
+          } catch {
+            // ignore
+          }
+          if (suppressNextClick) {
+            suppressNextClick = false;
+            window.addEventListener('click', suppressClickOnce, { capture: true, once: true });
+            if (clearSuppressTimer !== null) window.clearTimeout(clearSuppressTimer);
+            clearSuppressTimer = window.setTimeout(() => {
+              window.removeEventListener('click', suppressClickOnce, true);
+              clearSuppressTimer = null;
+            }, 60);
           }
         };
 
@@ -164,11 +210,14 @@ export function LuckyMascot3D({
         const onWindowBlur = () => {
           targetLookX = 0;
           targetLookY = 0;
+          isHovered = false;
           isDragging = false;
         };
 
         window.addEventListener('pointermove', onGlobalPointerMove, { passive: true });
         window.addEventListener('blur', onWindowBlur);
+        host.addEventListener('pointerenter', onPointerEnter);
+        host.addEventListener('pointerleave', onPointerLeave);
         if (allowOrbit) {
           host.addEventListener('pointerdown', onPointerDown);
           host.addEventListener('pointerup', onPointerUp);
@@ -177,7 +226,7 @@ export function LuckyMascot3D({
         }
 
         // 自然眨眼节拍
-        let nextBlinkAt = performance.now() / 1000 + 2.4;
+        let nextBlinkAt = performance.now() / 1000 + 2.2;
         const blinkDuration = 0.16;
 
         let isVisible = true;
@@ -199,74 +248,105 @@ export function LuckyMascot3D({
           observer.observe(host);
         }
 
+        let lastFrameSec = performance.now() / 1000;
+        let wavePhase = 0;
+        let tailPhase = 0;
+
         const renderFrame = (nowSec: number) => {
-          // 指针平滑阻尼追踪
-          currentLookX += (targetLookX - currentLookX) * 0.085;
-          currentLookY += (targetLookY - currentLookY) * 0.085;
-          currentOrbitY += (targetOrbitY - currentOrbitY) * 0.12;
+          const dt = Math.min(0.05, Math.max(0, nowSec - lastFrameSec));
+          lastFrameSec = nowSec;
+
+          // 自动回正：浮窗拖拽松手 1.8 秒后柔和转回正面（与刷新率无关的指数衰减）
+          if (autoReturnOrbit && !isDragging && nowSec - lastDragEndAt > 1.8) {
+            targetOrbitY *= Math.exp(-4.5 * dt);
+            if (Math.abs(targetOrbitY) < 0.002) targetOrbitY = 0;
+          }
+
+          // 指针与悬停平滑阻尼追踪（统一按 dt 积分，60Hz/144Hz 手感一致）
+          const lookAlpha = 1 - Math.exp(-6.5 * dt);
+          const orbitAlpha = 1 - Math.exp(-9.0 * dt);
+          const hoverAlpha = 1 - Math.exp(-5.5 * dt);
+
+          currentLookX += (targetLookX - currentLookX) * lookAlpha;
+          currentLookY += (targetLookY - currentLookY) * lookAlpha;
+          currentOrbitY += (targetOrbitY - currentOrbitY) * orbitAlpha;
+          hoverEnergy += ((isHovered ? 1 : 0) - hoverEnergy) * hoverAlpha;
+
+          // 按 dt 积分摆动相位，避免改变频率时因 nowSec * freq 产生相位突变狂抖
+          wavePhase += dt * (2.6 + hoverEnergy * 1.4);
+          tailPhase += dt * (2.4 + hoverEnergy * 1.2);
 
           // 呼吸微动
-          const breath = reducedMotion ? 0 : Math.sin(nowSec * 2.1);
+          const breath = Math.sin(nowSec * 2.2);
 
-          // 点击挥手与小跳爆发（1.25 秒）
+          // 点击挥手与小跳爆发（1.35 秒）
           const waveElapsed = nowSec - waveStartRef.current;
           let waveEnv = 0;
           let waveProgress = 0;
-          if (!reducedMotion && waveElapsed >= 0 && waveElapsed <= 1.25) {
-            waveProgress = waveElapsed / 1.25;
+          if (waveElapsed >= 0 && waveElapsed <= 1.35) {
+            waveProgress = waveElapsed / 1.35;
             waveEnv = Math.sin(waveProgress * Math.PI);
           }
 
-          const hopOffset = waveEnv > 0 ? Math.abs(Math.sin(waveProgress * Math.PI * 2)) * 0.1 * waveEnv : 0;
+          const hopOffset = waveEnv > 0 ? Math.abs(Math.sin(waveProgress * Math.PI * 2)) * 0.16 * waveEnv : 0;
+          const happyBounceSpin = waveEnv > 0 ? Math.sin(waveProgress * Math.PI * 2) * 0.24 * waveEnv : 0;
 
           // 整体位置与旋转
-          rig.root.position.y = baseRootY + breath * 0.018 + hopOffset;
-          rig.root.rotation.y = currentOrbitY + currentLookX * 0.09;
+          rig.root.position.y = baseRootY + breath * 0.022 + hopOffset + hoverEnergy * 0.03;
+          rig.root.rotation.y = currentOrbitY + currentLookX * 0.14 + happyBounceSpin;
 
           // 阴影随呼吸与小跳微缩放
-          const shadowScale = 1 - hopOffset * 1.1 - breath * 0.02;
+          const shadowScale = Math.max(0.72, 1 - hopOffset * 1.15 - breath * 0.025);
           rig.shadowMesh.scale.set(shadowScale, shadowScale, 1);
 
-          // 身体微呼吸起伏
-          rig.bodyGroup.scale.set(1 + breath * 0.012, 1 - breath * 0.012, 1 + breath * 0.01);
+          // 身体微呼吸起伏 + 悬停微挺身
+          rig.bodyGroup.scale.set(
+            1 + breath * 0.014 - hopOffset * 0.18,
+            1 - breath * 0.014 + hopOffset * 0.22,
+            1 + breath * 0.012,
+          );
 
-          // 头部跟随鼠标柔和转头与微歪头
-          rig.headGroup.position.y = baseHeadY + breath * 0.01;
-          rig.headGroup.rotation.y = currentLookX * 0.34;
-          rig.headGroup.rotation.x = currentLookY * 0.18 - hopOffset * 0.55;
-          rig.headGroup.rotation.z = -currentLookX * 0.07 + Math.sin(nowSec * 1.2) * (reducedMotion ? 0 : 0.025);
+          // 头部跟随鼠标柔和转头与微歪头（幅度加大，小尺寸下也清晰可见）
+          rig.headGroup.position.y = baseHeadY + breath * 0.012 + hoverEnergy * 0.015;
+          rig.headGroup.rotation.y = currentLookX * 0.46;
+          rig.headGroup.rotation.x = currentLookY * 0.24 - hopOffset * 0.5 - hoverEnergy * 0.06;
+          rig.headGroup.rotation.z =
+            -currentLookX * 0.1 +
+            Math.sin(nowSec * 1.4) * 0.03 +
+            Math.sin(waveProgress * Math.PI * 4) * 0.12 * waveEnv;
 
-          // 耳朵俏皮微颤
+          // 耳朵俏皮微颤 + 悬停竖耳
           const earWiggle =
-            (reducedMotion ? 0 : Math.sin(nowSec * 2.8) * 0.022) +
-            Math.sin(waveProgress * Math.PI * 6) * 0.11 * waveEnv;
+            Math.sin(nowSec * 3.0) * 0.028 +
+            hoverEnergy * -0.07 +
+            Math.sin(waveProgress * Math.PI * 6) * 0.14 * waveEnv;
           rig.earLeft.rotation.z = 0.44 + earWiggle;
           rig.earRight.rotation.z = -0.44 - earWiggle;
 
-          // 抬起的小爪子：待机轻摆 + 点击热情挥手
-          const idleWave = reducedMotion ? 0 : Math.sin(nowSec * 2.6) * 0.09;
-          const burstWave = Math.sin(waveProgress * Math.PI * 5.5) * 0.44 * waveEnv;
+          // 抬起的小爪子：待机轻摆 + 悬停平滑加速招手 + 点击热情大幅挥手
+          const idleWave = Math.sin(wavePhase) * (0.1 + hoverEnergy * 0.12);
+          const burstWave = Math.sin(waveProgress * Math.PI * 6) * 0.62 * waveEnv;
           rig.waveArm.rotation.z = idleWave + burstWave;
-          rig.waveArm.rotation.x = -0.06 * waveEnv;
+          rig.waveArm.rotation.x = -0.1 * waveEnv - hoverEnergy * 0.06;
 
-          // 另一只小爪轻随呼吸
-          rig.restArm.rotation.z = reducedMotion ? 0 : Math.sin(nowSec * 2.1 + 0.6) * 0.03;
+          // 另一只小爪轻随呼吸与小跳
+          rig.restArm.rotation.z = Math.sin(nowSec * 2.2 + 0.6) * 0.035 - 0.15 * waveEnv;
 
           // 九节蓬松大尾巴自然轻摇
           const tailWag =
-            (reducedMotion ? 0 : Math.sin(nowSec * 2.3) * 0.11) +
-            Math.sin(waveProgress * Math.PI * 5) * 0.2 * waveEnv;
+            Math.sin(tailPhase) * (0.12 + hoverEnergy * 0.07) +
+            Math.sin(waveProgress * Math.PI * 6) * 0.28 * waveEnv;
           rig.tailGroup.rotation.y = tailWag;
-          rig.tailGroup.rotation.z = tailWag * 0.35;
+          rig.tailGroup.rotation.z = tailWag * 0.38;
 
           // 眨眼动效
           let eyeScaleY = 1;
-          if (!reducedMotion && nowSec >= nextBlinkAt) {
+          if (nowSec >= nextBlinkAt) {
             const blinkT = (nowSec - nextBlinkAt) / blinkDuration;
             if (blinkT <= 1) {
               eyeScaleY = 1 - Math.sin(blinkT * Math.PI) * 0.9;
             } else {
-              nextBlinkAt = nowSec + 2.8 + Math.random() * 2.6;
+              nextBlinkAt = nowSec + 2.6 + Math.random() * 2.4;
             }
           }
           rig.eyeLeft.scale.y = eyeScaleY;
@@ -279,20 +359,22 @@ export function LuckyMascot3D({
         renderFrame(performance.now() / 1000);
         setReady(true);
 
-        const tick = (ms: number) => {
+        const tick = () => {
           rafId = window.requestAnimationFrame(tick);
           if (!isVisible || !inViewport) return;
-          renderFrame(ms / 1000);
+          renderFrame(performance.now() / 1000);
         };
 
-        if (!reducedMotion || allowOrbit) {
-          rafId = window.requestAnimationFrame(tick);
-        }
+        rafId = window.requestAnimationFrame(tick);
 
         cleanupScene = () => {
           window.cancelAnimationFrame(rafId);
+          if (clearSuppressTimer !== null) window.clearTimeout(clearSuppressTimer);
+          window.removeEventListener('click', suppressClickOnce, true);
           window.removeEventListener('pointermove', onGlobalPointerMove);
           window.removeEventListener('blur', onWindowBlur);
+          host.removeEventListener('pointerenter', onPointerEnter);
+          host.removeEventListener('pointerleave', onPointerLeave);
           document.removeEventListener('visibilitychange', onVisibilityChange);
           if (allowOrbit) {
             host.removeEventListener('pointerdown', onPointerDown);
@@ -308,7 +390,8 @@ export function LuckyMascot3D({
             host.removeChild(canvas);
           }
         };
-      } catch {
+      } catch (err) {
+        console.error('[LuckyMascot3D] WebGL init failed:', err);
         if (!cancelled) setFailed(true);
       }
     };
@@ -319,7 +402,7 @@ export function LuckyMascot3D({
       cancelled = true;
       cleanupScene?.();
     };
-  }, [size, allowOrbit, backgroundColor]);
+  }, [size, allowOrbit, autoReturnOrbit, backgroundColor]);
 
   return (
     <div

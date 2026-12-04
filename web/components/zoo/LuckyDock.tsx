@@ -51,8 +51,8 @@ export function LuckyDock({
         </div>
       </div>
 
-      <button type="button" className="lucky-btn" aria-label="点击和 Lucky 导览萌宠互动" onClick={handleToggle}>
-        <LuckyMascot3D size={74} waveToken={waveToken} />
+      <button type="button" className="lucky-btn" aria-label="点击或拖动和 Lucky 导览萌宠互动" onClick={handleToggle}>
+        <LuckyMascot3D size={74} waveToken={waveToken} allowOrbit autoReturnOrbit />
         <span className="lucky-name-pill">Lucky</span>
       </button>
     </div>

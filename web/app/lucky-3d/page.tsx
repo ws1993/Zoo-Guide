@@ -42,9 +42,9 @@ export default function Lucky3DShowcasePage() {
           <div className="lucky-lab-compare">
             <div className="lucky-lab-compare-item">
               <div className="lucky-lab-badge-frame">
-                <LuckyMascot3D size={74} waveToken={waveToken} />
+                <LuckyMascot3D size={74} waveToken={waveToken} allowOrbit autoReturnOrbit />
               </div>
-              <span>Three.js 3D 原型</span>
+              <span>Three.js 3D 原型（可拖转）</span>
             </div>
             <div className="lucky-lab-compare-item">
               <div className="lucky-lab-badge-frame">
