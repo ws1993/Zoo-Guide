@@ -3,6 +3,7 @@ import {
   ANIMAL_ART,
   ANIMAL_ART_THUMBS,
   ANIMAL_CALLS,
+  ANIMAL_TTS,
   MASCOT_ASSETS,
   MASCOT_THUMBS,
 } from '@/lib/zoo/assets.generated';
@@ -21,6 +22,11 @@ import {
   zoneCoverAnimal,
   ZONE_BY_ID,
 } from '@/lib/zoo/model';
+
+/** 去掉版本戳查询串后取文件名（清单断言用，避免每处重复剥 query）。 */
+function urlStem(url: string): string {
+  return url.split('?')[0]!.split('/').pop()!;
+}
 
 /**
  * 内容层不变量测试：数据是站点的地基，任何一条坏数据都应在 CI 阶段被拦住。
@@ -154,7 +160,7 @@ describe('缩略图清单（列表性能契约）', () => {
 
     for (const url of Object.values(ANIMAL_ART_THUMBS)) {
       expect(url.startsWith('/assets/animals/thumb/')).toBe(true);
-      expect(url.endsWith('-208.webp')).toBe(true);
+      expect(url).toMatch(/-208\.webp\?v=[0-9a-f]{8}$/);
     }
   });
 
@@ -165,7 +171,7 @@ describe('缩略图清单（列表性能契约）', () => {
 
       // 同一物种的两档资源主干一致，只有目录与规格后缀不同。
       const stem = normalizeAssetKey(animal.id);
-      expect(normalizeAssetKey(animal.thumbUrl.split('/').pop()!.replace('-208.webp', ''))).toBe(stem);
+      expect(normalizeAssetKey(urlStem(animal.thumbUrl).replace('-208.webp', ''))).toBe(stem);
     }
     expect(STATS.withThumb).toBe(STATS.illustrated);
     expect(STATS.thumbAssets).toBe(Object.keys(ANIMAL_ART_THUMBS).length);
@@ -178,8 +184,7 @@ describe('萌宠/徽章缩略图', () => {
     const thumbKeys = Object.keys(MASCOT_THUMBS).map(normalizeAssetKey).sort();
     expect(thumbKeys).toEqual(artKeys);
     for (const url of Object.values(MASCOT_THUMBS)) {
-      expect(url.startsWith('/assets/mascot/thumb/')).toBe(true);
-      expect(url.endsWith('-208.webp')).toBe(true);
+      expect(url).toMatch(/-208\.webp\?v=[0-9a-f]{8}$/);
     }
   });
 
@@ -191,5 +196,41 @@ describe('萌宠/徽章缩略图', () => {
       expect(zoneBadgeThumbUrl(zone.id) !== null).toBe(hasBadge);
     }
     expect(STATS.mascotThumbAssets).toBe(Object.keys(MASCOT_THUMBS).length);
+  });
+});
+
+describe('资源缓存失效契约（内容指纹版本戳）', () => {
+  const STAMP = /\?v=[0-9a-f]{8}$/;
+
+  it('所有图片、叫声与拟人语音的 URL 都带内容指纹版本戳', () => {
+    const maps: readonly Readonly<Record<string, string>>[] = [
+      ANIMAL_ART,
+      ANIMAL_ART_THUMBS,
+      ANIMAL_CALLS,
+      MASCOT_ASSETS,
+      MASCOT_THUMBS,
+      ...Object.values(ANIMAL_TTS),
+    ];
+    for (const map of maps) {
+      for (const [key, url] of Object.entries(map)) {
+        expect(url, `${key} 缺少版本戳`).toMatch(STAMP);
+      }
+    }
+  });
+
+  it('版本戳只追加一次，不会重复拼接查询串', () => {
+    for (const url of [...Object.values(ANIMAL_ART), ...Object.values(ANIMAL_CALLS)]) {
+      expect(url.split('?')).toHaveLength(2);
+    }
+  });
+
+  it('剥掉版本戳后仍是正常的资源路径（缓存键变化不影响取图/取音）', () => {
+    for (const animal of ANIMALS) {
+      if (!animal.artUrl) continue;
+      expect(urlStem(animal.artUrl)).toMatch(/\.(jpg|jpeg|png|webp|avif)$/i);
+    }
+    for (const animal of ANIMALS) {
+      if (animal.callUrl) expect(urlStem(animal.callUrl)).toMatch(/\.(mp3|m4a|ogg|wav|opus|aac)$/i);
+    }
   });
 });

@@ -9,7 +9,8 @@
  * 文件名归一化规则：忽略大小写与 `_`/`-` 等分隔符，因此 red_panda.jpg 命中 id=redpanda。
  * 该步骤让"后续补叫声资源"完全无需改代码。
  */
-import { readdirSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { dirname, resolve, extname, basename } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
@@ -26,7 +27,18 @@ const OUT = resolve(root, 'lib/zoo/assets.generated.ts');
 const ART_EXT = new Set(['.jpg', '.jpeg', '.png', '.webp', '.avif']);
 const SOUND_EXT = new Set(['.mp3', '.m4a', '.ogg', '.wav', '.opus', '.aac']);
 
-/** @returns {Record<string,string>} 文件名主干 → 站点相对 URL */
+/**
+ * 内容指纹（sha256 前 8 位）作为缓存失效版本戳。
+ *
+ * 为什么不是「每次请求都带当前时间戳」：那样 URL 每刷新一次就变，浏览器与 CDN 缓存全部报废，
+ * 首屏会把整本图鉴的插图与语音重下一遍，与「列表只下载 208px 缩略图」的性能契约直接冲突。
+ * 内容指纹只在文件真的被替换时才改变 URL——更新立刻生效，没动的资源照常命中缓存。
+ */
+function contentStamp(file) {
+  return createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 8);
+}
+
+/** @returns {Record<string,string>} 文件名主干 → 站点相对 URL（带内容指纹版本戳） */
 function scan(dir, allowed, urlPrefix) {
   if (!existsSync(dir)) return {};
   const out = {};
@@ -35,7 +47,8 @@ function scan(dir, allowed, urlPrefix) {
     const ext = extname(entry.name).toLowerCase();
     if (!allowed.has(ext)) continue;
     const key = basename(entry.name, extname(entry.name));
-    out[key] = `${urlPrefix}${encodeURIComponent(entry.name)}`;
+    // 版本戳 = 内容指纹：文件被替换后 URL 随之变化，浏览器不会继续用旧缓存里的同名文件。
+    out[key] = `${urlPrefix}${encodeURIComponent(entry.name)}?v=${contentStamp(resolve(dir, entry.name))}`;
   }
   // 稳定排序，保证生成文件 diff 友好
   return Object.fromEntries(Object.entries(out).sort(([a], [b]) => a.localeCompare(b)));
