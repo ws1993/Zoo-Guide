@@ -15,6 +15,11 @@
     gap: 12px;
   }
 
+  /* 单列布局下整页滚动、顶栏也是 sticky，筛选条不再吸附，避免被顶栏压住 */
+  .class-filter-row {
+    position: static;
+  }
+
   .spread-card {
     grid-template-columns: 1fr;
     max-width: 560px;

@@ -158,5 +158,23 @@
   max-width: 1620px;
   width: 100%;
   margin: 0 auto;
-  align-items: start;
+  /* 两栏等高：高度由较矮的一方拉伸对齐，右栏再在内部自行滚动 */
+  align-items: stretch;
+  min-height: 0;
+}
+
+/* 桌面端地图视图锁一屏高：
+   1) 整页不再竖向滚动，顶栏与两栏顶部对齐；
+   2) 左右两栏因为 grid stretch 天然等高；
+   3) 右栏超出部分由卡片流自己滚。 */
+@media (min-width: 1081px) {
+  .app--map {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .app--map .workspace {
+    min-height: 0;
+  }
 }

@@ -8,7 +8,6 @@ import {
   FAMILIES,
   STATS,
   animalsInZone,
-  deriveCardTheme,
   heightCompare,
   matchesQuery,
   normalizeAssetKey,
@@ -63,20 +62,6 @@ describe('内容数据不变量', () => {
       expect(animalsInZone(zone.id).length, `${zone.name} 没有动物`).toBeGreaterThan(0);
       expect(zoneCoverAnimal(zone), `${zone.name} 缺封面动物`).toBeTruthy();
     }
-  });
-
-  it('卡片装帧主题只落在四种已实现的样式内', () => {
-    const themes = new Set(['mammal-forest', 'bird-canopy', 'aquatic-shore', 'reptile-tropic']);
-    for (const animal of ANIMALS) expect(themes.has(animal.cardTheme)).toBe(true);
-  });
-
-  it('装帧主题按纲与栖息地派生（回归保护）', () => {
-    expect(deriveCardTheme({ cls: '鸟纲', zone: 'birds' })).toBe('bird-canopy');
-    expect(deriveCardTheme({ cls: '鸟纲', zone: 'lake' })).toBe('aquatic-shore');
-    expect(deriveCardTheme({ cls: '爬行纲', zone: 'reptile' })).toBe('reptile-tropic');
-    expect(deriveCardTheme({ cls: '两栖纲', zone: 'reptile' })).toBe('reptile-tropic');
-    expect(deriveCardTheme({ cls: '哺乳纲', zone: 'wetland' })).toBe('aquatic-shore');
-    expect(deriveCardTheme({ cls: '哺乳纲', zone: 'savanna' })).toBe('mammal-forest');
   });
 
   it('纲与科的统计与动物清单一致', () => {

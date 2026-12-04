@@ -6,11 +6,14 @@
   box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
-  max-height: calc(100vh - 102px);
+  /* 高度由 grid 行拉伸决定（与左侧地图卡等高），滚动下沉到 .card-stream */
+  min-height: 0;
+  max-height: 100%;
   overflow: hidden;
 }
 
 .zone-banner {
+  flex: 0 0 auto;
   padding: 18px 20px 15px;
   background: linear-gradient(155deg, var(--zb-tint, #e6f3ea) 0%, var(--paper-card) 100%);
   border-bottom: 1px solid var(--line);
@@ -66,12 +69,15 @@
 }
 
 .class-filter-row {
+  /* 筛选条属于"固定头部"，不参与滚动 */
+  flex: 0 0 auto;
   display: flex;
   gap: 6px;
   padding: 10px 16px;
   border-bottom: 1px solid var(--line);
   overflow-x: auto;
   scrollbar-width: none;
+  background: var(--paper-card);
 }
 
 .class-filter-row::-webkit-scrollbar {
@@ -103,8 +109,14 @@
 }
 
 .card-stream {
+  /* 卡片流自己吃掉剩余高度并独立滚动：头部（横幅 + 筛选条）保持不动 */
   flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  /* 自成层叠上下文：卡片（含 hover 的 transform）永远压不到固定头部上 */
+  position: relative;
+  z-index: 0;
   padding: 14px 16px 24px;
   display: flex;
   flex-direction: column;

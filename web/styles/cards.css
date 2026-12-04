@@ -1,4 +1,4 @@
-/* 四类多样化动物特征卡片（项目核心视觉） */
+/* 物种特征卡片（项目核心视觉）：全站统一装帧，视觉差异由数据驱动 */
 .acard {
   position: relative;
   overflow: hidden;
@@ -7,15 +7,32 @@
   gap: 14px;
   padding: 13px;
   border-radius: var(--r-lg);
-  background: var(--paper-card);
-  border: 1.5px solid var(--line);
+  background: linear-gradient(145deg, #fbf7ec 0%, #f6efe0 100%);
+  border: 1.5px solid rgba(120, 96, 62, 0.24);
   box-shadow: 0 2px 8px rgba(42, 37, 32, 0.04);
   text-align: left;
   width: 100%;
+  /* 侧栏卡片流是 flex 列容器：overflow:hidden 会让 auto 最小高度失效，
+     必须显式禁止收缩，否则卡片被压扁、内容被裁，而不是让 .card-stream 滚动。 */
+  flex: 0 0 auto;
   cursor: pointer;
   transition-property: transform, box-shadow, border-color;
   transition-duration: 0.2s;
   transition-timing-function: ease-out;
+}
+
+/* 统一装帧：全站物种卡共用同一套「博物邮票压痕」卡面（不再按纲分化异形装帧）。 */
+.acard::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 13px;
+  border: 1px dashed rgba(120, 96, 62, 0.22);
+  pointer-events: none;
+}
+
+.acard .animal-art-frame {
+  border-radius: 10px;
 }
 
 .acard:hover {
@@ -43,57 +60,6 @@
   z-index: 1;
 }
 
-/* 样式 1：森林哺乳 · 博物邮票压痕卡 */
-.acard.theme-mammal-forest {
-  background: linear-gradient(145deg, #fbf7ec 0%, #f6efe0 100%);
-  border-color: rgba(120, 96, 62, 0.24);
-}
-
-.acard.theme-mammal-forest::before {
-  content: "";
-  position: absolute;
-  inset: 5px;
-  border-radius: 13px;
-  border: 1px dashed rgba(120, 96, 62, 0.22);
-  pointer-events: none;
-}
-
-.acard.theme-mammal-forest .animal-art-frame {
-  border-radius: 10px;
-}
-
-/* 样式 2：鸟纲 · 拱门羽色卡 */
-.acard.theme-bird-canopy {
-  background: linear-gradient(155deg, #fffbf4 0%, #fdf2e6 100%);
-  border-color: rgba(184, 84, 55, 0.24);
-}
-
-.acard.theme-bird-canopy .animal-art-frame {
-  border-radius: 52px 52px 12px 12px;
-  border: 1.5px solid rgba(184, 84, 55, 0.22);
-}
-
-/* 样式 3：水岸/湖泊 · 水波晴空卡 */
-.acard.theme-aquatic-shore {
-  background: linear-gradient(160deg, #f7fcfd 0%, #e8f4f8 100%);
-  border-color: rgba(31, 116, 138, 0.24);
-}
-
-.acard.theme-aquatic-shore .animal-art-frame {
-  border-radius: 50%;
-  border: 2px solid rgba(31, 116, 138, 0.26);
-}
-
-/* 样式 4：两爬秘境 · 热带标本卡 */
-.acard.theme-reptile-tropic {
-  background: linear-gradient(150deg, #f4f8f2 0%, #e9f1e5 100%);
-  border-color: rgba(63, 125, 76, 0.28);
-}
-
-.acard.theme-reptile-tropic .animal-art-frame {
-  border-radius: 14px 4px 14px 4px;
-  border: 1.5px solid rgba(63, 125, 76, 0.26);
-}
 
 .animal-art-frame {
   width: 104px;

@@ -8,9 +8,9 @@ import type { Animal } from '@/lib/zoo/types';
 /**
  * 物种特征卡片。
  *
- * 装帧主题（.theme-*）按动物纲与栖息地类型分化，让同一列表里的卡片自然错落成画册质感。
- * 卡片整体可点击打开详情档案；卡内两个语音按钮独立触发（见 ADR 0001），
- * 因此卡片容器使用 role="button" 而非 <button>，避免嵌套按钮的非法结构。
+ * 全站统一装帧（博物邮票压痕卡面），视觉差异只由数据驱动：底纹纹样、三色取色板、
+ * 展区强调色与是否已有插图。卡片整体可点击打开详情档案；卡内语音按钮独立触发
+ * （见 ADR 0001），因此容器使用 role="button" 而非 <button>，避免嵌套按钮的非法结构。
  */
 export function AnimalCard({ animal, onOpen }: { animal: Animal; onOpen: (id: string) => void }) {
   const open = () => onOpen(animal.id);
@@ -30,7 +30,7 @@ export function AnimalCard({ animal, onOpen }: { animal: Animal; onOpen: (id: st
 
   return (
     <article
-      className={`acard theme-${animal.cardTheme}`}
+      className="acard"
       style={{ ['--ac-accent' as string]: animal.zoneAccent }}
       role="button"
       tabIndex={0}

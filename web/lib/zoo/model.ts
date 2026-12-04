@@ -1,6 +1,6 @@
 import { ANIMAL_ART, ANIMAL_CALLS, ASSET_STATS } from './assets.generated';
 import { ANIMALS as ANIMAL_RECORDS, CLUSTERS, ZONES } from './data';
-import type { Animal, CardTheme, Cluster, HeightComparison, Zone } from './types';
+import type { Animal, Cluster, HeightComparison, Zone } from './types';
 
 /**
  * 领域模型层：把静态内容（data.ts）与资产清单（assets.generated.ts）组合成
@@ -21,14 +21,6 @@ function indexAssets(map: Readonly<Record<string, string>>): ReadonlyMap<string,
 const ART_INDEX = indexAssets(ANIMAL_ART);
 const CALL_INDEX = indexAssets(ANIMAL_CALLS);
 
-/** 卡片装帧主题：按动物纲与栖息地类型自动分化 4 种样式。 */
-export function deriveCardTheme(record: { cls: string; zone: string }): CardTheme {
-  if (record.cls === '鸟纲') return record.zone === 'lake' ? 'aquatic-shore' : 'bird-canopy';
-  if (record.cls === '爬行纲' || record.cls === '两栖纲') return 'reptile-tropic';
-  if (record.zone === 'lake' || record.zone === 'wetland') return 'aquatic-shore';
-  return 'mammal-forest';
-}
-
 export const ZONE_BY_ID: Readonly<Record<string, Zone>> = Object.freeze(
   Object.fromEntries(ZONES.map((zone) => [zone.id, zone])),
 );
@@ -48,7 +40,6 @@ export const ANIMALS: readonly Animal[] = Object.freeze(
       zoneName: record.zoneName,
       clusterId: zone?.cluster ?? 'highland',
       zoneAccent: zone?.accent ?? '#2D6A4F',
-      cardTheme: deriveCardTheme(record),
       hasArt: artUrl !== null,
       artUrl,
       callUrl,

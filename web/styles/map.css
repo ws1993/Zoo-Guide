@@ -8,9 +8,12 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  /* 桌面端与右栏等高：卡片撑满网格行，多余高度留给地图视口 */
+  min-height: 0;
 }
 
 .stage-bar {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -115,7 +118,8 @@
   aspect-ratio: 1000 / 690;
   border-radius: 16px;
   overflow: hidden;
-  background: #eef3e4;
+  /* 与地图底图同色：容器比例与画布比例不一致时的留边不会露出色差 */
+  background: #e3ecdc;
   border: 1px solid rgba(45, 106, 79, 0.14);
   touch-action: none;
   user-select: none;
@@ -133,6 +137,7 @@
 }
 
 .map-legend {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -200,4 +205,13 @@
   transition-property: transform;
   transition-duration: 0.22s;
   transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* 桌面端地图视图：视口吃掉卡片剩余高度，与右栏底部对齐 */
+@media (min-width: 1081px) {
+  .app--map .map-viewport {
+    flex: 1 1 auto;
+    min-height: 0;
+    aspect-ratio: auto;
+  }
 }

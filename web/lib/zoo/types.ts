@@ -5,7 +5,7 @@
  * 原型数据层）迁移而来，可经 `npm run gen:data` 重新生成。
  */
 
-/** 动物纲，用于卡片装帧主题派生与筛选。 */
+/** 动物纲，用于卡片筛选胶囊与图鉴统计。 */
 export type AnimalClass = '哺乳纲' | '鸟纲' | '爬行纲' | '两栖纲';
 
 /** 食性。 */
@@ -28,8 +28,6 @@ export type MotifPattern =
   | 'leaf'
   | 'zebra';
 
-/** 卡片装帧主题（四类物种各一种，见 ADR 与 directions.md）。 */
-export type CardTheme = 'mammal-forest' | 'bird-canopy' | 'aquatic-shore' | 'reptile-tropic';
 /** 大自然地貌群落：高地 / 林冠 / 原野 / 水世界。 */
 export interface Cluster {
   readonly id: string;
@@ -99,12 +97,11 @@ export interface AnimalBase {
 /** 内容记录：物种基础档案 + 所属生态区名称（内容层自带，便于文案阅读）。 */
 export type AnimalRecord = AnimalBase & { readonly zoneName: string };
 
-/** 物种 + 构建期派生字段（区名、装帧主题、插图与叫声资源）。 */
+/** 物种 + 构建期派生字段（区名、插图与叫声资源）。 */
 export interface Animal extends AnimalBase {
   readonly zoneName: string;
   readonly clusterId: string;
   readonly zoneAccent: string;
-  readonly cardTheme: CardTheme;
   /** 是否有真实博物插图。 */
   readonly hasArt: boolean;
   /** 插图 URL（有则为真实资源，无则为占位印章，不请求网络）。 */

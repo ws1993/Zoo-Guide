@@ -137,7 +137,7 @@ export function ZooApp() {
 
   return (
     <AudioProvider>
-      <div className="app">
+      <div className={`app${mode === 'map' ? ' app--map' : ''}`}>
         <TopBar
           mode={mode}
           onModeChange={changeMode}
