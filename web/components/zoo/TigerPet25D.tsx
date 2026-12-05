@@ -64,34 +64,35 @@ const FRAGMENT_SHADER = /* glsl */ `
   }
 
   void main() {
-    // 以脚底附近 (0.5, 0.14 in GL bottom-up UV) 为锚点做呼吸与果冻压扁回弹
+    // 1. 整体连续形变（去掉静态 fgMask 裁剪框：纯色底板 #FDF2E7 随整体平移完全不可见，
+    //    彻底解决弹跳或呼吸拉伸时头顶与耳朵超出隐形框被切掉的问题）
     vec2 pivot = vec2(0.5, 0.14);
-    float rawDepth = texture2D(uDepth, vUv).r;
-    float fgMask = smoothstep(0.03, 0.16, rawDepth);
+    vec2 rel = vUv - pivot;
 
-    // 只对前景主体施加呼吸和果冻弹性，保持纯色底板纹丝不动
-    vec2 uv = vUv;
-    vec2 rel = uv - pivot;
-    float sx = 1.0 + uSquash * 0.095 - uBreath * 0.008;
-    float sy = 1.0 - uSquash * 0.085 + uBreath * 0.012;
-    vec2 bodyUv = pivot + vec2(rel.x / sx, (rel.y - uBounce * 0.045) / sy);
+    // 随鼠标柔和微歪头（约 ±2.2°），让整只软陶手办自然转向
+    float tiltAngle = -uParallax.x * 0.038;
+    float ct = cos(tiltAngle);
+    float st = sin(tiltAngle);
+    vec2 tiltedRel = vec2(rel.x * ct - rel.y * st, rel.x * st + rel.y * ct);
 
-    // 点击局部硅胶涟漪弹性
+    float sx = 1.0 + uSquash * 0.085 - uBreath * 0.008;
+    float sy = 1.0 - uSquash * 0.075 + uBreath * 0.012;
+    vec2 bodyUv = pivot + vec2(tiltedRel.x / sx, (tiltedRel.y - uBounce * 0.042) / sy);
+
+    // 2. 点击局部硅胶果冻涟漪（光滑高斯衰减，无硬边断层）
     vec2 toPoke = bodyUv - uPokeCenter;
     float distPoke = length(toPoke);
-    float rippleMask = exp(-distPoke * 9.5) * uPokeEnergy;
-    float rippleWave = sin(uPokePhase * 22.0 - distPoke * 16.0);
-    bodyUv += normalize(toPoke + vec2(0.0001)) * rippleMask * rippleWave * 0.018;
+    float rippleMask = exp(-distPoke * distPoke * 28.0) * uPokeEnergy;
+    float rippleWave = sin(uPokePhase * 20.0 - distPoke * 14.0);
+    bodyUv += normalize(toPoke + vec2(0.0001)) * rippleMask * rippleWave * 0.014;
 
-    // 混合背景与前景形变
-    vec2 deformedUv = mix(vUv, bodyUv, fgMask);
-
-    // 两步迭代 2.5D 深度视差位移（鼻子与头部相对躯干和背景明显立体浮起）
-    float d1 = texture2D(uDepth, clampUv(deformedUv)).r;
-    vec2 offset1 = uParallax * (d1 - 0.28) * 0.036;
-    float d2 = texture2D(uDepth, clampUv(deformedUv - offset1 * 0.5)).r;
-    float depth = mix(d1, d2, 0.6);
-    vec2 finalUv = clampUv(deformedUv - uParallax * (depth - 0.28) * 0.036);
+    // 3. 在移动后的 bodyUv 上采样外扩平滑深度图，且单调向同一方向偏移（无 0.28 零点变号），
+    //    保证耳廓与深棕耳缘始终作为一个整体移动，零脱节/零双影
+    float d1 = texture2D(uDepth, clampUv(bodyUv)).r;
+    vec2 shift1 = uParallax * d1 * 0.024;
+    float d2 = texture2D(uDepth, clampUv(bodyUv - shift1 * 0.5)).r;
+    float depth = mix(d1, d2, 0.5);
+    vec2 finalUv = clampUv(bodyUv - uParallax * depth * 0.024);
 
     if (uShowDepth > 0.5) {
       float vis = texture2D(uDepth, finalUv).r;
@@ -104,18 +105,21 @@ const FRAGMENT_SHADER = /* glsl */ `
     vec4 colB = texture2D(uTexB, finalUv);
     vec3 color = mix(colA.rgb, colB.rgb, uBlend);
 
-    // 从深度图估算软陶表面微法线，叠一层跟随视角的柔和暖光（增强真 3D 体积感）
-    float texel = 0.006;
+    // 仅对前景动物像素叠加随视角的柔和暖光（用角点底色分离，避免背景泛白边）
+    vec3 bgCol = texture2D(uTexA, vec2(0.02, 0.98)).rgb;
+    float isTiger = smoothstep(0.03, 0.12, length(color - bgCol));
+
+    float texel = 0.008;
     float dL = texture2D(uDepth, clampUv(finalUv - vec2(texel, 0.0))).r;
     float dR = texture2D(uDepth, clampUv(finalUv + vec2(texel, 0.0))).r;
     float dD = texture2D(uDepth, clampUv(finalUv - vec2(0.0, texel))).r;
     float dU = texture2D(uDepth, clampUv(finalUv + vec2(0.0, texel))).r;
-    vec3 normal = normalize(vec3((dL - dR) * 2.4, (dD - dU) * 2.4, 0.42));
-    vec3 lightDir = normalize(vec3(uParallax.x * 0.85 + 0.25, uParallax.y * 0.65 + 0.55, 1.0));
+    vec3 normal = normalize(vec3((dL - dR) * 2.2, (dD - dU) * 2.2, 0.48));
+    vec3 lightDir = normalize(vec3(uParallax.x * 0.8 + 0.25, uParallax.y * 0.6 + 0.55, 1.0));
     float spec = pow(max(dot(normal, lightDir), 0.0), 8.0);
-    float rim = pow(1.0 - max(normal.z, 0.0), 2.2) * smoothstep(0.1, 0.4, depth);
+    float rim = pow(1.0 - max(normal.z, 0.0), 2.2);
 
-    color += vec3(1.0, 0.96, 0.88) * (spec * 0.055 + rim * 0.032) * smoothstep(0.08, 0.3, depth);
+    color += vec3(1.0, 0.96, 0.88) * (spec * 0.05 + rim * 0.026) * isTiger;
 
     gl_FragColor = vec4(color, 1.0);
   }

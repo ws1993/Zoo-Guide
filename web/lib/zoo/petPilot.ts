@@ -36,7 +36,7 @@ export const TIGER_PET_ASSETS = {
   happy: '/assets/pets/tiger/happy.jpg',
   roar: '/assets/pets/tiger/roar.jpg',
   cozy: '/assets/pets/tiger/cozy.jpg',
-  depth: '/assets/pets/tiger/depth.png',
+  depth: '/assets/pets/tiger/depth.png?v=2',
   defaultModelUrl: '/assets/models/tiger.glb',
 } as const;
 
