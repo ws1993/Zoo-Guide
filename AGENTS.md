@@ -11,6 +11,8 @@
 「集成这张图 / 这批图」「把新图片加进系统」「上新插图」「换掉某个物种的图」
 「把 studio 里的图同步过来」「更新展区徽章 / 萌宠图」
 
+> 出一张新图前先读 [`web/docs/asset-art-guide.md`](web/docs/asset-art-guide.md)（母模板 + 硬规格）与
+> [`web/docs/asset-art-prompts.md`](web/docs/asset-art-prompts.md)（逐物种特征与点缀色）。
 ### 步骤
 
 1. **落原图**：动物插图 → `web/public/assets/animals/<animalId>.<ext>`；
@@ -47,6 +49,7 @@
 | `web/scripts/sync-assets.mjs` | 扫描原图与缩略图，生成 `lib/zoo/assets.generated.ts`；唯一 owner 的内容指纹版本戳（`?v=`）也在这里 |
 | `web/lib/zoo/model.ts` | `thumbUrl`、`zoneBadgeThumbUrl()`、`LUCKY_MASCOT_THUMB_URL` |
 | `web/docs/ADR/0002-thumbnail-strategy.md` | 为什么分两档、为什么 208px |
+| `web/docs/asset-art-guide.md` | 出图画风母模板、1:1 规格、命名规则（唯一 owner）；逐物种可变字段在 `asset-art-prompts.md` |
 
 ---
 
