@@ -18,6 +18,9 @@ export interface InteractivePetSpec {
   readonly animalId: string;
   readonly name: string;
   readonly bgColor: string;
+  readonly callStatusLabel: string;
+  readonly moodLabels: Readonly<Record<TigerExpression, string>>;
+  readonly shortMoodLabels: Readonly<Record<TigerExpression, string>>;
   readonly assets: {
     readonly idle: string;
     readonly happy: string;
@@ -116,6 +119,9 @@ export const TIGER_PET_SPEC: InteractivePetSpec = Object.freeze({
   animalId: 'tiger',
   name: '东北虎',
   bgColor: '#FDF2E7',
+  callStatusLabel: '虎啸发声中',
+  moodLabels: TIGER_EXPRESSION_LABELS,
+  shortMoodLabels: TIGER_EXPRESSION_SHORT_LABELS,
   assets: {
     idle: TIGER_PET_ASSETS.idle,
     happy: TIGER_PET_ASSETS.happy,
@@ -129,12 +135,100 @@ export const TIGER_PET_SPEC: InteractivePetSpec = Object.freeze({
   resolveHitZone: resolveTigerHitZone,
 });
 
+const PANDA_REACTIONS: Readonly<Record<TigerHitZoneId, TigerReaction>> = {
+  head: {
+    zone: 'head',
+    label: '摸圆头',
+    expression: 'happy',
+    bubble: '嘿嘿～摸摸圆脑袋！我两只黑耳朵像不像圆滚滚的小汤圆？',
+    particles: ['💚', '✨', '🐾'],
+    holdMs: 2600,
+  },
+  snout: {
+    zone: 'snout',
+    label: '点鼻头',
+    expression: 'roar',
+    bubble: '嗯嗯～我在跟你打招呼呢！别看我胖乎乎，其实我可是爬树小能手哦！',
+    particles: ['🎵', '🎋', '✨'],
+    playCall: true,
+    holdMs: 2500,
+  },
+  belly: {
+    zone: 'belly',
+    label: '点竹笋',
+    expression: 'roar',
+    bubble: '咔嚓咔嚓～这是我最爱的鲜嫩竹笋！一天能吃掉三十斤新鲜竹子呢！',
+    particles: ['🎋', '💚', '✨'],
+    holdMs: 2600,
+  },
+  paw: {
+    zone: 'paw',
+    label: '捏小爪',
+    expression: 'happy',
+    bubble: '瞧见我前爪多长的一根「伪拇指」了吗？靠它才能稳稳捏住竹竿！',
+    particles: ['🐾', '🎋', '✨'],
+    holdMs: 2600,
+  },
+  tail: {
+    zone: 'tail',
+    label: '挠脚心',
+    expression: 'happy',
+    bubble: '哈哈挠脚心好痒呀～吃饱竹子我最爱在竹林里滚来滚去睡午觉！',
+    particles: ['🐾', '💛', '✨'],
+    holdMs: 2400,
+  },
+};
+
+function resolvePandaHitZone(nx: number, ny: number): TigerHitZoneId {
+  // 底部两只坐姿大脚掌
+  if (ny > 0.72) return 'tail';
+  // 胸前抱着的翠绿竹笋
+  if (nx > 0.38 && nx < 0.64 && ny > 0.5 && ny <= 0.72) return 'belly';
+  // 两侧抱竹小黑爪
+  if (ny > 0.5 && ny <= 0.72) return 'paw';
+  // 鼻头与微笑嘴区
+  if (nx > 0.38 && nx < 0.62 && ny > 0.36 && ny <= 0.5) return 'snout';
+  // 圆脑袋与黑耳朵
+  return 'head';
+}
+
+export const PANDA_PET_SPEC: InteractivePetSpec = Object.freeze({
+  animalId: 'panda',
+  name: '大熊猫',
+  bgColor: '#E6F2E1',
+  callStatusLabel: '团子发声中',
+  moodLabels: {
+    idle: '乖巧抱竹',
+    happy: '摸头眯笑',
+    roar: '咔嚓啃竹',
+    cozy: '竹林打盹',
+  },
+  shortMoodLabels: {
+    idle: '乖巧',
+    happy: '眯笑',
+    roar: '啃竹',
+    cozy: '打盹',
+  },
+  assets: {
+    idle: zoneBadgeUrl('panda') ?? '/assets/mascot/badge-panda.jpg',
+    happy: '/assets/pets/panda/happy.jpg',
+    roar: '/assets/pets/panda/roar.jpg',
+    cozy: '/assets/pets/panda/cozy.jpg',
+    depth: '/assets/pets/panda/depth.png',
+  },
+  defaultBubble: '摸摸圆头、点点鼻头、戳戳我怀里的竹笋或挠挠脚心试试～',
+  modalDefaultBubble: '摸摸圆脑袋、点点竹笋或挠挠脚心，点右边语音我还会跟着开口哦！',
+  reactions: PANDA_REACTIONS,
+  resolveHitZone: resolvePandaHitZone,
+});
+
 /**
  * 全站 2.5D 互动萌宠注册表（按 animalId 归一化索引）。
  * 后续每补齐一只动物的四态图 + 深度图，只需在此注册一条即可在详情卡与卡片徽标自动生效。
  */
 const INTERACTIVE_PET_REGISTRY: ReadonlyMap<string, InteractivePetSpec> = new Map([
   [normalizeAssetKey(TIGER_PET_SPEC.animalId), TIGER_PET_SPEC],
+  [normalizeAssetKey(PANDA_PET_SPEC.animalId), PANDA_PET_SPEC],
 ]);
 
 export function getInteractivePet(animalId: string): InteractivePetSpec | null {

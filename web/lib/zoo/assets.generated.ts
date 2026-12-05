@@ -263,7 +263,7 @@ export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<
     "owl": "/assets/tts/name/owl.mp3?v=cd2a2a48",
     "panda": "/assets/tts/name/panda.mp3?v=c0ab5f72",
     "peacock": "/assets/tts/name/peacock.mp3?v=b5865da2",
-    "pelican": "/assets/tts/name/pelican.mp3?v=aa54eea6",
+    "pelican": "/assets/tts/name/pelican.mp3?v=9f9b6f2f",
     "penguin": "/assets/tts/name/penguin.mp3?v=f72b8815",
     "python": "/assets/tts/name/python.mp3?v=6c022e03",
     "rabbit": "/assets/tts/name/rabbit.mp3?v=262690f3",

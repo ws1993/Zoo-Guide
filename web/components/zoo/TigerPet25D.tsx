@@ -1,10 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { getAnimal } from '@/lib/zoo/model';
 import {
-  getTigerPilotAnimal,
-  TIGER_EXPRESSION_LABELS,
-  TIGER_EXPRESSION_SHORT_LABELS,
   TIGER_PET_SPEC,
   type InteractivePetSpec,
   type TigerExpression,
@@ -160,7 +158,7 @@ export function TigerPet25D({
   });
   const particleIdRef = useRef(1);
 
-  const tiger = getTigerPilotAnimal();
+  const petAnimal = getAnimal(spec.animalId) ?? null;
 
   useEffect(() => {
     showDepthRef.current = showDepth;
@@ -180,7 +178,7 @@ export function TigerPet25D({
   const displayExpression: TigerExpression = activeAudioKind === 'call' ? 'roar' : expression;
   const displayStatus =
     activeAudioKind === 'call'
-      ? '虎啸发声中'
+      ? spec.callStatusLabel
       : activeAudioKind === 'name'
         ? '读名字中'
         : activeAudioKind === 'kid'
@@ -251,12 +249,12 @@ export function TigerPet25D({
       if (reaction.playCall) {
         if (onTriggerCall) {
           onTriggerCall();
-        } else if (tiger?.callUrl && onPlayAudio) {
-          onPlayAudio(tiger.callUrl, 'call', `${tiger.name}叫声`);
+        } else if (petAnimal?.callUrl && onPlayAudio) {
+          onPlayAudio(petAnimal.callUrl, 'call', `${petAnimal.name}叫声`);
         }
       }
     },
-    [onPlayAudio, onTriggerCall, spawnParticles, spec, tiger],
+    [onPlayAudio, onTriggerCall, petAnimal, spawnParticles, spec],
   );
 
   // 初始化轻量 Three.js WebGL 2.5D 深度视差着色器
@@ -598,9 +596,9 @@ export function TigerPet25D({
               key={expr}
               type="button"
               className={`spread-pet-mood-btn${displayExpression === expr ? ' is-active' : ''}`}
-              onClick={() => triggerExpression(expr, expr === 'idle' ? 0 : 4200, TIGER_EXPRESSION_LABELS[expr])}
+              onClick={() => triggerExpression(expr, expr === 'idle' ? 0 : 4200, spec.moodLabels[expr])}
             >
-              {TIGER_EXPRESSION_SHORT_LABELS[expr]}
+              {spec.shortMoodLabels[expr]}
             </button>
           ))}
         </div>
@@ -680,28 +678,28 @@ export function TigerPet25D({
               key={expr}
               type="button"
               className={`pet-chip-btn${displayExpression === expr ? ' is-active' : ''}`}
-              onClick={() => triggerExpression(expr, expr === 'idle' ? 0 : 4500, `表情：${TIGER_EXPRESSION_LABELS[expr]}`)}
+              onClick={() => triggerExpression(expr, expr === 'idle' ? 0 : 4500, `表情：${spec.moodLabels[expr]}`)}
             >
-              {TIGER_EXPRESSION_LABELS[expr]}
+              {spec.moodLabels[expr]}
             </button>
           ))}
         </div>
 
         <div className="pet-pilot-action-row">
-          {tiger?.callUrl && onPlayAudio && (
+          {petAnimal?.callUrl && onPlayAudio && (
             <button
               type="button"
               className={`lucky-lab-btn${activeAudioKind === 'call' ? ' is-playing' : ''}`}
-              onClick={() => onPlayAudio(tiger.callUrl!, 'call', '东北虎叫声')}
+              onClick={() => onPlayAudio(petAnimal.callUrl!, 'call', `${petAnimal.name}叫声`)}
             >
-              {activeAudioKind === 'call' ? '正在嗷呜…' : '听真虎啸'}
+              {activeAudioKind === 'call' ? `${spec.callStatusLabel}…` : '听真声'}
             </button>
           )}
-          {tiger?.kidAudioUrls.curious && onPlayAudio && (
+          {petAnimal?.kidAudioUrls.curious && onPlayAudio && (
             <button
               type="button"
               className={`lucky-lab-btn is-secondary${activeAudioKind === 'kid' ? ' is-playing' : ''}`}
-              onClick={() => onPlayAudio(tiger.kidAudioUrls.curious!, 'kid', '虎宝小科普')}
+              onClick={() => onPlayAudio(petAnimal.kidAudioUrls.curious!, 'kid', `${petAnimal.name}小科普`)}
             >
               {activeAudioKind === 'kid' ? '正在讲科普…' : '开口讲科普'}
             </button>

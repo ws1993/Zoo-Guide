@@ -6,6 +6,7 @@ import { LuckyMascotArt } from '@/components/zoo/LuckyMascotArt';
 import { PetModel3DStage } from '@/components/zoo/PetModel3DStage';
 import { TigerPet25D } from '@/components/zoo/TigerPet25D';
 import { ZONES, zoneBadgeThumbUrl, zoneBadgeUrl } from '@/lib/zoo/model';
+import { PANDA_PET_SPEC, TIGER_PET_SPEC } from '@/lib/zoo/petPilot';
 
 type PilotAudioKind = 'call' | 'name' | 'kid';
 
@@ -18,9 +19,11 @@ type PilotAudioKind = 'call' | 'name' | 'kid';
  */
 export default function Lucky3DShowcasePage() {
   const [artBounceToken, setArtBounceToken] = useState(0);
+  const [labSpecies, setLabSpecies] = useState<'tiger' | 'panda'>('panda');
   const [activeAudioKind, setActiveAudioKind] = useState<PilotAudioKind | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const activeUrlRef = useRef<string | null>(null);
+  const activeLabSpec = labSpecies === 'panda' ? PANDA_PET_SPEC : TIGER_PET_SPEC;
 
   const stopAudio = useCallback(() => {
     const audio = audioRef.current;
@@ -79,18 +82,48 @@ export default function Lucky3DShowcasePage() {
         </Link>
       </header>
 
-      <section className="lucky-lab-compare-grid pet-pilot-grid" aria-label="小老虎双路线对比">
+      <section className="lucky-lab-compare-grid pet-pilot-grid" aria-label="3D 萌宠双路线对比">
         <article className="lucky-lab-stage-card is-recommended pet-pilot-card">
           <div className="lucky-lab-card-head">
-            <span className="lucky-lab-tag is-primary">路线 B · 立即可玩 · 100% 满血颜值</span>
-            <h2 className="lucky-lab-card-title">2.5D 深度视差 + 四态微表情小老虎</h2>
+            <span className="lucky-lab-tag is-primary">路线 B · 已集成进主站详情卡</span>
+            <h2 className="lucky-lab-card-title">2.5D 深度视差 + 四态微表情萌宠（{activeLabSpec.name}）</h2>
+            <div className="spread-mode-switch" role="tablist" aria-label="切换试点动物">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={labSpecies === 'panda'}
+                className={`spread-mode-tab${labSpecies === 'panda' ? ' is-active' : ''}`}
+                onClick={() => {
+                  stopAudio();
+                  setLabSpecies('panda');
+                }}
+              >
+                🐼 大熊猫
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={labSpecies === 'tiger'}
+                className={`spread-mode-tab${labSpecies === 'tiger' ? ' is-active' : ''}`}
+                onClick={() => {
+                  stopAudio();
+                  setLabSpecies('tiger');
+                }}
+              >
+                🐯 东北虎
+              </button>
+            </div>
           </div>
 
-          <TigerPet25D onPlayAudio={playAudio} activeAudioKind={activeAudioKind} />
+          <TigerPet25D
+            key={activeLabSpec.animalId}
+            spec={activeLabSpec}
+            onPlayAudio={playAudio}
+            activeAudioKind={activeAudioKind}
+          />
 
           <div className="lucky-lab-hint">
-            基于 <code>badge-beast.jpg</code> + 3 张一致表情图 + 深度图 · 鼠标移动带立体景深与暖光扫光 · 支持摸头 / 点鼻 /
-            戳肚 / 逗尾 / 眨眼打盹与虎啸口型联动
+            已接入主站详情卡（点首页「大熊猫竹谷 → 大熊猫」或「青岩虎豹岭 → 东北虎」体验）· 支持分区触摸、眨眼打盹与全局语音口型联动
           </div>
         </article>
 
