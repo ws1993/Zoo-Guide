@@ -14,6 +14,9 @@
  *      npm run gen:tts -- --mode=clone --roles=curious,name
  *   4) 全量生成童声角色（curious + scout）：
  *      npm run gen:tts -- --mode=clone --roles=curious,scout
+ *   5) 个别物种读音不对（生僻字 / 多音字）：在 scripts/tts-pronunciation.json 里
+ *      覆盖该物种的中文朗读文本后，强制重跑 name 角色：
+ *      npm run gen:tts -- --mode=preset --roles=name --animals=otter --force
  */
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -27,6 +30,7 @@ const VOICE_SPEC_PATH = resolve(root, 'lib/audio/mimo-voices.json');
 const VOICE_SAMPLE_DIR = resolve(root, 'scripts/tts-voices');
 const PRESET_AUDITION_DIR = resolve(root, 'scripts/tts-voices/presets');
 const TTS_OUT_DIR = resolve(root, 'public/assets/tts');
+const PRONUNCIATION_PATH = resolve(root, 'scripts/tts-pronunciation.json');
 
 const ALL_ROLES = ['curious', 'scout', 'name'];
 const DEFAULT_ROLES = ['curious', 'name'];
@@ -170,6 +174,41 @@ function buildNameText(animal) {
   return name || en;
 }
 
+/**
+ * 逐物种朗读文本覆盖表（可选文件 scripts/tts-pronunciation.json）。
+ *
+ * 用途：修正生僻字 / 多音字的读音（如「水獭 tǎ」「猞猁 shē lì」「鸸鹋 ér miáo」），
+ * 或对个别误读物种改写朗读文本。键为 animal.id，值为中文朗读文本。
+ * 覆盖值同样会自动补句末标点。
+ */
+function loadPronunciationOverrides() {
+  if (!existsSync(PRONUNCIATION_PATH)) return {};
+  try {
+    // 去掉可能的 UTF-8 BOM：Windows 记事本 / PowerShell 5 默认会写入，JSON.parse 不接受。
+    const raw = readFileSync(PRONUNCIATION_PATH, 'utf8').replace(/^\uFEFF/, '');
+    return JSON.parse(raw);
+  } catch (err) {
+    throw new Error(`解析 ${PRONUNCIATION_PATH} 失败：${err.message}`);
+  }
+}
+
+/** 给朗读文本补句末标点：引擎靠它确定句调与断句，裸短词会被读得过快、两个音节黏成一个。 */
+function withTerminalPunctuation(text, mark) {
+  const clean = text.trim();
+  if (!clean) return '';
+  return /[。！？.!?]$/.test(clean) ? clean : `${clean}${mark}`;
+}
+
+/** 中文名朗读文本：优先取发音覆盖表，其次取物种中文名，统一带句末「。」。 */
+function buildZhNameText(animal, overrides) {
+  return withTerminalPunctuation(overrides[animal.id] ?? animal.name, '。');
+}
+
+/** 英文名朗读文本：统一带句末「.」。 */
+function buildEnNameText(animal) {
+  return withTerminalPunctuation(animal.en, '.');
+}
+
 function buildPayload({ spec, mode, role, text, format, voiceSampleBase64, presetVoice }) {
   const profile = spec.voices[role];
   if (mode === 'preset') {
@@ -298,7 +337,7 @@ async function synthesizeJob({ baseUrl, apiKey, spec, opts, job, voiceSamples })
       spec,
       mode: 'preset',
       role: 'name',
-      text: job.animalName,
+      text: job.zhNameText,
       format: opts.format,
       presetVoice: profile.zhPresetVoice,
     });
@@ -306,7 +345,7 @@ async function synthesizeJob({ baseUrl, apiKey, spec, opts, job, voiceSamples })
       spec,
       mode: 'preset',
       role: 'name',
-      text: job.animalEn,
+      text: job.enNameText,
       format: opts.format,
       presetVoice: profile.enPresetVoice,
     });
@@ -444,6 +483,7 @@ async function main() {
     }
   }
 
+  const pronOverrides = loadPronunciationOverrides();
   const jobs = [];
   for (const role of opts.roles) {
     for (const animal of animals) {
@@ -454,6 +494,8 @@ async function main() {
         animalId: animal.id,
         animalName: animal.name.trim(),
         animalEn: animal.en.trim(),
+        zhNameText: buildZhNameText(animal, pronOverrides),
+        enNameText: buildEnNameText(animal),
         text,
         outFile,
       });
@@ -477,7 +519,13 @@ async function main() {
 
   if (opts.dryRun) {
     for (const sample of pending.slice(0, 4)) {
-      console.log(`  [dry-run] ${sample.role}/${sample.animalId} (${sample.text.length}字): ${sample.text}`);
+      // 名称角色在 preset 模式下会走「中英双音色分段合成」，这里按实际送入引擎的分段文本打印，
+      // 避免只看拼接后的整句而漏掉分段文本的问题（如裸短词、缺标点）。
+      const dualName = opts.mode === 'preset' && sample.role === 'name' && !opts.voice;
+      const detail = dualName
+        ? `中文「${sample.zhNameText}」+ 英文「${sample.enNameText}」`
+        : `(${sample.text.length}字): ${sample.text}`;
+      console.log(`  [dry-run] ${sample.role}/${sample.animalId} ${detail}`);
     }
     if (pending.length > 4) {
       console.log(`  ... 其余 ${pending.length - 4} 条省略`);

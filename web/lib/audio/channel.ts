@@ -5,6 +5,7 @@ import {
   buildKidIntroSegments,
   buildNameSegments,
   IDLE_STATE,
+  quantizeProgress,
   type AudioKind,
   type AudioState,
 } from './plan';
@@ -31,6 +32,9 @@ export class AudioChannel {
   private state: AudioState = IDLE_STATE;
   private readonly listeners = new Set<AudioListener>();
   private controller: AbortController | null = null;
+  /** 当前播放进度（0..1，已量化）。只在音频/合成引擎上报真实位置时更新。 */
+  private progressRatio = 0;
+  private readonly progressListeners = new Set<() => void>();
   private readonly deps: AudioChannelDeps;
 
   constructor(deps: Partial<AudioChannelDeps> = {}) {
@@ -51,6 +55,18 @@ export class AudioChannel {
     };
   }
 
+
+  /** 当前播放进度（0..1）；没有真实上报时恒为 0，UI 据此显示等待态而非抢占高亮。 */
+  getProgress(): number {
+    return this.progressRatio;
+  }
+
+  subscribeProgress(listener: () => void): () => void {
+    this.progressListeners.add(listener);
+    return () => {
+      this.progressListeners.delete(listener);
+    };
+  }
   /** 播放名称（中文名 → 英文名）；存在预生成拟人音频时优先播放，失败自动降级 Web Speech。 */
   async playName(
     animal: Pick<Animal, 'id' | 'name' | 'en'> & { readonly nameAudioUrl?: string | null },
@@ -96,11 +112,11 @@ export class AudioChannel {
     this.setState({ key: audioKey('kid', animal.id), kind: 'kid' });
     await this.run(async (signal) => {
       if (audioUrl) {
-        const status = await this.deps.clips.play(audioUrl, signal);
+        const status = await this.deps.clips.play(audioUrl, signal, (ratio) => this.setProgress(ratio));
         if (status !== 'error' || signal.aborted) return;
       }
       if (segments.length > 0 && this.deps.speech.supported) {
-        await this.deps.speech.speak(segments, signal);
+        await this.deps.speech.speak(segments, signal, (_index, ratio) => this.setProgress(ratio));
       }
     });
   }
@@ -140,6 +156,7 @@ export class AudioChannel {
     this.controller = null;
     this.deps.clips.stop();
     this.deps.speech.stop();
+    this.setProgress(0);
   }
 
   private async run(task: (signal: AbortSignal) => Promise<unknown>): Promise<void> {
@@ -152,6 +169,7 @@ export class AudioChannel {
       if (this.controller === controller) {
         this.controller = null;
         this.setState(IDLE_STATE);
+        this.setProgress(0);
       }
     }
   }
@@ -160,6 +178,14 @@ export class AudioChannel {
     if (this.state.key === next.key && this.state.kind === next.kind) return;
     this.state = next;
     for (const listener of this.listeners) listener(next);
+  }
+
+  /** 记录进度（量化去重后广播）。没有任何上报时保持 0。 */
+  private setProgress(ratio: number): void {
+    const next = quantizeProgress(ratio);
+    if (next === this.progressRatio) return;
+    this.progressRatio = next;
+    for (const listener of this.progressListeners) listener();
   }
 }
 

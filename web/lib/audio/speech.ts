@@ -12,11 +12,22 @@ import { SEGMENT_GAP_MS, type SpeechSegment } from './plan';
 
 export type SpeechStatus = 'done' | 'cancelled' | 'unsupported';
 
+/** 合成进度回调：segmentIndex 为段序号，ratio 为该段已发声比例（0..1）。 */
+export type SpeechProgressHandler = (segmentIndex: number, ratio: number) => void;
+
 export interface SpeechEngine {
   /** 当前环境是否支持语音合成。 */
   readonly supported: boolean;
-  /** 顺序播报多段文本。 */
-  speak(segments: readonly SpeechSegment[], signal: AbortSignal): Promise<SpeechStatus>;
+  /**
+   * 顺序播报多段文本。
+   * onProgress 只在合成引擎给出真实发声位置（onboundary）时回调；
+   * 不支持该事件的浏览器不会回调，调用方据此显示等待态，不做抢占式高亮。
+   */
+  speak(
+    segments: readonly SpeechSegment[],
+    signal: AbortSignal,
+    onProgress?: SpeechProgressHandler,
+  ): Promise<SpeechStatus>;
   /** 立即中断全部播报（幂等）。 */
   stop(): void;
 }
@@ -96,6 +107,8 @@ function utterOnce(
   segment: SpeechSegment,
   voice: SpeechSynthesisVoice | null,
   signal: AbortSignal,
+  index: number,
+  onProgress?: SpeechProgressHandler,
 ): Promise<void> {
   return new Promise((resolve) => {
     const utterance = new SpeechSynthesisUtterance(segment.text);
@@ -115,6 +128,18 @@ function utterOnce(
 
     utterance.onend = finish;
     utterance.onerror = finish;
+    // 合成引擎给出的真实发声位置：只在 onboundary 上取，绝不用字数/时长估算，
+    // 否则高亮会跑到声音前面（mp3 路线已由媒体时钟解决，这里同理）。
+    // 不派发该事件的浏览器（如部分 iOS 内核）不会回调，调用方转为等待态。
+    if (onProgress) {
+      utterance.onboundary = (event) => {
+        const length = segment.text.length;
+        if (length === 0) return;
+        const charLength = typeof event.charLength === 'number' ? event.charLength : 0;
+        const spoken = event.charIndex + charLength;
+        onProgress(index, Math.min(1, Math.max(0, spoken / length)));
+      };
+    }
     signal.addEventListener('abort', onAbort, { once: true });
     api.speak(utterance);
   });
@@ -125,7 +150,7 @@ export const browserSpeech: SpeechEngine = {
     return isSpeechSupported();
   },
 
-  async speak(segments, signal) {
+  async speak(segments, signal, onProgress) {
     const api = synth();
     if (!api || segments.length === 0) return 'unsupported';
 
@@ -136,7 +161,7 @@ export const browserSpeech: SpeechEngine = {
       if (index > 0) await delay(SEGMENT_GAP_MS, signal);
       if (signal.aborted) return 'cancelled';
 
-      await utterOnce(api, segment, pickVoice(voices, segment.lang), signal);
+      await utterOnce(api, segment, pickVoice(voices, segment.lang), signal, index, onProgress);
     }
 
     return signal.aborted ? 'cancelled' : 'done';

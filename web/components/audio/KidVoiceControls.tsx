@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useState, type KeyboardEvent, type MouseEvent } from 'react';
-import { isPlaying, useAnimalAudio } from '@/components/audio/AudioProvider';
+import type { KeyboardEvent, MouseEvent } from 'react';
+import { isPlaying, useAnimalAudio, useKidProgress } from '@/components/audio/AudioProvider';
 import { canPlayKid } from '@/lib/audio/capability';
 import {
   estimateKidDurationSec,
@@ -206,29 +206,26 @@ export function KidVoiceArtSticker({ animal }: { readonly animal: Animal }) {
   );
 }
 
-/** 播放时展开的「逐字跟读」童趣对话气泡（仅在播放态挂载，卸载自动清理计时器）。 */
+/**
+ * 播放时展开的「逐字跟读」童趣对话气泡。
+ *
+ * 进度只吃真实信号（mp3 的媒体时钟 / 合成引擎的 boundary 事件），
+ * 不再按字数估算时长自跑计时器——旧实现把总时长估短 26%~49%，
+ * 字幕因此总是跑到声音前面。引擎不给位置时进入等待态，宁可不高亮也不抢跑。
+ */
 export function KidVoiceBubble({ animal }: { readonly animal: Animal }) {
   const { kidConfig } = useAnimalAudio();
+  const progress = useKidProgress();
   const script = getKidScript(animal, kidConfig.tone);
-  const estMs = estimateKidDurationSec(script, kidConfig.rate) * 1000;
   const toneMeta = TONE_META[kidConfig.tone];
-  const [progress, setProgress] = useState(0);
 
-  useEffect(() => {
-    const startAt = Date.now();
-    const timer = window.setInterval(() => {
-      const next = Math.min(1, (Date.now() - startAt) / estMs);
-      setProgress(next);
-      if (next >= 1) window.clearInterval(timer);
-    }, 90);
-    return () => window.clearInterval(timer);
-  }, [estMs, script]);
-
-  const cut = Math.floor(script.length * progress);
+  // progress 恒为 0 = 还没有任何真实发声位置（如合成引擎不派发 boundary）。
+  const waiting = progress <= 0;
+  const cut = waiting ? 0 : Math.min(script.length, Math.floor(script.length * progress));
 
   return (
     <div
-      className={`kid-bubble kid-theme-${kidConfig.theme}`}
+      className={`kid-bubble kid-theme-${kidConfig.theme}${waiting ? ' is-waiting' : ''}`}
       onClick={stopBubbleEvent}
       onKeyDown={stopBubbleEvent}
       data-testid={`kid-bubble-${animal.id}`}
@@ -241,11 +238,20 @@ export function KidVoiceBubble({ animal }: { readonly animal: Animal }) {
         <span>童声播报中</span>
       </div>
       <p className="kid-bubble-text">
-        <span className="spoken">{script.slice(0, cut)}</span>
-        {script.slice(cut)}
+        {waiting ? (
+          script
+        ) : (
+          <>
+            <span className="spoken">{script.slice(0, cut)}</span>
+            {script.slice(cut)}
+          </>
+        )}
       </p>
-      <div className="kid-bubble-progress" aria-hidden="true">
-        <div className="kid-bubble-fill" style={{ width: `${Math.round(progress * 100)}%` }} />
+      <div className={`kid-bubble-progress${waiting ? ' is-pending' : ''}`} aria-hidden="true">
+        <div
+          className="kid-bubble-fill"
+          style={waiting ? undefined : { width: `${Math.round(progress * 100)}%` }}
+        />
       </div>
     </div>
   );

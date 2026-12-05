@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AudioChannel } from '@/lib/audio/channel';
-import type { ClipPlayer, ClipStatus } from '@/lib/audio/clips';
+import type { ClipPlayer, ClipProgressHandler, ClipStatus } from '@/lib/audio/clips';
 import {
   CALL_VOLUME,
   SEGMENT_GAP_MS,
@@ -8,9 +8,11 @@ import {
   buildKidIntroSegments,
   buildNameSegments,
   IDLE_STATE,
+  PROGRESS_STEPS,
+  quantizeProgress,
   type SpeechSegment,
 } from '@/lib/audio/plan';
-import { DEFAULT_KID_VOICE_CONFIG, getKidScript } from '@/lib/audio/kidVoice';
+import { DEFAULT_KID_VOICE_CONFIG, estimateKidDurationSec, getKidScript } from '@/lib/audio/kidVoice';
 import { buildNameTtsText, MIMO_TTS_CONFIG, MIMO_VOICE_PROFILES } from '@/lib/audio/mimoVoices';
 import type { SpeechEngine, SpeechStatus } from '@/lib/audio/speech';
 import type { Animal } from '@/lib/zoo/types';
@@ -61,17 +63,22 @@ function makeSpeech(): FakeSpeech {
 interface FakeClips extends ClipPlayer {
   readonly played: string[];
   readonly pending: () => { resolve: (status: ClipStatus) => void } | null;
+  /** 模拟音频元素的媒体时钟上报（测试里直接给定播放位置）。 */
+  readonly reportProgress: (ratio: number) => void;
 }
 
 function makeClips(): FakeClips {
   const played: string[] = [];
   let pending: { resolve: (status: ClipStatus) => void } | null = null;
+  let progressHandler: ClipProgressHandler | undefined;
 
   return {
     played,
     pending: () => pending,
-    play: vi.fn((url: string, signal: AbortSignal) => {
+    reportProgress: (ratio: number) => progressHandler?.(ratio),
+    play: vi.fn((url: string, signal: AbortSignal, onProgress?: ClipProgressHandler) => {
       played.push(url);
+      progressHandler = onProgress;
       return new Promise<ClipStatus>((resolve) => {
         pending = { resolve };
         signal.addEventListener('abort', () => resolve('cancelled'), { once: true });
@@ -341,5 +348,88 @@ describe('AudioChannel：独立触发 + 单通道互斥', () => {
     }
     expect(buildNameTtsText({ name: '大熊猫', en: 'Giant Panda' })).toBe('大熊猫。Giant Panda。');
     expect(buildNameTtsText({ name: '丹顶鹤', en: '' })).toBe('丹顶鹤');
+  });
+});
+
+describe('播放进度：只认真实信号，不按字数估算', () => {
+  it('量化：越界夹紧、非法归零、步长稳定', () => {
+    expect(quantizeProgress(-0.4)).toBe(0);
+    expect(quantizeProgress(1.7)).toBe(1);
+    expect(quantizeProgress(Number.NaN)).toBe(0);
+    expect(quantizeProgress(0.3333)).toBe(Math.round(0.3333 * PROGRESS_STEPS) / PROGRESS_STEPS);
+  });
+
+  it('小朋友介绍：逐字进度来自音频媒体时钟，播完自动归零', async () => {
+    const speech = makeSpeech();
+    const clips = makeClips();
+    const channel = new AudioChannel({ speech, clips });
+    const seen: number[] = [];
+    channel.subscribeProgress(() => seen.push(channel.getProgress()));
+
+    const done = channel.playKid(
+      panda,
+      '哇！大团子在啃竹子！',
+      { pitch: 1.45, rate: 1 },
+      '/assets/tts/curious/panda.mp3',
+    );
+    await tick();
+
+    // 音频刚开始、媒体时钟还没报到位置：进度保持 0，气泡因此不会抢跑。
+    expect(channel.getProgress()).toBe(0);
+    expect(seen).toEqual([]);
+
+    clips.reportProgress(0.5);
+    expect(channel.getProgress()).toBe(0.5);
+
+    // 量化后同值不再广播，避免逐帧重渲染整棵卡片树。
+    clips.reportProgress(0.501);
+    expect(seen).toEqual([0.5]);
+
+    clips.pending()!.resolve('done');
+    await done;
+    expect(channel.getProgress()).toBe(0);
+    expect(seen).toEqual([0.5, 0]);
+  });
+
+  it('停止播放立刻把进度清零', async () => {
+    const speech = makeSpeech();
+    const clips = makeClips();
+    const channel = new AudioChannel({ speech, clips });
+
+    const done = channel.playKid(
+      panda,
+      '哇！大团子在啃竹子！',
+      { pitch: 1.45, rate: 1 },
+      '/assets/tts/curious/panda.mp3',
+    );
+    await tick();
+    clips.reportProgress(0.42);
+    expect(channel.getProgress()).toBe(0.42);
+
+    channel.stop();
+    await done;
+    expect(channel.getProgress()).toBe(0);
+  });
+
+  it('合成引擎不给发声位置时进度恒为 0（宁可等待也不抢先高亮）', async () => {
+    const speech = makeSpeech();
+    const clips = makeClips();
+    const channel = new AudioChannel({ speech, clips });
+
+    const done = channel.playKid(panda, '哇！大团子在啃竹子！', { pitch: 1.45, rate: 1 });
+    await tick();
+    expect(channel.getState()).toEqual({ key: 'kid:panda', kind: 'kid' });
+    expect(channel.getProgress()).toBe(0);
+
+    speech.pending()!.resolve('done');
+    await done;
+    expect(channel.getProgress()).toBe(0);
+  });
+
+  it('时长估算只用于徽章，且已按真实预生成音频标定', () => {
+    // 54 字台词的实际 mp3 时长为 14.3s（curious/panda），旧系数 0.175 只给 9s。
+    const est = estimateKidDurationSec('字'.repeat(54), 1);
+    expect(est).toBeGreaterThan(13);
+    expect(est).toBeLessThan(16);
   });
 });

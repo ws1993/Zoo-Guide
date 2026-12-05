@@ -48,6 +48,9 @@ import type { Animal } from '@/lib/zoo/types';
 const channel = getAudioChannel();
 const subscribeChannel = (listener: () => void) => channel.subscribe(listener);
 const getChannelSnapshot = (): AudioState => channel.getState();
+const subscribeProgress = (listener: () => void) => channel.subscribeProgress(listener);
+const getProgressSnapshot = () => channel.getProgress();
+const getProgressServerSnapshot = () => 0;
 
 interface AudioContextValue {
   readonly activeKey: string | null;
@@ -191,6 +194,17 @@ export function useAnimalAudio(): AudioContextValue {
   const context = useContext(AudioContext);
   if (!context) throw new Error('useAnimalAudio 必须在 <AudioProvider> 内使用');
   return context;
+}
+
+/**
+ * 订阅当前播放进度（0..1）。
+ *
+ * 刻意不进 AudioContext：进度以每秒十余次的频率变化，塞进 context 会让所有
+ * 语音按钮（几十张卡片）跟着重渲染；只有需要逐字高亮的气泡订阅它。
+ * 恒为 0 = 引擎尚未上报真实位置，调用方应显示等待态而不是抢占式高亮。
+ */
+export function useKidProgress(): number {
+  return useSyncExternalStore(subscribeProgress, getProgressSnapshot, getProgressServerSnapshot);
 }
 
 /** 判断某个按钮是否处于"正在播放"态。 */

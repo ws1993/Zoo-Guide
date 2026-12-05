@@ -63,3 +63,16 @@ export const SEGMENT_GAP_MS = 180;
 
 /** 叫声播放音量：真实录音响度不可控，统一压到 0.9 避免惊吓。 */
 export const CALL_VOLUME = 0.9;
+
+/**
+ * 播放进度的量化步数。对外暴露的进度一律量化后再比较：
+ * 既压掉媒体时钟逐帧抖动带来的无意义重渲染，也保证 useSyncExternalStore 快照稳定。
+ */
+export const PROGRESS_STEPS = 200;
+
+/** 把 0..1 的原始进度量化到 1/PROGRESS_STEPS 精度（越界夹紧，非法值归零）。 */
+export function quantizeProgress(ratio: number): number {
+  if (!Number.isFinite(ratio)) return 0;
+  const clamped = Math.min(1, Math.max(0, ratio));
+  return Math.round(clamped * PROGRESS_STEPS) / PROGRESS_STEPS;
+}

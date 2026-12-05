@@ -91,10 +91,17 @@ export function getKidScript(
   return `哇！快来看${animal.name}，大家都叫它“${animal.tag}”！${intro}！更厉害的是，${fact}！`;
 }
 
-/** 估算台词朗读时长（秒），用于语音条时长徽章与进度条演示。 */
+/**
+ * 估算台词朗读时长（秒），仅用于语音条上的时长徽章。
+ *
+ * 系数取自本项目预生成 mp3 的实测均值：6 个样本 0.249~0.282 秒/字（含标点），
+ * 取 0.265。旧值 0.175 把时长低估了 26%~49%，是「字幕跑在声音前面」的根因之一
+ * （根因本体是拿估算当时钟，现已改为订阅真实播放进度，见 KidVoiceBubble）。
+ * 注意：任何需要跟读对齐的场合都不应使用本函数，它只是显示用的近似值。
+ */
 export function estimateKidDurationSec(text: string, rate: number): number {
   const safeRate = Math.max(0.5, rate);
-  return Math.max(4, Math.round((text.length * 0.175) / safeRate));
+  return Math.max(4, Math.round((text.length * 0.265) / safeRate));
 }
 
 /* ---------------- useSyncExternalStore 持久化桥 ---------------- */

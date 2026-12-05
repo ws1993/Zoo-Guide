@@ -57,12 +57,11 @@ export function ZooApp() {
       return next;
     });
 
-    // Lucky 用该区第一位成员的口吻打招呼。
+    // 只同步 Lucky 的口吻与主角，不主动弹窗：气泡仅在用户点击 Lucky 时展开。
     const lead = animalsInZone(nextZoneId)[0];
     if (lead) {
       setLuckyAnimalId(lead.id);
       setLuckyText(lead.luckyTip);
-      setBubbleOpen(true);
     }
   }, []);
 

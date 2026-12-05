@@ -481,6 +481,24 @@
   transition: width 0.12s linear;
 }
 
+/* 引擎还没给出真实发声位置时：进度条走不确定态流纹，文字暂不高亮。 */
+.kid-bubble-progress.is-pending .kid-bubble-fill {
+  width: 38%;
+  transition: none;
+  animation: kidBubblePending 1.15s ease-in-out infinite;
+}
+
+@keyframes kidBubblePending {
+
+  0% {
+    transform: translateX(-105%);
+  }
+
+  100% {
+    transform: translateX(265%);
+  }
+}
+
 .detail-kid-voice {
   display: flex;
   flex-direction: column;

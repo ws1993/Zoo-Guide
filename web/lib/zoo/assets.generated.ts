@@ -246,7 +246,7 @@ export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<
     "hippo": "/assets/tts/name/hippo.mp3?v=069b0b82",
     "kangaroo": "/assets/tts/name/kangaroo.mp3?v=b85bf7bf",
     "kingsnake": "/assets/tts/name/kingsnake.mp3?v=fc706913",
-    "koala": "/assets/tts/name/koala.mp3?v=f542af3a",
+    "koala": "/assets/tts/name/koala.mp3?v=433ea59c",
     "lemur": "/assets/tts/name/lemur.mp3?v=064e624a",
     "leopard": "/assets/tts/name/leopard.mp3?v=7637aa77",
     "lion": "/assets/tts/name/lion.mp3?v=281a87d5",
