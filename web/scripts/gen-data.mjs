@@ -85,7 +85,7 @@ export const ZONES = [
 ${zoneBlock}
 ] as const satisfies readonly Zone[];
 
-/** 57 条物种档案的基础字段（派生字段在 lib/zoo/model.ts 计算）。 */
+/** ${Z.ANIMALS.length} 条物种档案的基础字段（派生字段在 lib/zoo/model.ts 计算）。 */
 export const ANIMALS = [
 ${animalBlock}
 ] as const satisfies readonly AnimalRecord[];

@@ -49,6 +49,7 @@ export const ANIMAL_ART: Readonly<Record<string, string>> = {
   "panda": "/assets/animals/panda.jpg?v=10a2ccf7",
   "peacock": "/assets/animals/peacock.jpg?v=38423ba3",
   "pelican": "/assets/animals/pelican.jpg?v=e36ad370",
+  "penguin": "/assets/animals/penguin.jpg?v=4f17f5d3",
   "python": "/assets/animals/python.jpg?v=b9f17cc9",
   "rabbit": "/assets/animals/rabbit.jpg?v=57d997ca",
   "raccoondog": "/assets/animals/raccoondog.jpg?v=c5acc37f",
@@ -110,6 +111,7 @@ export const ANIMAL_ART_THUMBS: Readonly<Record<string, string>> = {
   "panda": "/assets/animals/thumb/panda-208.webp?v=42ed7fb7",
   "peacock": "/assets/animals/thumb/peacock-208.webp?v=85b99604",
   "pelican": "/assets/animals/thumb/pelican-208.webp?v=0fcf566b",
+  "penguin": "/assets/animals/thumb/penguin-208.webp?v=43df0858",
   "python": "/assets/animals/thumb/python-208.webp?v=e2f541f5",
   "rabbit": "/assets/animals/thumb/rabbit-208.webp?v=e60b2b0f",
   "raccoondog": "/assets/animals/thumb/raccoondog-208.webp?v=7d9ff4c8",
@@ -260,6 +262,7 @@ export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<
     "panda": "/assets/tts/name/panda.mp3?v=c0ab5f72",
     "peacock": "/assets/tts/name/peacock.mp3?v=b5865da2",
     "pelican": "/assets/tts/name/pelican.mp3?v=eb7a6db3",
+    "penguin": "/assets/tts/name/penguin.mp3?v=f72b8815",
     "python": "/assets/tts/name/python.mp3?v=6c022e03",
     "rabbit": "/assets/tts/name/rabbit.mp3?v=262690f3",
     "raccoondog": "/assets/tts/name/raccoondog.mp3?v=a7a685c7",
@@ -319,6 +322,7 @@ export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<
     "panda": "/assets/tts/curious/panda.mp3?v=4d770bf8",
     "peacock": "/assets/tts/curious/peacock.mp3?v=e570f496",
     "pelican": "/assets/tts/curious/pelican.mp3?v=321789a9",
+    "penguin": "/assets/tts/curious/penguin.mp3?v=ea64e56a",
     "python": "/assets/tts/curious/python.mp3?v=42376444",
     "rabbit": "/assets/tts/curious/rabbit.mp3?v=54dd0587",
     "raccoondog": "/assets/tts/curious/raccoondog.mp3?v=23336ce3",
@@ -378,6 +382,7 @@ export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<
     "panda": "/assets/tts/scout/panda.mp3?v=d779e94e",
     "peacock": "/assets/tts/scout/peacock.mp3?v=65a7c322",
     "pelican": "/assets/tts/scout/pelican.mp3?v=f4c70ae0",
+    "penguin": "/assets/tts/scout/penguin.mp3?v=b7d79605",
     "python": "/assets/tts/scout/python.mp3?v=20e95157",
     "rabbit": "/assets/tts/scout/rabbit.mp3?v=3778707a",
     "raccoondog": "/assets/tts/scout/raccoondog.mp3?v=765e2ff9",
@@ -399,10 +404,10 @@ export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<
 
 /** 资源统计，用于构建日志与测试断言。 */
 export const ASSET_STATS = {
-  art: 57,
+  art: 58,
   calls: 50,
   mascot: 13,
-  tts: 171,
-  thumbs: 57,
+  tts: 174,
+  thumbs: 58,
   mascotThumbs: 13,
 } as const;

@@ -142,7 +142,7 @@ export const ZONES = [
   },
 ] as const satisfies readonly Zone[];
 
-/** 57 条物种档案的基础字段（派生字段在 lib/zoo/model.ts 计算）。 */
+/** 58 条物种档案的基础字段（派生字段在 lib/zoo/model.ts 计算）。 */
 export const ANIMALS = [
   {
     id: "panda", name: "大熊猫", en: "Giant Panda", zone: "panda", zoneName: "大熊猫竹谷",
@@ -660,6 +660,17 @@ export const ANIMALS = [
     intro: "身披细密鳞甲的游泳健将，长尾巴在水里左右摆动像一支强力船桨。",
     fact: "它不停吞吐分叉的长舌头，其实是在收集空气里的气味粒子来“闻”方向！",
     luckyTip: "泽巨蜥不仅会游泳，受到惊吓时还能蹭蹭爬上岸边大树呢！",
+  },
+  {
+    id: "penguin", name: "斑嘴环企鹅", en: "African Penguin", zone: "wetland", zoneName: "清溪湿地湾",
+    cls: "鸟纲", order: "企鹅目", family: "企鹅科",
+    habitat: "温暖海岸与岩礁", status: "珍稀濒危", dietType: "肉食",
+    food: "小鱼、乌贼、磷虾", active: "昼行", heightCm: 65, sizeLabel: "身高约 65 厘米",
+    pattern: "wave", palette: ["#2E2B26", "#2B8391", "#D48A7E"], traits: ["会游泳", "黑白花纹"],
+    tag: "怕热的小绅士",
+    intro: "穿着笔挺黑白小燕尾服，走起路来左右摇摆，一跳进水里就变成灵巧小飞箭。",
+    fact: "它不住在冰天雪地的南极，老家在温暖的非洲海岸，眼睛上方粉红的小皮肤还能帮忙散热！",
+    luckyTip: "企鹅的翅膀变成了结实的小船桨，虽然不能飞上天，却能在水里飞快“飞翔”！",
   },
   {
     id: "swan", name: "疣鼻天鹅", en: "Mute Swan", zone: "lake", zoneName: "星月天鹅湖",
