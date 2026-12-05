@@ -241,6 +241,9 @@ export const ANIMAL_PETS: Readonly<Record<string, Readonly<Partial<Record<'idle'
     "cozy": "/assets/pets/capybara/cozy.jpg?v=fc3e4a71",
     "depth": "/assets/pets/capybara/depth.png?v=07b1d48d"
   },
+  "elephant": {
+    "idle": "/assets/pets/elephant/idle.jpg?v=e8e93a10"
+  },
   "giraffe": {
     "idle": "/assets/pets/giraffe/idle.jpg?v=688c6b41",
     "happy": "/assets/pets/giraffe/happy.jpg?v=9bc40f8f",
@@ -253,6 +256,9 @@ export const ANIMAL_PETS: Readonly<Record<string, Readonly<Partial<Record<'idle'
     "roar": "/assets/pets/panda/roar.jpg?v=814039ec",
     "cozy": "/assets/pets/panda/cozy.jpg?v=39a6505c",
     "depth": "/assets/pets/panda/depth.png?v=d13ff9c1"
+  },
+  "peacock": {
+    "idle": "/assets/pets/peacock/idle.jpg?v=39ee4122"
   },
   "tiger": {
     "happy": "/assets/pets/tiger/happy.jpg?v=08707143",
@@ -463,7 +469,7 @@ export const ASSET_STATS = {
   art: 62,
   calls: 56,
   mascot: 13,
-  pets: 4,
+  pets: 6,
   tts: 186,
   thumbs: 62,
   mascotThumbs: 13,
