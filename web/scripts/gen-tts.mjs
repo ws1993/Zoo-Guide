@@ -21,7 +21,7 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import vm from 'node:vm';
 
 const root = resolve(import.meta.dirname, '..');
@@ -615,6 +615,32 @@ async function main() {
   if (written > 0) {
     console.log(`\n✓ 本次新生成 ${written} 条语音（失败 ${failed} 条），正在同步资产清单...`);
     execFileSync(process.execPath, [resolve(root, 'scripts/sync-assets.mjs')], { stdio: 'inherit' });
+
+    // 生成后立刻质检：读音是否正确、音频是否完整；不合格时打印替代方案。
+    // 只检查本次涉及 name 角色的物种，避免每次都全量扫描。
+    if (opts.roles.includes('name')) {
+      const ids = [...new Set(jobs.filter((j) => j.role === 'name').map((j) => j.animalId))];
+      console.log('');
+      console.log(`▶ 生成后自检（${ids.length} 个物种的名称语音）`);
+      let checkFailed = false;
+      for (const id of ids) {
+        const out = spawnSync(
+          process.execPath,
+          [resolve(root, 'scripts/check-tts.mjs'), `--animal=${id}`, '--verbose'],
+          { encoding: 'utf8' },
+        );
+        process.stdout.write(out.stdout ?? '');
+        process.stderr.write(out.stderr ?? '');
+        if (out.status !== 0) checkFailed = true;
+      }
+      if (checkFailed) {
+        console.log('');
+        console.log('⚠ 部分语音未通过质检。请按上面的「替代方案」处理后重跑，或人工试听确认。');
+        console.log('  单独复检：npm run check:tts -- --animal=<id> --verbose');
+      } else {
+        console.log('✓ 生成后自检通过。');
+      }
+    }
   }
 }
 

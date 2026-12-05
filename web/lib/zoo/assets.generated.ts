@@ -14,6 +14,7 @@ export const ANIMAL_ART: Readonly<Record<string, string>> = {
   "blackbear": "/assets/animals/blackbear.jpg?v=0ac71add",
   "blackswan": "/assets/animals/blackswan.jpg?v=77d5359b",
   "camel": "/assets/animals/camel.jpg?v=509db0a1",
+  "capybara": "/assets/animals/capybara.jpg?v=8a7f0596",
   "chameleon": "/assets/animals/chameleon.jpg?v=e8587429",
   "chimp": "/assets/animals/chimp.jpg?v=c9db5a6a",
   "cockatoo": "/assets/animals/cockatoo.jpg?v=d4d3904f",
@@ -79,6 +80,7 @@ export const ANIMAL_ART_THUMBS: Readonly<Record<string, string>> = {
   "blackbear": "/assets/animals/thumb/blackbear-258.webp?v=72dfa660",
   "blackswan": "/assets/animals/thumb/blackswan-258.webp?v=57aaa075",
   "camel": "/assets/animals/thumb/camel-258.webp?v=defb220d",
+  "capybara": "/assets/animals/thumb/capybara-258.webp?v=368a4300",
   "chameleon": "/assets/animals/thumb/chameleon-258.webp?v=a0586ca1",
   "chimp": "/assets/animals/thumb/chimp-258.webp?v=0922e56e",
   "cockatoo": "/assets/animals/thumb/cockatoo-258.webp?v=0a653081",
@@ -143,6 +145,7 @@ export const ANIMAL_CALLS: Readonly<Record<string, string>> = {
   "blackbear": "/assets/sounds/blackbear.mp3?v=8eee9682",
   "blackswan": "/assets/sounds/blackswan.mp3?v=7bf64bf2",
   "camel": "/assets/sounds/camel.mp3?v=aaa00e98",
+  "capybara": "/assets/sounds/capybara.mp3?v=660daa7a",
   "chimp": "/assets/sounds/chimp.mp3?v=c6ef08de",
   "cockatoo": "/assets/sounds/cockatoo.mp3?v=4dee1dea",
   "crane": "/assets/sounds/crane.mp3?v=2f0610c4",
@@ -231,6 +234,13 @@ export const MASCOT_THUMBS: Readonly<Record<string, string>> = {
 
 /** 2.5D 互动萌宠资产（目录 public/assets/pets/<animalId>/，含内容指纹版本戳）。 */
 export const ANIMAL_PETS: Readonly<Record<string, Readonly<Partial<Record<'idle' | 'happy' | 'roar' | 'cozy' | 'depth', string>>>>> = {
+  "capybara": {
+    "idle": "/assets/pets/capybara/idle.jpg?v=251b8f07",
+    "happy": "/assets/pets/capybara/happy.jpg?v=6211255b",
+    "roar": "/assets/pets/capybara/roar.jpg?v=5d00df9d",
+    "cozy": "/assets/pets/capybara/cozy.jpg?v=fc3e4a71",
+    "depth": "/assets/pets/capybara/depth.png?v=07b1d48d"
+  },
   "giraffe": {
     "idle": "/assets/pets/giraffe/idle.jpg?v=688c6b41",
     "happy": "/assets/pets/giraffe/happy.jpg?v=9bc40f8f",
@@ -261,6 +271,7 @@ export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<
     "blackbear": "/assets/tts/name/blackbear.mp3?v=9099f4d0",
     "blackswan": "/assets/tts/name/blackswan.mp3?v=b082fa6e",
     "camel": "/assets/tts/name/camel.mp3?v=50792e37",
+    "capybara": "/assets/tts/name/capybara.mp3?v=bf6796f4",
     "chameleon": "/assets/tts/name/chameleon.mp3?v=0e0b6959",
     "chimp": "/assets/tts/name/chimp.mp3?v=84627afd",
     "cockatoo": "/assets/tts/name/cockatoo.mp3?v=087e4347",
@@ -324,6 +335,7 @@ export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<
     "blackbear": "/assets/tts/curious/blackbear.mp3?v=af13d807",
     "blackswan": "/assets/tts/curious/blackswan.mp3?v=0ead0f0e",
     "camel": "/assets/tts/curious/camel.mp3?v=a486755d",
+    "capybara": "/assets/tts/curious/capybara.mp3?v=54385e6c",
     "chameleon": "/assets/tts/curious/chameleon.mp3?v=965e6162",
     "chimp": "/assets/tts/curious/chimp.mp3?v=b3e2efbd",
     "cockatoo": "/assets/tts/curious/cockatoo.mp3?v=bd356147",
@@ -387,6 +399,7 @@ export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<
     "blackbear": "/assets/tts/scout/blackbear.mp3?v=1cdaea2c",
     "blackswan": "/assets/tts/scout/blackswan.mp3?v=a56d6aba",
     "camel": "/assets/tts/scout/camel.mp3?v=4ef97675",
+    "capybara": "/assets/tts/scout/capybara.mp3?v=2eb4d486",
     "chameleon": "/assets/tts/scout/chameleon.mp3?v=931f1dfe",
     "chimp": "/assets/tts/scout/chimp.mp3?v=d4f0141e",
     "cockatoo": "/assets/tts/scout/cockatoo.mp3?v=1e27edb8",
@@ -447,11 +460,11 @@ export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<
 
 /** 资源统计，用于构建日志与测试断言。 */
 export const ASSET_STATS = {
-  art: 61,
-  calls: 55,
+  art: 62,
+  calls: 56,
   mascot: 13,
-  pets: 3,
-  tts: 183,
-  thumbs: 61,
+  pets: 4,
+  tts: 186,
+  thumbs: 62,
   mascotThumbs: 13,
 } as const;

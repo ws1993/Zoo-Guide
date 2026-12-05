@@ -37,7 +37,7 @@ describe('内容数据不变量', () => {
   it('群落 / 生态区 / 物种数量符合内容设计', () => {
     expect(CLUSTERS).toHaveLength(4);
     expect(ZONES).toHaveLength(12);
-    expect(ANIMALS).toHaveLength(61);
+    expect(ANIMALS).toHaveLength(62);
   });
 
   it('物种 id 唯一', () => {

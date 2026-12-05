@@ -315,6 +315,87 @@ export const GIRAFFE_PET_SPEC: InteractivePetSpec = Object.freeze({
   resolveHitZone: resolveGiraffeHitZone,
 });
 
+const CAPYBARA_REACTIONS: Readonly<Record<TigerHitZoneId, TigerReaction>> = {
+  head: {
+    zone: 'head',
+    label: '摸圆头',
+    expression: 'happy',
+    bubble: '嗯～慢慢摸就好！小鸟和小乌龟都爱趴在我宽宽的头顶和背上一起晒太阳呢！',
+    particles: ['🍊', '✨', '💛'],
+    holdMs: 2600,
+  },
+  snout: {
+    zone: 'snout',
+    label: '点鼻头',
+    expression: 'roar',
+    bubble: '噗噜噗噜～别看我平时淡定发呆，潜水憋气我能一口气坚持整整五分钟哦！',
+    particles: ['🎵', '💦', '✨'],
+    playCall: true,
+    holdMs: 2500,
+  },
+  belly: {
+    zone: 'belly',
+    label: '搓圆肚皮',
+    expression: 'happy',
+    bubble: '嘿嘿好暖和～我是世界上体型最大的啮齿动物，最爱泡在清溪湿地湾的浅水里！',
+    particles: ['💛', '💦', '✨'],
+    holdMs: 2600,
+  },
+  paw: {
+    zone: 'paw',
+    label: '捏小前爪',
+    expression: 'happy',
+    bubble: '瞧见我小脚趾间连着的半蹼了吗？下水划起水来可稳当啦！',
+    particles: ['🐾', '💦', '✨'],
+    holdMs: 2500,
+  },
+  tail: {
+    zone: 'tail',
+    label: '挠小脚丫',
+    expression: 'cozy',
+    bubble: '呼～挠脚丫太舒服啦，我都快眯起眼睛泡汤打盹了……',
+    particles: ['💤', '✨', '💛'],
+    holdMs: 2500,
+  },
+};
+
+function resolveCapybaraHitZone(nx: number, ny: number): TigerHitZoneId {
+  // 底部两只坐姿小后脚丫
+  if (ny > 0.72) return 'tail';
+  // 胸前奶油圆肚皮
+  if (nx > 0.38 && nx < 0.62 && ny > 0.56 && ny <= 0.72) return 'belly';
+  // 两侧抱肚小前爪
+  if (ny > 0.54 && ny <= 0.72) return 'paw';
+  // 招牌方圆大鼻头与嘴吻区
+  if (nx > 0.37 && nx < 0.63 && ny > 0.34 && ny <= 0.54) return 'snout';
+  // 圆脑袋与高位小圆耳
+  return 'head';
+}
+
+export const CAPYBARA_PET_SPEC: InteractivePetSpec = Object.freeze({
+  animalId: 'capybara',
+  name: '水豚',
+  bgColor: '#E9F5F7',
+  callStatusLabel: '水豚发声中',
+  moodLabels: {
+    idle: '淡定发呆',
+    happy: '摸头眯笑',
+    roar: '噗噜冒泡',
+    cozy: '泡汤打盹',
+  },
+  shortMoodLabels: {
+    idle: '发呆',
+    happy: '眯笑',
+    roar: '冒泡',
+    cozy: '打盹',
+  },
+  assets: resolvePetAssets('capybara'),
+  defaultBubble: '摸摸圆脑袋、点点大鼻头、搓搓圆肚皮或挠挠小脚丫试试～',
+  modalDefaultBubble: '摸摸圆脑袋、点点大鼻头或搓搓圆肚皮，点右边语音我还会跟着开口哦！',
+  reactions: CAPYBARA_REACTIONS,
+  resolveHitZone: resolveCapybaraHitZone,
+});
+
 /**
  * 全站 2.5D 互动萌宠注册表（按 animalId 归一化索引）。
  * 后续每补齐一只动物的四态图 + 深度图，只需在此注册一条即可在详情卡与卡片徽标自动生效。
@@ -323,6 +404,7 @@ const INTERACTIVE_PET_REGISTRY: ReadonlyMap<string, InteractivePetSpec> = new Ma
   [normalizeAssetKey(TIGER_PET_SPEC.animalId), TIGER_PET_SPEC],
   [normalizeAssetKey(PANDA_PET_SPEC.animalId), PANDA_PET_SPEC],
   [normalizeAssetKey(GIRAFFE_PET_SPEC.animalId), GIRAFFE_PET_SPEC],
+  [normalizeAssetKey(CAPYBARA_PET_SPEC.animalId), CAPYBARA_PET_SPEC],
 ]);
 
 export const INTERACTIVE_PETS: readonly InteractivePetSpec[] = Object.freeze([

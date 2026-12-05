@@ -8,6 +8,7 @@
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `alligator.mp3` | 扬子鳄（近似种） | Public domain | Borisblue | Alligatorbellowedit.ogg | [链接](https://commons.wikimedia.org/wiki/File:Alligatorbellowedit.ogg) |
 | `camel.mp3` | 双峰骆驼 | CC BY-SA 3.0 | J.P. Longre, S. Mercier, M. Harry, P. Louisons, C. Ferry, G. Muys, K. Lens, B. Picard, V. Sandrilli, H. Van Hoeven, L. Rodriguez, B. Couderc | Cri du chameau.ogg | [链接](https://commons.wikimedia.org/wiki/File:Cri_du_chameau.ogg) |
+| `capybara.mp3` | 水豚 | CC BY-SA 4.0 | Sávio Freire Bruno | Capivara nadando e vocalizando.ogv | [链接](https://commons.wikimedia.org/wiki/File:Capivara_nadando_e_vocalizando.ogv) |
 | `badger.mp3` | 狗獾 | CC BY-SA 4.0 | 未署名 | European Badger (Meles meles) (W1CDR0001490 BD4).ogg | [链接](https://commons.wikimedia.org/wiki/File%3AEuropean_Badger_(Meles_meles)_(W1CDR0001490_BD4).ogg) |
 | `blackbear.mp3` | 亚洲黑熊（近似种） | CC BY | Jared Shorma | iNaturalist #165140438 | [链接](https://www.inaturalist.org/observations/165140438) |
 | `blackswan.mp3` | 黑天鹅 | CC BY 4.0 | Marc Anderson | Black Swan call (Cygnus atratus).ogg | [链接](https://commons.wikimedia.org/wiki/File%3ABlack_Swan_call_(Cygnus_atratus).ogg) |
