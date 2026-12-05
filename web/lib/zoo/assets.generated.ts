@@ -250,7 +250,7 @@ export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<
     "fox": "/assets/tts/name/fox.mp3?v=2cab1a4e",
     "gibbon": "/assets/tts/name/gibbon.mp3?v=8ba38c8d",
     "giraffe": "/assets/tts/name/giraffe.mp3?v=9df4d8b0",
-    "goat": "/assets/tts/name/goat.mp3?v=a12fbfaa",
+    "goat": "/assets/tts/name/goat.mp3?v=226d5b1b",
     "goldenmonkey": "/assets/tts/name/goldenmonkey.mp3?v=f0607b38",
     "goldenpheasant": "/assets/tts/name/goldenpheasant.mp3?v=2d85a75a",
     "guineapig": "/assets/tts/name/guineapig.mp3?v=3c5220ba",
