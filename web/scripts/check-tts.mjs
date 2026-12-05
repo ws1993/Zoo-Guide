@@ -3,10 +3,10 @@
  *
  * 用法：
  *   node scripts/check-tts.mjs                          # 检查全部名称语音，只读不写
- *   node scripts/check-tts.mjs --animal=goat            # 只检查指定物种
+ *   node scripts/check-tts.mjs --animal=goat            # 只检查指定物种（也接受 --animal goat）
  *   node scripts/check-tts.mjs --verbose                # 附各段基频明细
  *   node scripts/check-tts.mjs --strict                 # 连 warn 也算失败（CI 用）
- *   node scripts/check-tts.mjs --suggest --animal=goat  # 只出替代方案
+ *   node scripts/check-tts.mjs --suggest --animal=goat  # 只出替代方案（必须指定物种）
  *
  * 退出码：0 = 全部通过（strict 下无 warn）；1 = 有失败项。
  * 只读：不修改任何音频或清单，安全用于 CI 与提交前自检。
@@ -33,8 +33,16 @@ const PRONUNCIATION_PATH = resolve(root, 'scripts/tts-pronunciation.json');
 const argv = process.argv.slice(2);
 const flag = (name) => argv.includes(`--${name}`);
 const opt = (name) => {
-  const hit = argv.find((a) => a.startsWith(`--${name}=`));
-  return hit ? hit.slice(name.length + 3) : null;
+  const eq = argv.find((a) => a.startsWith(`--${name}=`));
+  if (eq) return eq.slice(name.length + 3);
+  // 同时接受空格分隔写法（--animal panda）。只认等号形式会静默忽略参数，
+  // 导致 --suggest 退回检查第一个物种、却看上去像检查了指定物种。
+  const at = argv.indexOf(`--${name}`);
+  if (at >= 0) {
+    const next = argv[at + 1];
+    if (next && !next.startsWith('--')) return next;
+  }
+  return null;
 };
 
 const onlyAnimal = opt('animal');
@@ -131,6 +139,11 @@ function main() {
   }
 
   if (suggestOnly) {
+    if (!onlyAnimal) {
+      console.error('✗ --suggest 需要同时指定物种，例如 --suggest --animal=panda');
+      console.error('  （不再静默退回列表第一个物种，避免把别的物种报告误当成目标物种）');
+      process.exit(1);
+    }
     const animal = targets[0];
     const file = resolve(TTS_DIR, `${animal.id}.mp3`);
     console.log(`▶ 替代方案建议：${animal.name}（${animal.id}）`);
@@ -249,7 +262,6 @@ function main() {
   } else {
     console.log(`✓ 全部通过（阈值：${threshold}）`);
   }
-  process.exit(0);
   process.exit(0);
 }
 
