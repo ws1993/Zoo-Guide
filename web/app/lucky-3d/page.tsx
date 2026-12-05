@@ -6,7 +6,7 @@ import { LuckyMascotArt } from '@/components/zoo/LuckyMascotArt';
 import { PetModel3DStage } from '@/components/zoo/PetModel3DStage';
 import { TigerPet25D } from '@/components/zoo/TigerPet25D';
 import { ZONES, zoneBadgeThumbUrl, zoneBadgeUrl } from '@/lib/zoo/model';
-import { PANDA_PET_SPEC, TIGER_PET_SPEC } from '@/lib/zoo/petPilot';
+import { GIRAFFE_PET_SPEC, PANDA_PET_SPEC, TIGER_PET_SPEC } from '@/lib/zoo/petPilot';
 
 type PilotAudioKind = 'call' | 'name' | 'kid';
 
@@ -19,11 +19,12 @@ type PilotAudioKind = 'call' | 'name' | 'kid';
  */
 export default function Lucky3DShowcasePage() {
   const [artBounceToken, setArtBounceToken] = useState(0);
-  const [labSpecies, setLabSpecies] = useState<'tiger' | 'panda'>('panda');
+  const [labSpecies, setLabSpecies] = useState<'giraffe' | 'panda' | 'tiger'>('giraffe');
   const [activeAudioKind, setActiveAudioKind] = useState<PilotAudioKind | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const activeUrlRef = useRef<string | null>(null);
-  const activeLabSpec = labSpecies === 'panda' ? PANDA_PET_SPEC : TIGER_PET_SPEC;
+  const activeLabSpec =
+    labSpecies === 'giraffe' ? GIRAFFE_PET_SPEC : labSpecies === 'panda' ? PANDA_PET_SPEC : TIGER_PET_SPEC;
 
   const stopAudio = useCallback(() => {
     const audio = audioRef.current;
@@ -91,6 +92,18 @@ export default function Lucky3DShowcasePage() {
               <button
                 type="button"
                 role="tab"
+                aria-selected={labSpecies === 'giraffe'}
+                className={`spread-mode-tab${labSpecies === 'giraffe' ? ' is-active' : ''}`}
+                onClick={() => {
+                  stopAudio();
+                  setLabSpecies('giraffe');
+                }}
+              >
+                🦒 长颈鹿
+              </button>
+              <button
+                type="button"
+                role="tab"
                 aria-selected={labSpecies === 'panda'}
                 className={`spread-mode-tab${labSpecies === 'panda' ? ' is-active' : ''}`}
                 onClick={() => {
@@ -123,7 +136,7 @@ export default function Lucky3DShowcasePage() {
           />
 
           <div className="lucky-lab-hint">
-            已接入主站详情卡（点首页「大熊猫竹谷 → 大熊猫」或「青岩虎豹岭 → 东北虎」体验）· 支持分区触摸、眨眼打盹与全局语音口型联动
+            已接入主站详情卡（阳光大草原 → 长颈鹿 · 大熊猫竹谷 → 大熊猫 · 青岩虎豹岭 → 东北虎）· 支持分区触摸、眨眼打盹与全局语音口型联动
           </div>
         </article>
 

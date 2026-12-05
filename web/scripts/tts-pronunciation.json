@@ -5,5 +5,11 @@
   },
   "lynx": {
     "instruction": "请把下面这个词按拼音朗读：猞猁，读作 shē lì，第一声加第四声。"
+  },
+  "wolf": {
+    "text": "灰,狼。"
+  },
+  "goat": {
+    "voice": "Milo"
   }
 }

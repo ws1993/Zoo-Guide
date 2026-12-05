@@ -7,6 +7,7 @@
 | 文件 | 物种 | 许可 | 作者 | 原始文件 / 观察记录 | 来源页面 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `alligator.mp3` | 扬子鳄（近似种） | Public domain | Borisblue | Alligatorbellowedit.ogg | [链接](https://commons.wikimedia.org/wiki/File:Alligatorbellowedit.ogg) |
+| `camel.mp3` | 双峰骆驼 | CC BY-SA 3.0 | J.P. Longre, S. Mercier, M. Harry, P. Louisons, C. Ferry, G. Muys, K. Lens, B. Picard, V. Sandrilli, H. Van Hoeven, L. Rodriguez, B. Couderc | Cri du chameau.ogg | [链接](https://commons.wikimedia.org/wiki/File:Cri_du_chameau.ogg) |
 | `badger.mp3` | 狗獾 | CC BY-SA 4.0 | 未署名 | European Badger (Meles meles) (W1CDR0001490 BD4).ogg | [链接](https://commons.wikimedia.org/wiki/File%3AEuropean_Badger_(Meles_meles)_(W1CDR0001490_BD4).ogg) |
 | `blackbear.mp3` | 亚洲黑熊（近似种） | CC BY | Jared Shorma | iNaturalist #165140438 | [链接](https://www.inaturalist.org/observations/165140438) |
 | `blackswan.mp3` | 黑天鹅 | CC BY 4.0 | Marc Anderson | Black Swan call (Cygnus atratus).ogg | [链接](https://commons.wikimedia.org/wiki/File%3ABlack_Swan_call_(Cygnus_atratus).ogg) |
@@ -24,6 +25,7 @@
 | `goldenmonkey.mp3` | 川金丝猴（近似种） | CC0 | Richard Fuller | iNaturalist #189333777 | [链接](https://www.inaturalist.org/observations/189333777) |
 | `goldenpheasant.mp3` | 红腹锦鸡 | CC BY | Анна Кириченко | iNaturalist #111915235 | [链接](https://www.inaturalist.org/observations/111915235) |
 | `guineapig.mp3` | 豚鼠 | Public domain | myself | Guinea Pig Feeding Wheek.ogg | [链接](https://commons.wikimedia.org/wiki/File%3AGuinea_Pig_Feeding_Wheek.ogg) |
+| `hedgehog.mp3` | 刺猬 | CC0 | Tony L. Price | iNaturalist #125755330 | [链接](https://www.inaturalist.org/observations/125755330) |
 | `hippo.mp3` | 河马 | CC0 | Zagzav12 | Hippopotamus sound effect.wav | [链接](https://commons.wikimedia.org/wiki/File%3AHippopotamus_sound_effect.wav) |
 | `kangaroo.mp3` | 红大袋鼠（近似种） | CC BY-NC | lauren leviston | iNaturalist #90234031 | [链接](https://www.inaturalist.org/observations/90234031) |
 | `kingsnake.mp3` | 眼镜王蛇 | CC BY-SA 4.0 | Jason Quinn | King Cobra (Ophiophagus hannah) crossing a path in the afternoon in Singapore's Sungei Buloh Wetland Reserve (May 27, 2023).ogg | [链接](https://commons.wikimedia.org/wiki/File%3AKing_Cobra_(Ophiophagus_hannah)_crossing_a_path_in_the_afternoon_in_Singapore's_Sungei_Buloh_Wetland_Reserve_(May_27%2C_2023).ogg) |
@@ -50,6 +52,7 @@
 | `seal.mp3` | 斑海豹（近似种） | CC0 | Ben | iNaturalist #414909800 | [链接](https://www.inaturalist.org/observations/414909800) |
 | `sikadeer.mp3` | 梅花鹿 | CC BY-SA 4.0 | 未署名 | Sika Deer (Cervus nippon) (W1CDR0001426 BD2).ogg | [链接](https://commons.wikimedia.org/wiki/File%3ASika_Deer_(Cervus_nippon)_(W1CDR0001426_BD2).ogg) |
 | `southtiger.mp3` | 华南虎 | CC0 | schots | 439280 schots angry-tiger.wav | [链接](https://commons.wikimedia.org/wiki/File%3A439280_schots_angry-tiger.wav) |
+| `squirrel.mp3` | 红松鼠 | CC BY | Slaven Kljucanin | iNaturalist #334825241 | [链接](https://www.inaturalist.org/observations/334825241) |
 | `squirrelmonkey.mp3` | 松鼠猴 | CC BY | B. Phalan | iNaturalist #391444368 | [链接](https://www.inaturalist.org/observations/391444368) |
 | `swan.mp3` | 疣鼻天鹅 | CC BY-SA 3.0 | Alexander Kürthy | Cygnus olor - Mute Swan XC307509.mp3 | [链接](https://commons.wikimedia.org/wiki/File%3ACygnus_olor_-_Mute_Swan_XC307509.mp3) |
 | `tiger.mp3` | 东北虎 | CC BY-SA 4.0 | Bilberryerer | Tiger Mad.ogg | [链接](https://commons.wikimedia.org/wiki/File%3ATiger_Mad.ogg) |
@@ -64,6 +67,11 @@
 - `kangaroo.mp3` 同为工作区内直接补录（未经 `studio/assets/sounds/` 管线）：源文件为 iNaturalist 观测 90234031 的原始录音（M4A 单声道 48 kHz，15.98 s；作者自述为成年雄性在雌性与幼体附近的咳嗽状鸣叫），取 8.90–12.90 s 片段（内含 9.50 s 与 12.25 s 两次发声），经 afftdn 轻度降噪、180 Hz 高通 / 2600 Hz 低通、首尾 0.12 s 淡入淡出，转单声道 44.1 kHz、192 kbps MP3，响度归一化至 -16.5 LUFS（真峰 -1.1 dBTP）。源文件为被动录音机远距采集，整体约 -35.7 LUFS，成品在 400–900 Hz 频段信噪比约 24.7 dB。
 - **许可例外（须留意）**：`kangaroo.mp3` 是本目录首条 CC BY-NC 素材，其余均为 CC0 / CC BY / CC BY-SA / Public domain。NC 条款禁止商业用途，署名须保留；若本项目后续涉及商业发布，须替换该条或另行取得授权。
 - `kangaroo.mp3` 的 `manifest.json` 登记（含 `substitute` 字段）尚未回填 studio 管线；下次管线重跑时需按本条来源补入，避免被覆盖丢失。
+- `camel.mp3`、`squirrel.mp3`、`hedgehog.mp3` 三条同为工作区内直接补录（未经 `studio/assets/sounds/` 管线），均取单声道 44.1 kHz 源、转 192 kbps MP3，首尾各 0.12–0.15 s 淡入淡出，响度归一化至 -16 LUFS 区间：
+  - `camel.mp3`：源为 Wikimedia Commons `File:Cri du chameau.ogg`（5.59 s，归入 `Category:Camelus bactrianus`，即双峰骆驼本体，非近缘替代），取 0.15–4.75 s 片段，70 Hz 高通 / 8 kHz 低通；成品 4.60 s、-16.1 LUFS。
+  - `squirrel.mp3`：源为 iNaturalist 观测 334825241 的原始录音（M4A 单声道 48 kHz，33.44 s，法国 Rocles 红松鼠），取 19.45–24.45 s 片段（该段为主要呼叫串，峰值窗口 -19.9 dB，比全段中位 -57.1 dB 高约 35 dB，是整条录音信噪比最好的区间），350 Hz 高通 / 7 kHz 低通、两级增益后限峰；成品 5.00 s、-17.1 LUFS。
+  - `hedgehog.mp3`：源为 iNaturalist 观测 125755330 的原始录音（MP3 单声道，69.02 s，英国 Wellington 西欧刺猬），取 2.00–4.50 s 片段（2.1–3.0 s 为最集中的一次发声），180 Hz 高通 / 8 kHz 低通、增益后限峰；成品 2.50 s、-16.4 LUFS。
+- 三条的 `manifest.json` 登记（含 `substitute` 字段）均尚未回填 studio 管线；下次管线重跑时需按本条来源补入，避免被覆盖丢失。
 
 ## 近似种说明
 

@@ -177,13 +177,17 @@ function buildNameText(animal) {
 /**
  * 逐物种朗读覆盖表（可选文件 scripts/tts-pronunciation.json）。
  *
- * 两项能力，都按物种 opt-in，不设全局默认：
+ * 三项能力，都按物种 opt-in，不设全局默认：
  *  - text：改写中文朗读文本，用于修正生僻字 / 多音字（如「水獭 tǎ」「猞猁 shē lì」）；
  *  - instruction：附加不发声的读音指令（role=user，不出现在音频里）。
  *    实测它对「逐字顿读」有效（泽巨蜥），但对某些物种会让时长结构劣化（白鹈鹕），
- *    所以必须逐物种验证后再加，不能全局开。
+ *    所以必须逐物种验证后再加，不能全局开；
+ *  - voice：只覆盖该物种的中文预置音色，英文仍用 name.enPresetVoice。
+ *    用于「整体调型走偏」的情况：换音色不改文本，连读语感得以保留，
+ *    而改写文本（插逗号断字）会破坏连读，因此这是修调型的首选手段。
  *
- * 值可以是字符串（只改写文本），也可以是 { text, instruction } 对象。改写文本同样自动补句末标点。
+ * 值可以是字符串（只改写文本），也可以是 { text, instruction, voice } 对象。
+ * 改写文本同样自动补句末标点。
  */
 function loadPronunciationOverrides() {
   if (!existsSync(PRONUNCIATION_PATH)) return {};
@@ -196,11 +200,13 @@ function loadPronunciationOverrides() {
   }
 }
 
-/** 归一化覆盖项：既支持纯字符串，也支持 { text, instruction } 对象。 */
+/** 归一化覆盖项：既支持纯字符串，也支持 { text, instruction, voice } 对象。 */
 function resolveOverride(overrides, animalId) {
   const entry = overrides[animalId];
   if (typeof entry === 'string') return { text: entry };
-  if (entry && typeof entry === 'object') return { text: entry.text, instruction: entry.instruction };
+  if (entry && typeof entry === 'object') {
+    return { text: entry.text, instruction: entry.instruction, voice: entry.voice };
+  }
   return {};
 }
 
@@ -359,7 +365,8 @@ async function synthesizeJob({ baseUrl, apiKey, spec, opts, job, voiceSamples })
       role: 'name',
       text: job.zhNameText,
       format: opts.format,
-      presetVoice: profile.zhPresetVoice,
+      // 逐物种音色覆盖优先：换中文音色不改文本，连读语感得以保留。
+      presetVoice: job.zhVoice || profile.zhPresetVoice,
       instruction: job.zhInstruction,
     });
     const enPayload = buildPayload({
@@ -517,6 +524,7 @@ async function main() {
         animalEn: animal.en.trim(),
         zhNameText: buildZhNameText(animal, pronOverrides),
         zhInstruction: resolveOverride(pronOverrides, animal.id).instruction,
+        zhVoice: resolveOverride(pronOverrides, animal.id).voice,
         enNameText: buildEnNameText(animal),
         text,
         outFile,
@@ -546,7 +554,8 @@ async function main() {
       const dualName = opts.mode === 'preset' && sample.role === 'name' && !opts.voice;
       const detail = dualName
         ? `中文「${sample.zhNameText}」+ 英文「${sample.enNameText}」` +
-          (sample.zhInstruction ? '（含读音指令）' : '')
+          (sample.zhInstruction ? '（含读音指令）' : '') +
+          (sample.zhVoice ? `（中文音色覆盖=${sample.zhVoice}）` : '')
         : `(${sample.text.length}字): ${sample.text}`;
       console.log(`  [dry-run] ${sample.role}/${sample.animalId} ${detail}`);
     }

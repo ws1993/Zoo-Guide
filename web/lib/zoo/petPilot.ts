@@ -222,6 +222,93 @@ export const PANDA_PET_SPEC: InteractivePetSpec = Object.freeze({
   resolveHitZone: resolvePandaHitZone,
 });
 
+const GIRAFFE_REACTIONS: Readonly<Record<TigerHitZoneId, TigerReaction>> = {
+  head: {
+    zone: 'head',
+    label: '摸小角',
+    expression: 'happy',
+    bubble: '嘿嘿～头顶这两根圆滚滚的小犄角暖暖的，摸起来很舒服吧！',
+    particles: ['💛', '✨', '🌿'],
+    holdMs: 2600,
+  },
+  snout: {
+    zone: 'snout',
+    label: '点鼻头',
+    expression: 'roar',
+    bubble: '嗯哼～我最爱吃金合欢树梢最嫩的阳光新叶，轻轻一抬头就够到啦！',
+    particles: ['🎵', '🌿', '✨'],
+    playCall: true,
+    holdMs: 2500,
+  },
+  belly: {
+    zone: 'belly',
+    label: '挠长脖子',
+    expression: 'happy',
+    bubble: '好痒呀～猜猜我长脖子有几块颈椎骨？和小朋友一样只有 7 块，只是每块拉得超级长！',
+    particles: ['✨', '💛', '🌿'],
+    holdMs: 2800,
+  },
+  tail: {
+    zone: 'tail',
+    label: '逗小尾巴',
+    expression: 'roar',
+    bubble: '别拽我带小毛球的尾巴呀～夏天在阳光大草原，我靠它赶走小蚊虫呢！',
+    particles: ['⭐', '⚡', '✨'],
+    holdMs: 2400,
+  },
+  paw: {
+    zone: 'paw',
+    label: '点小蹄子',
+    expression: 'happy',
+    bubble: '站起来我有足足 5 米高，4 个小朋友叠罗汉才差不多够到我的头顶哦！',
+    particles: ['🐾', '💛', '✨'],
+    holdMs: 2600,
+  },
+};
+
+function resolveGiraffeHitZone(nx: number, ny: number): TigerHitZoneId {
+  // 底部两排坐姿小蹄子
+  if (ny > 0.72) return 'paw';
+  // 左侧翘起的小毛球尾巴
+  if (nx < 0.38 && ny > 0.54 && ny <= 0.76) return 'tail';
+  // 奶油小嘴吻与鼻头
+  if (nx > 0.37 && nx < 0.63 && ny > 0.39 && ny <= 0.52) return 'snout';
+  // 长脖子与斑点前胸
+  if (ny > 0.52) return 'belly';
+  // 头顶两根小犄角与耳朵
+  return 'head';
+}
+
+export const GIRAFFE_PET_SPEC: InteractivePetSpec = Object.freeze({
+  animalId: 'giraffe',
+  name: '长颈鹿',
+  bgColor: '#FBF4E3',
+  callStatusLabel: '长颈鹿发声中',
+  moodLabels: {
+    idle: '乖巧望远',
+    happy: '摸角眯笑',
+    roar: '嚼嫩树叶',
+    cozy: '暖阳打盹',
+  },
+  shortMoodLabels: {
+    idle: '乖巧',
+    happy: '眯笑',
+    roar: '嚼叶',
+    cozy: '打盹',
+  },
+  assets: {
+    idle: '/assets/pets/giraffe/idle.jpg',
+    happy: '/assets/pets/giraffe/happy.jpg',
+    roar: '/assets/pets/giraffe/roar.jpg',
+    cozy: '/assets/pets/giraffe/cozy.jpg',
+    depth: '/assets/pets/giraffe/depth.png',
+  },
+  defaultBubble: '摸摸小犄角、挠挠长脖子、点点鼻头或逗逗小毛尾试试～',
+  modalDefaultBubble: '摸摸小犄角、挠挠长脖子或点点小蹄子，点右边语音我还会跟着开口哦！',
+  reactions: GIRAFFE_REACTIONS,
+  resolveHitZone: resolveGiraffeHitZone,
+});
+
 /**
  * 全站 2.5D 互动萌宠注册表（按 animalId 归一化索引）。
  * 后续每补齐一只动物的四态图 + 深度图，只需在此注册一条即可在详情卡与卡片徽标自动生效。
@@ -229,6 +316,7 @@ export const PANDA_PET_SPEC: InteractivePetSpec = Object.freeze({
 const INTERACTIVE_PET_REGISTRY: ReadonlyMap<string, InteractivePetSpec> = new Map([
   [normalizeAssetKey(TIGER_PET_SPEC.animalId), TIGER_PET_SPEC],
   [normalizeAssetKey(PANDA_PET_SPEC.animalId), PANDA_PET_SPEC],
+  [normalizeAssetKey(GIRAFFE_PET_SPEC.animalId), GIRAFFE_PET_SPEC],
 ]);
 
 export function getInteractivePet(animalId: string): InteractivePetSpec | null {
