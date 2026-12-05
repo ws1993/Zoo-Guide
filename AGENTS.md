@@ -53,7 +53,48 @@
 
 ---
 
-## 二、其他既有约定（摘要，细节见 `web/docs/`）
+## 二、2.5D 互动萌宠制作与集成工作流（强制门禁）
+
+**触发词**（任一命中即按本流程执行，不要凭直觉只出图或只改组件）：
+「做个 3D 萌宠」「再做个 XX 萌宠」「把 XX 做成可互动萌宠」「新增互动萌宠」「批量生成萌宠」
+
+> 制作前必读唯一规范 owner：[`web/docs/interactive-pet-guide.md`](web/docs/interactive-pet-guide.md)（硬规格、母模板、防穿帮规则、SOP）与
+> [`web/docs/ADR/0004-interactive-pet-25d-route.md`](web/docs/ADR/0004-interactive-pet-25d-route.md)（路线 B 决策与排坑记录）。
+
+### 步骤
+
+1. **确定 `idle` 基准图**：若该物种已有展区软陶徽章（`badge-<zoneId>.jpg`）直接复用；否则按 `interactive-pet-guide.md` §2.1 生成 `1024×1024` 纯底软陶基准图至 `web/public/assets/pets/<animalId>/idle.jpg`（头顶/耳尖上方留白 ≥ 15%）。
+2. **生成像素锁定三态表情**：仅以该物种 `idle` 为唯一参考图，按 §2.2 生成 `happy.jpg`、`roar.jpg`、`cozy.jpg` 到 `web/public/assets/pets/<animalId>/`，肉眼核对头心/耳缘/斑纹/底色严格对齐（深色眼斑物种闭眼弧线必须带浅奶油高光）。
+3. **生成无断崖深度图**：
+   ```powershell
+   cd web
+   python scripts/gen-pet-depth.py <animalId> --profile=round   # round | tall | bird；复用徽章加 --idle=...
+   ```
+4. **原位无损压缩**：对本轮新落盘的 `pets/<animalId>/*.jpg` 与 `depth.png` 跑 `image-compress-inplace`（`AE=0`）。
+5. **同步清单并注册热区**：跑 `cd web && npm run sync:assets` 生成带 `?v=<sha256>` 的 `ANIMAL_PETS`，再在 `web/lib/zoo/petPilot.ts` 新增该物种 `InteractivePetSpec`（通过 `resolvePetAssets` 取清单 URL）并加入 `INTERACTIVE_PET_REGISTRY`。
+6. **门禁验证与实机验收**：跑 `cd web && npm run verify`（含 `tests/model.test.ts` 的萌宠注册表与版本戳契约测试）并预览确认：卡片带 `✨ 3D萌宠` 徽标、详情卡默认进 3D 萌宠且可切回「博物版画」、快速甩鼠标与弹跳无切头/无耳脱节、与右页语音单通道同步。
+
+### 硬约束
+
+- **严禁恢复静态 `fgMask` 裁剪形变**：会导致弹跳时头顶/耳朵被隐形框切掉。
+- **严禁使用未外扩膨胀的深度图或零点变号视差（如 `depth - 0.28`）**：会导致耳缘/鹿角出现双影脱节；深度图必须经 `scripts/gen-pet-depth.py` 生成。
+- **严禁手写无 `?v=` 版本戳的资产路径**：所有萌宠图与深度图必须由 `sync-assets.mjs` 扫描出内容指纹。
+- **严禁在列表/图鉴卡片挂载 WebGL**：WebGL 只允许在 `DetailModal` 打开时按需挂载、关闭即释放。
+
+### 相关 owner（改了要一起改）
+
+| 位置 | 职责 |
+| --- | --- |
+| `web/docs/interactive-pet-guide.md` | 2.5D 互动萌宠硬规格、母模板、SOP（唯一规范 owner） |
+| `web/docs/ADR/0004-interactive-pet-25d-route.md` | 路线 B 架构决策与两类着色器排坑记录 |
+| `web/scripts/gen-pet-depth.py` | 通用 512×512 外扩无断崖深度图生成脚本 |
+| `web/scripts/sync-assets.mjs` | 扫描 `public/assets/pets/<animalId>/` 并生成 `ANIMAL_PETS` 内容指纹 |
+| `web/lib/zoo/petPilot.ts` | 物种互动注册表、5 部位热区、心情文案与台词 |
+| `web/components/zoo/TigerPet25D.tsx` | WebGL 2.5D 深度视差 + 四态交叉淡入 + 粒子 + 语音口型渲染组件 |
+
+---
+
+## 三、其他既有约定（摘要，细节见 `web/docs/`）
 
 - 内容与资产都是**构建期生成**：`data.ts`（`gen:data`）、`assets.generated.ts`（`sync:assets`）。
   因此「只上传文件不重新构建」不会生效。
