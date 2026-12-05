@@ -27,7 +27,7 @@ export interface TigerPet25DProps {
   /** 实验台模式使用的单通道音频回调。 */
   onPlayAudio?: (url: string, kind: 'call' | 'name' | 'kid', label: string) => void;
   /** 详情卡集成模式使用：点鼻头时直接接入全局 AudioProvider 的叫声播放。 */
-  onTriggerCall?: () => void;
+  onTriggerCall?: (() => void) | undefined;
   /** 当前正在播放的音频类型，驱动口型/律动联动。 */
   activeAudioKind?: 'call' | 'name' | 'kid' | null;
 }

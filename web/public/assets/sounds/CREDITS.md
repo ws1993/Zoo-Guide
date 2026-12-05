@@ -25,6 +25,7 @@
 | `goldenpheasant.mp3` | 红腹锦鸡 | CC BY | Анна Кириченко | iNaturalist #111915235 | [链接](https://www.inaturalist.org/observations/111915235) |
 | `guineapig.mp3` | 豚鼠 | Public domain | myself | Guinea Pig Feeding Wheek.ogg | [链接](https://commons.wikimedia.org/wiki/File%3AGuinea_Pig_Feeding_Wheek.ogg) |
 | `hippo.mp3` | 河马 | CC0 | Zagzav12 | Hippopotamus sound effect.wav | [链接](https://commons.wikimedia.org/wiki/File%3AHippopotamus_sound_effect.wav) |
+| `kangaroo.mp3` | 红大袋鼠（近似种） | CC BY-NC | lauren leviston | iNaturalist #90234031 | [链接](https://www.inaturalist.org/observations/90234031) |
 | `kingsnake.mp3` | 眼镜王蛇 | CC BY-SA 4.0 | Jason Quinn | King Cobra (Ophiophagus hannah) crossing a path in the afternoon in Singapore's Sungei Buloh Wetland Reserve (May 27, 2023).ogg | [链接](https://commons.wikimedia.org/wiki/File%3AKing_Cobra_(Ophiophagus_hannah)_crossing_a_path_in_the_afternoon_in_Singapore's_Sungei_Buloh_Wetland_Reserve_(May_27%2C_2023).ogg) |
 | `koala.mp3` | 考拉 | CC0 | James Ray | iNaturalist #19150134 | [链接](https://www.inaturalist.org/observations/19150134) |
 | `lemur.mp3` | 环尾狐猴 | CC BY-SA 3.0 | Chris Mercer | Lemur catta--clicks2.ogg | [链接](https://commons.wikimedia.org/wiki/File:Lemur_catta--clicks2.ogg) |
@@ -60,6 +61,9 @@
 
 - `penguin.mp3` 为工作区内直接补录（未经过 `studio/assets/sounds/` 管线）：源文件为 iNaturalist 观测 378392423 的原始录音（WAV 48 kHz 立体声 20.5 s），取 12.2–16.4 s 片段，转单声道 44.1 kHz、192 kbps MP3，首尾淡入淡出，响度归一化至约 -16 LUFS（实测 -16.8 LUFS，真峰 -4.7 dBFS）。
 - 该条目的 `manifest.json` 登记（含 `substitute` 字段）尚未回填 studio 管线；下次管线重跑时需按本条来源补入，避免被覆盖丢失。
+- `kangaroo.mp3` 同为工作区内直接补录（未经 `studio/assets/sounds/` 管线）：源文件为 iNaturalist 观测 90234031 的原始录音（M4A 单声道 48 kHz，15.98 s；作者自述为成年雄性在雌性与幼体附近的咳嗽状鸣叫），取 8.90–12.90 s 片段（内含 9.50 s 与 12.25 s 两次发声），经 afftdn 轻度降噪、180 Hz 高通 / 2600 Hz 低通、首尾 0.12 s 淡入淡出，转单声道 44.1 kHz、192 kbps MP3，响度归一化至 -16.5 LUFS（真峰 -1.1 dBTP）。源文件为被动录音机远距采集，整体约 -35.7 LUFS，成品在 400–900 Hz 频段信噪比约 24.7 dB。
+- **许可例外（须留意）**：`kangaroo.mp3` 是本目录首条 CC BY-NC 素材，其余均为 CC0 / CC BY / CC BY-SA / Public domain。NC 条款禁止商业用途，署名须保留；若本项目后续涉及商业发布，须替换该条或另行取得授权。
+- `kangaroo.mp3` 的 `manifest.json` 登记（含 `substitute` 字段）尚未回填 studio 管线；下次管线重跑时需按本条来源补入，避免被覆盖丢失。
 
 ## 近似种说明
 
@@ -72,9 +76,10 @@
 - **豺**：豺（Cuon alpinus）无可用录音，改用同科近缘种；实际录音对象：Lycaon pictus（非洲野犬）。
 - **鸳鸯**：鸳鸯（Aix galericulata）无可用录音，改用同属近缘种；实际录音对象：Aix sponsa（林鸳鸯）。
 - **麋鹿**：麋鹿（Elaphurus davidianus）无可用公开叫声录音，改用同亚科近缘种；实际录音对象：Cervus elaphus（马鹿）。
+- **红大袋鼠**：红大袋鼠（Osphranter rufus）在 Commons 无任何叫声录音、iNaturalist 无任何带录音的观测，改用同亚科近缘种；实际录音对象：Macropus giganteus（东部灰袋鼠）。
 
 ## 尚未收录的物种
 
-以下 7 种动物暂未找到符合质量与儿童科普适宜性要求的公开发声录音（其中树懒、变色龙、泽巨蜥、象龟等物种在自然界本身极少发声）：
+以下 6 种动物暂未找到符合质量与儿童科普适宜性要求的公开发声录音（其中树懒、变色龙、泽巨蜥、象龟等物种在自然界本身极少发声）：
 
-二趾树懒（Two-toed Sloth）、红大袋鼠（Red Kangaroo）、非洲鸵鸟（Ostrich）、亚达伯拉象龟（Aldabra Giant Tortoise）、高冠变色龙（Veiled Chameleon）、羊驼（Alpaca）、泽巨蜥（Water Monitor）
+二趾树懒（Two-toed Sloth）、非洲鸵鸟（Ostrich）、亚达伯拉象龟（Aldabra Giant Tortoise）、高冠变色龙（Veiled Chameleon）、羊驼（Alpaca）、泽巨蜥（Water Monitor）

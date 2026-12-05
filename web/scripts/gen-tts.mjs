@@ -175,11 +175,15 @@ function buildNameText(animal) {
 }
 
 /**
- * 逐物种朗读文本覆盖表（可选文件 scripts/tts-pronunciation.json）。
+ * 逐物种朗读覆盖表（可选文件 scripts/tts-pronunciation.json）。
  *
- * 用途：修正生僻字 / 多音字的读音（如「水獭 tǎ」「猞猁 shē lì」「鸸鹋 ér miáo」），
- * 或对个别误读物种改写朗读文本。键为 animal.id，值为中文朗读文本。
- * 覆盖值同样会自动补句末标点。
+ * 两项能力，都按物种 opt-in，不设全局默认：
+ *  - text：改写中文朗读文本，用于修正生僻字 / 多音字（如「水獭 tǎ」「猞猁 shē lì」）；
+ *  - instruction：附加不发声的读音指令（role=user，不出现在音频里）。
+ *    实测它对「逐字顿读」有效（泽巨蜥），但对某些物种会让时长结构劣化（白鹈鹕），
+ *    所以必须逐物种验证后再加，不能全局开。
+ *
+ * 值可以是字符串（只改写文本），也可以是 { text, instruction } 对象。改写文本同样自动补句末标点。
  */
 function loadPronunciationOverrides() {
   if (!existsSync(PRONUNCIATION_PATH)) return {};
@@ -192,6 +196,14 @@ function loadPronunciationOverrides() {
   }
 }
 
+/** 归一化覆盖项：既支持纯字符串，也支持 { text, instruction } 对象。 */
+function resolveOverride(overrides, animalId) {
+  const entry = overrides[animalId];
+  if (typeof entry === 'string') return { text: entry };
+  if (entry && typeof entry === 'object') return { text: entry.text, instruction: entry.instruction };
+  return {};
+}
+
 /** 给朗读文本补句末标点：引擎靠它确定句调与断句，裸短词会被读得过快、两个音节黏成一个。 */
 function withTerminalPunctuation(text, mark) {
   const clean = text.trim();
@@ -199,9 +211,10 @@ function withTerminalPunctuation(text, mark) {
   return /[。！？.!?]$/.test(clean) ? clean : `${clean}${mark}`;
 }
 
-/** 中文名朗读文本：优先取发音覆盖表，其次取物种中文名，统一带句末「。」。 */
+/** 中文名朗读文本：优先取覆盖表，其次取物种中文名，统一带句末「。」。 */
 function buildZhNameText(animal, overrides) {
-  return withTerminalPunctuation(overrides[animal.id] ?? animal.name, '。');
+  const { text } = resolveOverride(overrides, animal.id);
+  return withTerminalPunctuation(text ?? animal.name, '。');
 }
 
 /** 英文名朗读文本：统一带句末「.」。 */
@@ -209,12 +222,19 @@ function buildEnNameText(animal) {
   return withTerminalPunctuation(animal.en, '.');
 }
 
-function buildPayload({ spec, mode, role, text, format, voiceSampleBase64, presetVoice }) {
+function buildPayload({ spec, mode, role, text, format, voiceSampleBase64, presetVoice, instruction }) {
   const profile = spec.voices[role];
   if (mode === 'preset') {
     return {
       model: spec.models.preset,
-      messages: [{ role: 'assistant', content: text }],
+      // role=user 的消息只作为「演绎指令」传给模型，内容不会出现在合成语音里：
+      // 用它约束读音（字正腔圆、连读自然），解决短名称被逐字念、字音糊掉的问题。
+      messages: instruction
+        ? [
+            { role: 'user', content: instruction },
+            { role: 'assistant', content: text },
+          ]
+        : [{ role: 'assistant', content: text }],
       audio: {
         format,
         voice: presetVoice || profile?.presetVoice || 'mimo_default',
@@ -340,6 +360,7 @@ async function synthesizeJob({ baseUrl, apiKey, spec, opts, job, voiceSamples })
       text: job.zhNameText,
       format: opts.format,
       presetVoice: profile.zhPresetVoice,
+      instruction: job.zhInstruction,
     });
     const enPayload = buildPayload({
       spec,
@@ -495,6 +516,7 @@ async function main() {
         animalName: animal.name.trim(),
         animalEn: animal.en.trim(),
         zhNameText: buildZhNameText(animal, pronOverrides),
+        zhInstruction: resolveOverride(pronOverrides, animal.id).instruction,
         enNameText: buildEnNameText(animal),
         text,
         outFile,
@@ -523,7 +545,8 @@ async function main() {
       // 避免只看拼接后的整句而漏掉分段文本的问题（如裸短词、缺标点）。
       const dualName = opts.mode === 'preset' && sample.role === 'name' && !opts.voice;
       const detail = dualName
-        ? `中文「${sample.zhNameText}」+ 英文「${sample.enNameText}」`
+        ? `中文「${sample.zhNameText}」+ 英文「${sample.enNameText}」` +
+          (sample.zhInstruction ? '（含读音指令）' : '')
         : `(${sample.text.length}字): ${sample.text}`;
       console.log(`  [dry-run] ${sample.role}/${sample.animalId} ${detail}`);
     }

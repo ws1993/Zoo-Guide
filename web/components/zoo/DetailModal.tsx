@@ -5,17 +5,21 @@ import { AnimalAudioControls } from '@/components/audio/AnimalAudioControls';
 import { isPlaying, useAnimalAudio } from '@/components/audio/AudioProvider';
 import { KidVoiceBar, KidVoiceBubble } from '@/components/audio/KidVoiceControls';
 import { AnimalArt } from '@/components/zoo/art';
+import { TigerPet25D } from '@/components/zoo/TigerPet25D';
 import { getZone, heightCompare } from '@/lib/zoo/model';
+import { getInteractivePet } from '@/lib/zoo/petPilot';
 import type { Animal } from '@/lib/zoo/types';
 
 /**
- * 对开博物详情弹卡：左页插图与分类，右页档案、语音、身高对比与冷知识翻牌。
- * 语音按钮与卡片内的一致（独立触发 + 单通道互斥），仅尺寸更舒展。
+ * 对开博物详情弹卡：左页插图（试点物种默认切至可互动 2.5D 萌宠，可一键切回博物版画）与分类，
+ * 右页档案、语音、身高对比与冷知识翻牌。
+ * 语音按钮与卡片内的一致（独立触发 + 单通道互斥），萌宠自动与当前物种语音态联动。
  */
 export function DetailModal({ animal, onClose }: { animal: Animal | null; onClose: () => void }) {
-  const { activeKey, kidConfig } = useAnimalAudio();
-  // 冷知识展开态按物种记录：切换物种自然收起，无需在 effect 里重置状态。
+  const { activeKey, kidConfig, muted, toggleCall } = useAnimalAudio();
+  // 冷知识展开态与「切回博物版画」态均按物种记录：切换物种自然重置，无需在 effect 里 setState。
   const [openFactId, setOpenFactId] = useState<string | null>(null);
+  const [artModeAnimalId, setArtModeAnimalId] = useState<string | null>(null);
   const factOpen = animal !== null && openFactId === animal.id;
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -41,6 +45,16 @@ export function DetailModal({ animal, onClose }: { animal: Animal | null; onClos
 
   const zone = getZone(animal.zone);
   const compare = heightCompare(animal);
+  const petSpec = getInteractivePet(animal.id);
+  const showingPet = petSpec !== null && artModeAnimalId !== animal.id;
+
+  const activePetAudioKind = isPlaying(activeKey, 'call', animal.id)
+    ? 'call'
+    : isPlaying(activeKey, 'kid', animal.id)
+      ? 'kid'
+      : isPlaying(activeKey, 'name', animal.id)
+        ? 'name'
+        : null;
 
   return (
     <div
@@ -53,11 +67,53 @@ export function DetailModal({ animal, onClose }: { animal: Animal | null; onClos
       }}
     >
       <article className="spread-card" style={{ ['--sp-tint' as string]: zone?.tint ?? '#E6F3EA' }}>
-        <div className="spread-left">
-          <div className="spread-art">
-            {/* 详情页展示位 260px，超出缩略图分辨率，这里用原图保证清晰度。 */}
-            <AnimalArt animal={animal} size="full" />
-          </div>
+        <div className={`spread-left${showingPet ? ' is-pet-mode' : ''}`}>
+          {petSpec ? (
+            <div className="spread-mode-switch" role="tablist" aria-label="切换展示形态">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={showingPet}
+                className={`spread-mode-tab${showingPet ? ' is-active' : ''}`}
+                onClick={() => setArtModeAnimalId(null)}
+              >
+                ✨ 3D 萌宠
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={!showingPet}
+                className={`spread-mode-tab${!showingPet ? ' is-active' : ''}`}
+                onClick={() => setArtModeAnimalId(animal.id)}
+              >
+                博物版画
+              </button>
+            </div>
+          ) : null}
+
+          {showingPet && petSpec ? (
+            <TigerPet25D
+              key={animal.id}
+              spec={petSpec}
+              variant="modal"
+              activeAudioKind={activePetAudioKind}
+              onTriggerCall={
+                animal.callUrl && !muted
+                  ? () => {
+                      if (!isPlaying(activeKey, 'call', animal.id)) {
+                        toggleCall(animal);
+                      }
+                    }
+                  : undefined
+              }
+            />
+          ) : (
+            <div className="spread-art">
+              {/* 详情页展示位 260px，超出缩略图分辨率，这里用原图保证清晰度。 */}
+              <AnimalArt animal={animal} size="full" />
+            </div>
+          )}
+
           <div className="spread-taxon">
             <span>{animal.cls}</span>
             <span>{animal.order}</span>

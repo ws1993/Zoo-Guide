@@ -9,6 +9,7 @@ import {
   KidVoiceBubble,
 } from '@/components/audio/KidVoiceControls';
 import { AnimalArt, CardMotif } from '@/components/zoo/art';
+import { hasInteractivePet } from '@/lib/zoo/petPilot';
 import type { Animal } from '@/lib/zoo/types';
 
 /**
@@ -31,6 +32,7 @@ export function AnimalCard({
 }) {
   const { activeKey, kidConfig } = useAnimalAudio();
   const kidPlaying = isPlaying(activeKey, 'kid', animal.id);
+  const hasPet = hasInteractivePet(animal.id);
   const open = () => onOpen(animal.id);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
@@ -65,7 +67,10 @@ export function AnimalCard({
         </div>
         <div className="acard-body">
           <div className="acard-head">
-            <h3 className="acard-name">{animal.name}</h3>
+            <div className="acard-title-group">
+              <h3 className="acard-name">{animal.name}</h3>
+              {hasPet ? <span className="acard-pet-badge">✨ 3D萌宠</span> : null}
+            </div>
             <span className="acard-swatch" aria-hidden="true">
               {animal.palette.slice(0, 3).map((color) => (
                 <i key={color} style={{ background: color }} />

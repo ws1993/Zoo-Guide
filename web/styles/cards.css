@@ -178,10 +178,32 @@
   gap: 6px;
 }
 
+.acard-title-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
 .acard-name {
   font-size: 17px;
   font-weight: 700;
   color: var(--ink);
+}
+
+.acard-pet-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.45;
+  white-space: nowrap;
+  background: linear-gradient(135deg, #fff1dc 0%, #fde2c2 100%);
+  color: #9e4716;
+  border: 1px solid rgba(201, 123, 42, 0.32);
 }
 
 .acard-swatch {

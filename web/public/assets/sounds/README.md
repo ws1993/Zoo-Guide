@@ -37,8 +37,8 @@
 
 ## 许可与署名
 
-本目录录音均取自 Wikimedia Commons，每条录音的许可（CC0 / CC BY / CC BY-SA）、作者与原始文件链接
-见同目录 **`CREDITS.md`**（随资产一同发布）。
+本目录录音取自 Wikimedia Commons 与 iNaturalist 的公开授权录音，每条录音的许可（CC0 / CC BY / CC BY-SA / CC BY-NC）、作者与原始文件链接
+见同目录 **`CREDITS.md`**（随资产一同发布）。其中 `kangaroo.mp3` 为唯一 CC BY-NC 条目（禁商业用途），详见该文件的「直接补录说明」。
 
 - `CREDITS.md` 由音频生成管线在 `studio/assets/sounds/` 下产出，此处为其发布副本；管线重跑后需重新复制，勿手工编辑。
 - 部分物种改用同属 / 同科近缘种录音（如丹顶鹤代以蓑羽鹤、鸳鸯代以林鸳鸯、豺代以非洲野犬），
