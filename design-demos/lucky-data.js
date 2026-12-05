@@ -556,6 +556,13 @@
       fact: '它不住在冰天雪地的南极，老家在温暖的非洲海岸，眼睛上方粉红的小皮肤还能帮忙散热！',
       luckyTip: '企鹅的翅膀变成了结实的小船桨，虽然不能飞上天，却能在水里飞快“飞翔”！' },
 
+    { id: 'capybara', name: '水豚', en: 'Capybara', zone: 'wetland', cls: '哺乳纲', order: '啮齿目', family: '豚鼠科',
+      habitat: '热带水岸与湿润草滩', status: '自然常见', dietType: '草食', food: '水草、青草、树皮、瓜果', active: '昼行', heightCm: 120, sizeLabel: '体长约 1.2 米',
+      pattern: 'wave', palette: ['#9B724C', '#2B8391', '#2E2B26'], traits: ['会游泳'],
+      tag: '佛系泡汤大师', intro: '圆滚滚的方块脑袋配小巧圆耳，性子淡定又温和，最爱泡在浅水里发呆晒太阳。',
+      fact: '水豚是世界上体型最大的啮齿动物，脚趾间长着半蹼，潜水憋气最多能坚持整整五分钟！',
+      luckyTip: '水豚脾气超级好，小鸟、小乌龟甚至小猴子都爱趴在它宽宽的背上一起晒太阳！' },
+
     /* 11. 星月天鹅湖 */
     { id: 'swan', name: '疣鼻天鹅', en: 'Mute Swan', zone: 'lake', cls: '鸟纲', order: '雁形目', family: '鸭科',
       habitat: '清澈湖泊与湿地', status: '国家二级', dietType: '草食', food: '水草、嫩茎', active: '昼行', heightCm: 145, sizeLabel: '全长约 1.45 米',
