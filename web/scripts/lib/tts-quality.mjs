@@ -502,7 +502,6 @@ export function inspectNameAudio(audio, options = {}) {
   // 3) 读音（声调）：按该词自身的拼音调号判定。
   //    注意：把中文段按字数「等分」只是近似定位（各字实际时长不等），
   //    因此声调结论一律降级为 warning —— 用于提示人工复听，不作为硬性失败。
-  const chars = charCount;
   let toneReport = null;
   if (checkTones && charText) {
     const toneList = [...charText].map((ch) => TONE_TABLE[ch] ?? 0);
