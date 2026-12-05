@@ -251,7 +251,7 @@ export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<
     "lemur": "/assets/tts/name/lemur.mp3?v=064e624a",
     "leopard": "/assets/tts/name/leopard.mp3?v=7637aa77",
     "lion": "/assets/tts/name/lion.mp3?v=281a87d5",
-    "lynx": "/assets/tts/name/lynx.mp3?v=e0dd74e7",
+    "lynx": "/assets/tts/name/lynx.mp3?v=266c329f",
     "macaque": "/assets/tts/name/macaque.mp3?v=12127ad4",
     "macaw": "/assets/tts/name/macaw.mp3?v=cf240e24",
     "mandarinduck": "/assets/tts/name/mandarinduck.mp3?v=82de02cc",
@@ -280,7 +280,7 @@ export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<
     "tortoise": "/assets/tts/name/tortoise.mp3?v=f62ed392",
     "treefrog": "/assets/tts/name/treefrog.mp3?v=ef2ca9db",
     "wolf": "/assets/tts/name/wolf.mp3?v=37bf82b8",
-    "zebra": "/assets/tts/name/zebra.mp3?v=32ea8f0a"
+    "zebra": "/assets/tts/name/zebra.mp3?v=044f946e"
   },
   "curious": {
     "alligator": "/assets/tts/curious/alligator.mp3?v=183774e3",
