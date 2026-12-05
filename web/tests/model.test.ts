@@ -153,14 +153,14 @@ describe('资产清单与语音资源绑定', () => {
 });
 
 describe('缩略图清单（列表性能契约）', () => {
-  it('缩略图与原图清单逐物种对齐，URL 指向 thumb 子目录且带 208 规格', () => {
+  it('缩略图与原图清单逐物种对齐，URL 指向 thumb 子目录且带 258 规格', () => {
     const artKeys = Object.keys(ANIMAL_ART).map(normalizeAssetKey).sort();
     const thumbKeys = Object.keys(ANIMAL_ART_THUMBS).map(normalizeAssetKey).sort();
     expect(thumbKeys).toEqual(artKeys);
 
     for (const url of Object.values(ANIMAL_ART_THUMBS)) {
       expect(url.startsWith('/assets/animals/thumb/')).toBe(true);
-      expect(url).toMatch(/-208\.webp\?v=[0-9a-f]{8}$/);
+      expect(url).toMatch(/-258\.webp\?v=[0-9a-f]{8}$/);
     }
   });
 
@@ -171,7 +171,7 @@ describe('缩略图清单（列表性能契约）', () => {
 
       // 同一物种的两档资源主干一致，只有目录与规格后缀不同。
       const stem = normalizeAssetKey(animal.id);
-      expect(normalizeAssetKey(urlStem(animal.thumbUrl).replace('-208.webp', ''))).toBe(stem);
+      expect(normalizeAssetKey(urlStem(animal.thumbUrl).replace('-258.webp', ''))).toBe(stem);
     }
     expect(STATS.withThumb).toBe(STATS.illustrated);
     expect(STATS.thumbAssets).toBe(Object.keys(ANIMAL_ART_THUMBS).length);
@@ -184,7 +184,7 @@ describe('萌宠/徽章缩略图', () => {
     const thumbKeys = Object.keys(MASCOT_THUMBS).map(normalizeAssetKey).sort();
     expect(thumbKeys).toEqual(artKeys);
     for (const url of Object.values(MASCOT_THUMBS)) {
-      expect(url).toMatch(/-208\.webp\?v=[0-9a-f]{8}$/);
+      expect(url).toMatch(/-258\.webp\?v=[0-9a-f]{8}$/);
     }
   });
 

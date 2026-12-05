@@ -58,7 +58,7 @@ export function LuckyDock({
         aria-label="点击和 Lucky 导览萌宠互动"
         onClick={handleToggle}
       >
-        {/* 浮窗只显示 76px，用 208px 缩略图；缩略图缺失时回退原图。 */}
+        {/* 浮窗只显示 76px，用 258px 预览图；预览图缺失时回退原图。 */}
         <LuckyMascotArt
           size={76}
           bounceToken={waveToken}

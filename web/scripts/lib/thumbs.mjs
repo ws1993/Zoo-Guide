@@ -2,7 +2,7 @@
  * 缩略图共享逻辑：被 gen-thumbs.mjs（生成）与 check-thumbs.mjs（集成前检查）复用。
  *
  * 单一 owner 原则：目标目录、规格、文件名规则、幂等判据都只在这里定义一份，
- * 生成脚本与检查脚本读同一套常量，避免「生成按 208、检查按别的尺寸」这种漂移。
+ * 生成脚本与检查脚本读同一套常量，避免「生成按一个尺寸、检查按另一个尺寸」这种漂移。
  */
 import { readdirSync, writeFileSync, mkdirSync, existsSync, statSync, readFileSync, rmSync } from 'node:fs';
 import { resolve, extname, basename, join } from 'node:path';
@@ -18,8 +18,12 @@ export const TARGETS = [
 ];
 
 export const SOURCE_EXT = new Set(['.jpg', '.jpeg', '.png', '.webp', '.avif']);
-/** 缩略图目标宽度（最小展示位 58px 的 3x、卡片位 104px 的 2x 都能覆盖）。 */
-export const THUMB_WIDTH = 208;
+/**
+ * 预览图目标宽度：全站唯一一档。
+ * 覆盖卡片位 104px@2x（208）、详情卡 260px 展示位、地图圆徽 58px@3x、萌宠浮窗 76px@3x。
+ * 详情卡与「查看原图」以外的所有位都用它，点开才请求原图（不做 208/258 两档并存）。
+ */
+export const THUMB_WIDTH = 258;
 export const THUMB_QUALITY = 80;
 export const SUFFIX = `-${THUMB_WIDTH}`;
 export const MANIFEST_NAME = '.thumbs-manifest.json';

@@ -279,7 +279,7 @@ function ZoneNode({
 }) {
   const members = animalsInZone(zone.id);
   const cover = zoneCoverAnimal(zone);
-  // 圆徽只显示 58px，优先 208px 缩略图；没有缩略图/徽章时回退动物封面（同样优先缩略图）。
+  // 圆徽只显示 58px，优先 258px 预览图；没有预览图/徽章时回退动物封面（同样优先预览图）。
   const badgeHref =
     zoneBadgeThumbUrl(zone.id) ??
     zoneBadgeUrl(zone.id) ??

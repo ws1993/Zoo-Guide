@@ -13,9 +13,18 @@ import type { Animal } from '@/lib/zoo/types';
 /**
  * 对开博物详情弹卡：左页插图（试点物种默认切至可互动 2.5D 萌宠，可一键切回博物版画）与分类，
  * 右页档案、语音、身高对比与冷知识翻牌。
+ * 左页版画位与卡片一样读 258px 预览图（不解码原图），点插图才按需打开原图查看器。
  * 语音按钮与卡片内的一致（独立触发 + 单通道互斥），萌宠自动与当前物种语音态联动。
  */
-export function DetailModal({ animal, onClose }: { animal: Animal | null; onClose: () => void }) {
+export function DetailModal({
+  animal,
+  onClose,
+  onZoom,
+}: {
+  animal: Animal | null;
+  onClose: () => void;
+  onZoom?: ((id: string) => void) | undefined;
+}) {
   const { activeKey, kidConfig, muted, toggleCall } = useAnimalAudio();
   // 冷知识展开态与「切回博物版画」态均按物种记录：切换物种自然重置，无需在 effect 里 setState。
   const [openFactId, setOpenFactId] = useState<string | null>(null);
@@ -109,8 +118,8 @@ export function DetailModal({ animal, onClose }: { animal: Animal | null; onClos
             />
           ) : (
             <div className="spread-art">
-              {/* 详情页展示位 260px，超出缩略图分辨率，这里用原图保证清晰度。 */}
-              <AnimalArt animal={animal} size="full" />
+              {/* 详情位 260px 用 258px 预览图（≈1:1 免放大），点插图才请求原图。 */}
+              <AnimalArt animal={animal} onZoom={onZoom} />
             </div>
           )}
 

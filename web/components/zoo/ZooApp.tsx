@@ -185,7 +185,7 @@ export function ZooApp() {
         onOpenAnimal={openLuckyAnimal}
       />
 
-      <DetailModal animal={detailAnimal} onClose={closeDetail} />
+      <DetailModal animal={detailAnimal} onClose={closeDetail} onZoom={openZoom} />
 
       {/* 原图查看器叠在档案弹卡之上：缩略图点开才请求原图，列表首屏保持轻量。 */}
       <ArtLightbox animal={zoomAnimal} onClose={closeZoom} />

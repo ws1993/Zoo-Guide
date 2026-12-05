@@ -19,7 +19,7 @@ import type { Animal } from '@/lib/zoo/types';
  * 展区强调色与是否已有插图。卡片整体可点击打开详情档案；卡内语音按钮独立触发
  * （见 ADR 0001），因此容器使用 role="button" 而非 <button>，避免嵌套按钮的非法结构。
  *
- * 插图位使用 208px 缩略图，点击插图可单独查看原图（onZoom），避免同一次点击既开原图又开档案。
+ * 插图位读 258px 预览图，点击插图可单独查看原图（onZoom），避免同一次点击既开原图又开档案。
  */
 export function AnimalCard({
   animal,

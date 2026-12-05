@@ -95,18 +95,21 @@ Vercel 每次部署都是不可变产物：
 | 响度 | 统一到 -16 LUFS 左右；播放端已把音量压到 0.9 防惊吓 |
 | 采样率 | 44.1 kHz 或 48 kHz |
 
-### 4.2 插图缩略图（208px）
+### 4.2 插图预览图（258px 单档）
 
-插图/徽章原图都是 ~300KB 大图，卡片位只显示 104px、地图圆徽 58px，直接加载会在首屏解码十几 MB。
-因此构建期由 `scripts/gen-thumbs.mjs` 额外生成 **208px 宽 webp 缩略图**：
+插图/徽章原图都是 ~300KB 大图，而展示位最大只有 260px（详情弹卡），卡片位 104px、地图圆徽 58px。
+因此构建期由 `scripts/gen-thumbs.mjs` 统一生成 **258px 宽 webp 预览图**（全站唯一一档，不再分 208/258）：
 
 | 项 | 说明 |
 | --- | --- |
-| 输出 | `public/assets/animals/thumb/<id>-208.webp`、`public/assets/mascot/thumb/<name>-208.webp` |
+| 输出 | `public/assets/animals/thumb/<id>-258.webp`、`public/assets/mascot/thumb/<name>-258.webp` |
 | 触发 | `predev` / `prebuild` 自动执行 `check:thumbs`；集成新图走 `npm run integrate:assets`；手动 `npm run gen:thumbs`（`-- --force` 全量重算） |
 | 缓存 | `.thumbs-manifest.json` 记录源文件大小与 mtime，原图未变则跳过解码；原图删除/改名会清掉孤儿缩略图 |
-| 使用位 | 卡片、地图圆徽、萌宠浮窗、徽章检视页（`thumbUrl` / `zoneBadgeThumbUrl()`）；详情弹卡与「查看原图」用原图 |
+| 使用位 | **所有展示位**（卡片、图鉴、详情弹卡、地图圆徽、萌宠浮窗、徽章检视页）统一用 `thumbUrl` / `zoneBadgeThumbUrl()`；原图只在「查看原图」查看器里按需请求 |
 | 入库 | 否（`.gitignore` 已排除），依赖构建期生成；`sharp` 在 devDependencies 中 |
+
+> 规格唯一 owner 是 `scripts/lib/thumbs.mjs` 的 `THUMB_WIDTH`：改尺寸后旧后缀文件会被判孤儿自动清理，
+> `sync-assets.mjs` 的清单后缀也直接取同一个 `SUFFIX`，不存在两处硬编码。
 
 ### 4.3 集成新图片的门禁（`integrate:assets`）
 
@@ -122,7 +125,7 @@ npm run integrate:assets    # = check:thumbs（核对并补齐缩略图）→ sy
 | 缺口 | 判定 | 处理 |
 | --- | --- | --- |
 | missing | 原图有、缩略图没有（新图刚放进 `public/`） | 生成该张缩略图 |
-| stale | 原图大小/时间变了、manifest 无记录、实际宽度不是 208 | 只重算这一张 |
+| stale | 原图大小/时间变了、manifest 无记录、实际宽度不等于规格宽度（`THUMB_WIDTH`） | 只重算这一张 |
 | orphan | 原图已删除/改名，缩略图还留着 | 删除孤儿文件 |
 
 只检查不写盘（交付前自检、人工核对）用 `npm run check:thumbs -- --check`：
@@ -153,7 +156,7 @@ npm run integrate:assets    # = check:thumbs（核对并补齐缩略图）→ sy
 | --- | --- |
 | 文件被替换 | 指纹变 → URL 变 → 浏览器视为新资源重新下载，无需清缓存 |
 | 文件未变 | 指纹不变 → URL 不变 → 长缓存照常命中，不浪费带宽 |
-| 为什么不用请求时间戳 | URL 每次都变等于彻底废掉缓存，首屏要重下全部媒体（≈45 MB），与 208px 缩略图的性能契约直接冲突 |
+| 为什么不用请求时间戳 | URL 每次都变等于彻底废掉缓存，首屏要重下全部媒体（≈45 MB），与 258px 预览图的性能契约直接冲突 |
 | 生成位置 | `scripts/sync-assets.mjs` 的 `scan()`（唯一 owner）：插图 / 缩略图 / 叫声 / TTS 语音 / 萌宠徽章共用同一条路径 |
 
 推论：**替换同名文件后仍必须重新部署**（清单是构建期产物），但不再需要手动改文件名或指导用户清缓存。
@@ -192,3 +195,4 @@ npm run integrate:assets    # = check:thumbs（核对并补齐缩略图）→ sy
 | 2026-12-04 | 接入物种叫声录音：新增黑天鹅 / 鸳鸯 / 白鹈鹕 / 梅花鹿 / 豚鼠 / 细尾獴 6 种，`sync:assets` 叫声清单 22 → 28 条；资产目录补 `CREDITS.md` 许可与署名 |
 | 2026-12-04 | 图片加载性能：新增 `gen-thumbs`（208px webp 缩略图）+ 卡片/圆徽/浮窗改用缩略图，详情与新增「查看原图」全屏查看器使用原图；首屏图片传输 3.8 MB → 52 KB |
 | 2026-12-04 | 缓存失效：资产清单加入内容指纹版本戳（`?v=<sha256 前 8 位>`），修复 `/assets/` 的 `immutable` 长缓存导致换图/换音后仍显示旧文件；`tests/model.test.ts` 新增 3 条版本戳契约断言 |
+| 2026-12-05 | 预览图统一为 258px 单档（取消 208 档）：详情弹卡也用预览图并支持点开看原图；`art.tsx` 去掉 `size` 分档，`DetailModal` 新增 `onZoom`，规格与后缀统一由 `lib/thumbs.mjs` 推导；58 张插图 + 13 枚徽章预览图合计 364 KB（原图 20.9 MB），旧 208 产物由孤儿清理删除 |

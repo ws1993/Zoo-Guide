@@ -107,8 +107,9 @@ export interface Animal extends AnimalBase {
   /** 插图 URL（有则为真实资源，无则为占位印章，不请求网络）。 */
   readonly artUrl: string | null;
   /**
-   * 列表用 208px 缩略图 URL（构建期由 scripts/gen-thumbs.mjs 生成）。
-   * 卡片/图鉴等小尺寸展示位用它可以避免解码整张原图；缺失时回退 artUrl。
+   * 258px 预览图 URL（构建期由 scripts/gen-thumbs.mjs 生成，全站唯一一档）。
+   * 卡片、图鉴、详情弹卡等所有展示位都用它避免解码整张原图；原始大图只在「查看原图」时按需请求。
+   * 缺失时回退 artUrl。
    */
   readonly thumbUrl: string | null;
   /** 叫声资源 URL；缺失时为 null（按钮进入「待补充」降级态）。 */

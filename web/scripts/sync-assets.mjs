@@ -12,6 +12,7 @@
 import { readdirSync, readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, resolve, extname, basename } from 'node:path';
+import { SUFFIX as THUMB_SUFFIX } from './lib/thumbs.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const PUBLIC = resolve(root, 'public');
@@ -31,7 +32,7 @@ const SOUND_EXT = new Set(['.mp3', '.m4a', '.ogg', '.wav', '.opus', '.aac']);
  * 内容指纹（sha256 前 8 位）作为缓存失效版本戳。
  *
  * 为什么不是「每次请求都带当前时间戳」：那样 URL 每刷新一次就变，浏览器与 CDN 缓存全部报废，
- * 首屏会把整本图鉴的插图与语音重下一遍，与「列表只下载 208px 缩略图」的性能契约直接冲突。
+ * 首屏会把整本图鉴的插图与语音重下一遍，与「列表只下载 258px 预览图」的性能契约直接冲突。
  * 内容指纹只在文件真的被替换时才改变 URL——更新立刻生效，没动的资源照常命中缓存。
  */
 function contentStamp(file) {
@@ -55,9 +56,9 @@ function scan(dir, allowed, urlPrefix) {
 }
 
 const art = scan(ART_DIR, ART_EXT, '/assets/animals/');
-// 缩略图由 scripts/gen-thumbs.mjs 生成（208px 宽 webp），这里只做清单登记。
+// 缩略图由 scripts/gen-thumbs.mjs 生成（258px 宽 webp），这里只做清单登记。
 const artThumbs = scan(THUMB_DIR, ART_EXT, '/assets/animals/thumb/');
-// 萌宠/展区徽章同样有大图位（地图圆徽 58px、萌宠浮窗 76px），小尺寸位统一用 208px 缩略图。
+// 萌宠/展区徽章同样有大图位（地图圆徽 58px、萌宠浮窗 76px、检视页 92px），统一用 258px 预览图。
 const mascotThumbs = scan(MASCOT_THUMB_DIR, ART_EXT, '/assets/mascot/thumb/');
 const calls = scan(SOUND_DIR, SOUND_EXT, '/assets/sounds/');
 const mascot = scan(MASCOT_DIR, ART_EXT, '/assets/mascot/');
@@ -65,8 +66,8 @@ const tts = Object.fromEntries(
   TTS_ROLES.map((role) => [role, scan(resolve(TTS_DIR, role), SOUND_EXT, `/assets/tts/${role}/`)]),
 );
 const ttsCount = Object.values(tts).reduce((sum, map) => sum + Object.keys(map).length, 0);
-// 缩略图文件名带 -208 规格后缀，清单键去掉后缀后与原图清单严格对齐（便于按同一 id 查找）。
-const THUMB_SUFFIX = '-208';
+// 缩略图文件名带 -<规格> 后缀（规格唯一 owner 是 scripts/lib/thumbs.mjs 的 SUFFIX），
+// 清单键去掉后缀后与原图清单严格对齐（便于按同一 id 查找）。
 const byStem = (map) =>
   Object.fromEntries(
     Object.entries(map)
@@ -90,7 +91,7 @@ const body = `/* eslint-disable */
 /** 有博物插图的物种（键为文件名主干，匹配时忽略大小写与分隔符）。 */
 export const ANIMAL_ART: Readonly<Record<string, string>> = ${JSON.stringify(art, null, 2)};
 
-/** 列表用 208px 缩略图（由 scripts/gen-thumbs.mjs 生成，键与原图清单一致）。 */
+/** 全站展示用 258px 预览图（由 scripts/gen-thumbs.mjs 生成，键与原图清单一致）。 */
 export const ANIMAL_ART_THUMBS: Readonly<Record<string, string>> = ${JSON.stringify(artThumbsByStem, null, 2)};
 
 /** 有叫声录音的物种（键同上）。 */
@@ -99,7 +100,7 @@ export const ANIMAL_CALLS: Readonly<Record<string, string>> = ${JSON.stringify(c
 /** 萌宠导览形象（lucky-guide）与展区 3D 徽章（badge-<zoneId>）。 */
 export const MASCOT_ASSETS: Readonly<Record<string, string>> = ${JSON.stringify(mascot, null, 2)};
 
-/** 萌宠/展区徽章的 208px 缩略图（地图圆徽、萌宠浮窗等小尺寸位使用，键与原图清单一致）。 */
+/** 萌宠/展区徽章的 258px 预览图（地图圆徽、萌宠浮窗、徽章检视页等所有展示位使用，键与原图清单一致）。 */
 export const MASCOT_THUMBS: Readonly<Record<string, string>> = ${JSON.stringify(mascotThumbsByStem, null, 2)};
 
 /** 预生成的拟人语音（小米 MiMo TTS），按角色分目录存放在 public/assets/tts/<role>/。 */

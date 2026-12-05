@@ -14,7 +14,7 @@
 | --- | --- | --- |
 | 画幅比例 | **1:1 正方形** | 卡片插图位是 104×104 方框 + `object-fit: cover`（[cards.css](../styles/cards.css)），非方图会被裁掉边角 |
 | 主档尺寸 | 2048×2048；1024×1024 可接受 | 现有 57 张实测：54 张 2048²、3 张 1024² |
-| 缩略图 | 宽 208px，构建时自动生成，**不要手放** | [thumbs.mjs](../scripts/lib/thumbs.mjs) `THUMB_WIDTH`，只限宽不裁高 |
+| 预览图 | 宽 258px，构建时自动生成，**不要手放** | [thumbs.mjs](../scripts/lib/thumbs.mjs) `THUMB_WIDTH`，只限宽不裁高 |
 | 允许格式 | `.jpg` `.jpeg` `.png` `.webp` `.avif` | 同上 `SOURCE_EXT` |
 | 透明通道 | 不需要（现有图全部无 alpha） | 背景本身就是 `#FBF7EC` 纸色，靠底色统一而非透明 |
 | 主体位置 | 绝对居中，四周均匀留白 | 104px 卡片位与 58px 地图圆徽都会做中心裁切 |
@@ -143,7 +143,7 @@
 
 | 位置 | 职责 |
 | --- | --- |
-| [thumbs.mjs](../scripts/lib/thumbs.mjs) | 目标目录、208px 规格、缩略图幂等判据（唯一 owner） |
+| [thumbs.mjs](../scripts/lib/thumbs.mjs) | 目标目录、258px 预览图规格、幂等判据（唯一 owner） |
 | [sync-assets.mjs](../scripts/sync-assets.mjs) | 扫描原图/缩略图生成资产清单与内容指纹版本戳 `?v=` |
 | [cards.css](../styles/cards.css) | 104×104 插图位与 `object-fit: cover` |
 | [model.ts](../lib/zoo/model.ts) | `normalizeAssetKey`、`thumbUrl`、徽章与萌宠 URL 派生 |
