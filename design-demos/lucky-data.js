@@ -427,6 +427,20 @@
       fact: '豚鼠特别开心时会原地蹦起来扭一下身子，这个可爱动作叫「爆米花跳」！',
       luckyTip: '如果看见小豚鼠突然原地乱蹦，别担心，它正开心得不得了呢！' },
 
+    { id: 'squirrel', name: '红松鼠', en: 'Red Squirrel', zone: 'farm', cls: '哺乳纲', order: '啮齿目', family: '松鼠科',
+      habitat: '温带针阔叶树林', status: '自然常见', dietType: '杂食', food: '松子、坚果、浆果', active: '昼行', heightCm: 24, sizeLabel: '体长约 24 厘米（不含蓬松大尾）',
+      pattern: 'leaf', palette: ['#B85D32', '#D4A14B', '#2E2B26'], traits: ['爱爬树', '大尾巴'],
+      tag: '坚果藏宝大尾巴', intro: '举着一把比身子还蓬松的红棕色大尾巴，抱起小松果咔嚓咔嚓啃得特别香。',
+      fact: '松鼠秋天会把坚果埋在好多小土坑里过冬，偶尔忘记的那几颗，春天就长成了小树苗！',
+      luckyTip: '松鼠的大尾巴既是跳树时的降落伞，冬天睡觉还能盖在身上当小被子！' },
+
+    { id: 'hedgehog', name: '刺猬', en: 'Hedgehog', zone: 'farm', cls: '哺乳纲', order: '真盲缺目', family: '猬科',
+      habitat: '林缘灌丛与草坡', status: '自然常见', dietType: '杂食', food: '昆虫、蚯蚓、野果', active: '夜行', heightCm: 20, sizeLabel: '身长约 20 厘米',
+      pattern: 'leaf', palette: ['#7A6855', '#C7A97C', '#2E2B26'], traits: ['夜行侠'],
+      tag: '带刺小饭团', intro: '背上披着几千根硬硬的小刺，尖尖黑鼻头一耸一耸，害羞时就团成圆圆刺球。',
+      fact: '刺猬身上的刺其实是由特别硬的毛变来的，刚出生的小刺猬刺是软软的，不会扎到妈妈！',
+      luckyTip: '其实刺猬不背大苹果回家，它晚上最爱在草丛里呼哧呼哧找小虫子吃！' },
+
     /* 8. 红土跳跳原 */
     { id: 'kangaroo', name: '红大袋鼠', en: 'Red Kangaroo', zone: 'austral', cls: '哺乳纲', order: '双门齿目', family: '袋鼠科',
       habitat: '澳洲红土草原', status: '自然常见', dietType: '草食', food: '青草、灌木叶', active: '晨昏', heightCm: 165, sizeLabel: '站高约 1.65 米',
@@ -505,6 +519,13 @@
       tag: '笔直小哨兵', intro: '每天轮流站在土丘高处笔直挺胸、左顾右盼，认真替全家人放哨。',
       fact: '放哨小獴有专门的“暗号密码”：看到天上老鹰和地上小蛇会发出完全不同的叫声！',
       luckyTip: '细尾獴眼周黑黑的圈就像天然太阳镜，大太阳下也不刺眼！' },
+
+    { id: 'camel', name: '双峰骆驼', en: 'Bactrian Camel', zone: 'savanna', cls: '哺乳纲', order: '偶蹄目', family: '骆驼科',
+      habitat: '亚洲戈壁与干旱草原', status: '自然常见', dietType: '草食', food: '干草、灌木枝、胡萝卜', active: '昼行', heightCm: 210, sizeLabel: '肩高约 2.1 米',
+      pattern: 'paw', palette: ['#C69352', '#8B6842', '#2E2B26'], traits: ['大长腿'],
+      tag: '沙漠双峰大船', intro: '背上顶着两座圆滚滚的大驼峰，长长睫毛眨呀眨，迈着稳稳的步伐不怕风沙。',
+      fact: '驼峰里装的不是水，而是满满的能量脂肪，帮它在沙漠里走好远都不怕饿！',
+      luckyTip: '骆驼有两排浓密长睫毛，还能把鼻孔紧紧闭上，大风沙来了也完全不怕！' },
 
     /* 10. 清溪湿地湾 */
     { id: 'otter', name: '亚洲小爪水獭', en: 'Asian Small-clawed Otter', zone: 'wetland', cls: '哺乳纲', order: '食肉目', family: '鼬科',
