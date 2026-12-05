@@ -21,6 +21,8 @@ const THUMB_DIR = resolve(ART_DIR, 'thumb');
 const SOUND_DIR = resolve(PUBLIC, 'assets/sounds');
 const MASCOT_DIR = resolve(PUBLIC, 'assets/mascot');
 const MASCOT_THUMB_DIR = resolve(MASCOT_DIR, 'thumb');
+const PETS_DIR = resolve(PUBLIC, 'assets/pets');
+const PET_SLOTS = ['idle', 'happy', 'roar', 'cozy', 'depth'];
 const TTS_DIR = resolve(PUBLIC, 'assets/tts');
 const TTS_ROLES = ['name', 'curious', 'scout'];
 const OUT = resolve(root, 'lib/zoo/assets.generated.ts');
@@ -62,6 +64,27 @@ const artThumbs = scan(THUMB_DIR, ART_EXT, '/assets/animals/thumb/');
 const mascotThumbs = scan(MASCOT_THUMB_DIR, ART_EXT, '/assets/mascot/thumb/');
 const calls = scan(SOUND_DIR, SOUND_EXT, '/assets/sounds/');
 const mascot = scan(MASCOT_DIR, ART_EXT, '/assets/mascot/');
+
+/** 扫描 public/assets/pets/<animalId>/ 下的四态表情图与深度图，自动附加内容指纹版本戳。 */
+function scanPets(dir) {
+  if (!existsSync(dir)) return {};
+  const out = {};
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const files = scan(resolve(dir, entry.name), ART_EXT, `/assets/pets/${encodeURIComponent(entry.name)}/`);
+    const slots = {};
+    for (const slot of PET_SLOTS) {
+      if (files[slot]) slots[slot] = files[slot];
+    }
+    if (Object.keys(slots).length > 0) {
+      out[entry.name] = slots;
+    }
+  }
+  return Object.fromEntries(Object.entries(out).sort(([a], [b]) => a.localeCompare(b)));
+}
+
+const pets = scanPets(PETS_DIR);
+const petCount = Object.keys(pets).length;
 const tts = Object.fromEntries(
   TTS_ROLES.map((role) => [role, scan(resolve(TTS_DIR, role), SOUND_EXT, `/assets/tts/${role}/`)]),
 );
@@ -103,6 +126,9 @@ export const MASCOT_ASSETS: Readonly<Record<string, string>> = ${JSON.stringify(
 /** 萌宠/展区徽章的 258px 预览图（地图圆徽、萌宠浮窗、徽章检视页等所有展示位使用，键与原图清单一致）。 */
 export const MASCOT_THUMBS: Readonly<Record<string, string>> = ${JSON.stringify(mascotThumbsByStem, null, 2)};
 
+/** 2.5D 互动萌宠资产（目录 public/assets/pets/<animalId>/，含内容指纹版本戳）。 */
+export const ANIMAL_PETS: Readonly<Record<string, Readonly<Partial<Record<'idle' | 'happy' | 'roar' | 'cozy' | 'depth', string>>>>> = ${JSON.stringify(pets, null, 2)};
+
 /** 预生成的拟人语音（小米 MiMo TTS），按角色分目录存放在 public/assets/tts/<role>/。 */
 export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<Record<string, string>>>> = ${JSON.stringify(tts, null, 2)};
 
@@ -111,6 +137,7 @@ export const ASSET_STATS = {
   art: ${Object.keys(art).length},
   calls: ${Object.keys(calls).length},
   mascot: ${Object.keys(mascot).length},
+  pets: ${petCount},
   tts: ${ttsCount},
   thumbs: ${Object.keys(artThumbsByStem).length},
   mascotThumbs: ${Object.keys(mascotThumbsByStem).length},
@@ -130,6 +157,7 @@ console.log(
   `\n  叫声 ${callCount} 个 → ${SOUND_DIR}` +
   `\n  缩略图 ${thumbCount} 个 → ${THUMB_DIR}` +
   `\n  萌宠/徽章 ${mascotCount} 个（缩略图 ${mascotThumbCount} 个）→ ${MASCOT_DIR}` +
+  `\n  2.5D 互动萌宠 ${petCount} 套 → ${PETS_DIR}` +
   `\n  拟人语音 ${ttsCount} 条 → ${TTS_DIR}` +
   (callCount === 0 ? '\n  提示：叫声目录为空，卡片显示「叫声待补充」降级态。' : ''),
 );

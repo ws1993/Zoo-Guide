@@ -3,10 +3,12 @@ import {
   ANIMAL_ART,
   ANIMAL_ART_THUMBS,
   ANIMAL_CALLS,
+  ANIMAL_PETS,
   ANIMAL_TTS,
   MASCOT_ASSETS,
   MASCOT_THUMBS,
 } from '@/lib/zoo/assets.generated';
+import { INTERACTIVE_PETS } from '@/lib/zoo/petPilot';
 import { CLUSTERS, ZONES } from '@/lib/zoo/data';
 import {
   ANIMALS,
@@ -231,6 +233,26 @@ describe('资源缓存失效契约（内容指纹版本戳）', () => {
     }
     for (const animal of ANIMALS) {
       if (animal.callUrl) expect(urlStem(animal.callUrl)).toMatch(/\.(mp3|m4a|ogg|wav|opus|aac)$/i);
+    }
+  });
+});
+
+describe('2.5D 互动萌宠资产与注册表契约', () => {
+  const STAMP = /\?v=[0-9a-f]{8}$/;
+
+  it('磁盘扫描到的每套 pets 目录都能对上一只合法动物', () => {
+    const animalKeys = new Set(ANIMALS.map((a) => normalizeAssetKey(a.id)));
+    for (const key of Object.keys(ANIMAL_PETS)) {
+      expect(animalKeys.has(normalizeAssetKey(key)), `pets/${key} 没有对应动物`).toBe(true);
+    }
+  });
+
+  it('已注册的每只 2.5D 互动萌宠都对应合法物种，且四态图与深度图齐全并带内容指纹', () => {
+    for (const pet of INTERACTIVE_PETS) {
+      expect(ANIMAL_BY_ID[pet.animalId], `注册萌宠 ${pet.animalId} 不在物种清单里`).toBeTruthy();
+      for (const [slot, url] of Object.entries(pet.assets)) {
+        expect(url, `${pet.animalId}.${slot} 缺少内容指纹版本戳`).toMatch(STAMP);
+      }
     }
   });
 });

@@ -1,7 +1,8 @@
 # 插图与萌宠出图规范（Asset Art Guide）
 
 > 本文回答「一张新图该怎么画、画多大、存到哪」。**画风母模板、硬规格、命名规则只在这里定义一次**，
-> 逐物种的可变字段（核心特征参考、点缀色、`animalId`）在 [asset-art-prompts.md](./asset-art-prompts.md)。
+> 逐物种的可变字段（核心特征参考、点缀色、`animalId`）在 [asset-art-prompts.md](./asset-art-prompts.md)；
+> 面向详情卡的 **2.5D 四态互动萌宠（路线 B）** 规范见 [interactive-pet-guide.md](./interactive-pet-guide.md)。
 >
 > 来源：整理自 2026-12-04 提交 `62b9aa0` 删除的 `promot/` 四份原始文档。原文随时可取回：
 > `git checkout 62b9aa0^ -- promot`。本文件是它们的受管替代，**不要再往仓库根放 `promot/`**。

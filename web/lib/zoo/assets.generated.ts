@@ -229,6 +229,29 @@ export const MASCOT_THUMBS: Readonly<Record<string, string>> = {
   "lucky-guide": "/assets/mascot/thumb/lucky-guide-258.webp?v=c51bb858"
 };
 
+/** 2.5D 互动萌宠资产（目录 public/assets/pets/<animalId>/，含内容指纹版本戳）。 */
+export const ANIMAL_PETS: Readonly<Record<string, Readonly<Partial<Record<'idle' | 'happy' | 'roar' | 'cozy' | 'depth', string>>>>> = {
+  "giraffe": {
+    "idle": "/assets/pets/giraffe/idle.jpg?v=688c6b41",
+    "happy": "/assets/pets/giraffe/happy.jpg?v=9bc40f8f",
+    "roar": "/assets/pets/giraffe/roar.jpg?v=9fb7ce69",
+    "cozy": "/assets/pets/giraffe/cozy.jpg?v=7e9c132c",
+    "depth": "/assets/pets/giraffe/depth.png?v=cae681a3"
+  },
+  "panda": {
+    "happy": "/assets/pets/panda/happy.jpg?v=1ab05089",
+    "roar": "/assets/pets/panda/roar.jpg?v=814039ec",
+    "cozy": "/assets/pets/panda/cozy.jpg?v=39a6505c",
+    "depth": "/assets/pets/panda/depth.png?v=d13ff9c1"
+  },
+  "tiger": {
+    "happy": "/assets/pets/tiger/happy.jpg?v=08707143",
+    "roar": "/assets/pets/tiger/roar.jpg?v=300cadd7",
+    "cozy": "/assets/pets/tiger/cozy.jpg?v=2c5c988a",
+    "depth": "/assets/pets/tiger/depth.png?v=8b595548"
+  }
+};
+
 /** 预生成的拟人语音（小米 MiMo TTS），按角色分目录存放在 public/assets/tts/<role>/。 */
 export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<Record<string, string>>>> = {
   "name": {
@@ -427,6 +450,7 @@ export const ASSET_STATS = {
   art: 61,
   calls: 55,
   mascot: 13,
+  pets: 3,
   tts: 183,
   thumbs: 61,
   mascotThumbs: 13,

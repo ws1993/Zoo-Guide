@@ -1,3 +1,4 @@
+import { ANIMAL_PETS } from './assets.generated';
 import { getAnimal, normalizeAssetKey, zoneBadgeUrl } from './model';
 
 export type TigerExpression = 'idle' | 'happy' | 'roar' | 'cozy';
@@ -34,12 +35,29 @@ export interface InteractivePetSpec {
   readonly resolveHitZone: (nx: number, ny: number) => TigerHitZoneId;
 }
 
+const PET_ASSETS_INDEX: ReadonlyMap<
+  string,
+  Readonly<Partial<Record<'idle' | 'happy' | 'roar' | 'cozy' | 'depth', string>>>
+> = new Map(Object.entries(ANIMAL_PETS).map(([key, slots]) => [normalizeAssetKey(key), slots]));
+
+function resolvePetAssets(
+  animalId: string,
+  fallbackIdle?: string | null,
+): InteractivePetSpec['assets'] {
+  const slots = PET_ASSETS_INDEX.get(normalizeAssetKey(animalId));
+  return {
+    idle: slots?.idle ?? fallbackIdle ?? `/assets/pets/${animalId}/idle.jpg`,
+    happy: slots?.happy ?? `/assets/pets/${animalId}/happy.jpg`,
+    roar: slots?.roar ?? `/assets/pets/${animalId}/roar.jpg`,
+    cozy: slots?.cozy ?? `/assets/pets/${animalId}/cozy.jpg`,
+    depth: slots?.depth ?? `/assets/pets/${animalId}/depth.png`,
+  };
+}
+
+const tigerResolved = resolvePetAssets('tiger', zoneBadgeUrl('beast'));
+
 export const TIGER_PET_ASSETS = {
-  idle: zoneBadgeUrl('beast') ?? '/assets/mascot/badge-beast.jpg',
-  happy: '/assets/pets/tiger/happy.jpg',
-  roar: '/assets/pets/tiger/roar.jpg',
-  cozy: '/assets/pets/tiger/cozy.jpg',
-  depth: '/assets/pets/tiger/depth.png?v=2',
+  ...tigerResolved,
   defaultModelUrl: '/assets/models/tiger.glb',
 } as const;
 
@@ -209,13 +227,7 @@ export const PANDA_PET_SPEC: InteractivePetSpec = Object.freeze({
     roar: '啃竹',
     cozy: '打盹',
   },
-  assets: {
-    idle: zoneBadgeUrl('panda') ?? '/assets/mascot/badge-panda.jpg',
-    happy: '/assets/pets/panda/happy.jpg',
-    roar: '/assets/pets/panda/roar.jpg',
-    cozy: '/assets/pets/panda/cozy.jpg',
-    depth: '/assets/pets/panda/depth.png',
-  },
+  assets: resolvePetAssets('panda', zoneBadgeUrl('panda')),
   defaultBubble: '摸摸圆头、点点鼻头、戳戳我怀里的竹笋或挠挠脚心试试～',
   modalDefaultBubble: '摸摸圆脑袋、点点竹笋或挠挠脚心，点右边语音我还会跟着开口哦！',
   reactions: PANDA_REACTIONS,
@@ -296,13 +308,7 @@ export const GIRAFFE_PET_SPEC: InteractivePetSpec = Object.freeze({
     roar: '嚼叶',
     cozy: '打盹',
   },
-  assets: {
-    idle: '/assets/pets/giraffe/idle.jpg',
-    happy: '/assets/pets/giraffe/happy.jpg',
-    roar: '/assets/pets/giraffe/roar.jpg',
-    cozy: '/assets/pets/giraffe/cozy.jpg',
-    depth: '/assets/pets/giraffe/depth.png',
-  },
+  assets: resolvePetAssets('giraffe'),
   defaultBubble: '摸摸小犄角、挠挠长脖子、点点鼻头或逗逗小毛尾试试～',
   modalDefaultBubble: '摸摸小犄角、挠挠长脖子或点点小蹄子，点右边语音我还会跟着开口哦！',
   reactions: GIRAFFE_REACTIONS,
@@ -317,6 +323,10 @@ const INTERACTIVE_PET_REGISTRY: ReadonlyMap<string, InteractivePetSpec> = new Ma
   [normalizeAssetKey(TIGER_PET_SPEC.animalId), TIGER_PET_SPEC],
   [normalizeAssetKey(PANDA_PET_SPEC.animalId), PANDA_PET_SPEC],
   [normalizeAssetKey(GIRAFFE_PET_SPEC.animalId), GIRAFFE_PET_SPEC],
+]);
+
+export const INTERACTIVE_PETS: readonly InteractivePetSpec[] = Object.freeze([
+  ...INTERACTIVE_PET_REGISTRY.values(),
 ]);
 
 export function getInteractivePet(animalId: string): InteractivePetSpec | null {
