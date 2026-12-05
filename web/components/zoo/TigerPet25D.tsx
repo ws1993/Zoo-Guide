@@ -1,0 +1,723 @@
+'use client';
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  getTigerPilotAnimal,
+  TIGER_EXPRESSION_LABELS,
+  TIGER_EXPRESSION_SHORT_LABELS,
+  TIGER_PET_SPEC,
+  type InteractivePetSpec,
+  type TigerExpression,
+  type TigerHitZoneId,
+} from '@/lib/zoo/petPilot';
+
+interface FloatingParticle {
+  id: number;
+  x: number;
+  y: number;
+  glyph: string;
+  dx: number;
+}
+
+export interface TigerPet25DProps {
+  /** 萌宠素材与热区配置，默认使用小老虎试点配置。 */
+  spec?: InteractivePetSpec;
+  /** 展示形态：lab 为 /lucky-3d 实验台完整模式；modal 为对开博物详情卡紧凑集成模式。 */
+  variant?: 'lab' | 'modal';
+  /** 实验台模式使用的单通道音频回调。 */
+  onPlayAudio?: (url: string, kind: 'call' | 'name' | 'kid', label: string) => void;
+  /** 详情卡集成模式使用：点鼻头时直接接入全局 AudioProvider 的叫声播放。 */
+  onTriggerCall?: () => void;
+  /** 当前正在播放的音频类型，驱动口型/律动联动。 */
+  activeAudioKind?: 'call' | 'name' | 'kid' | null;
+}
+
+const VERTEX_SHADER = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = vec4(position.xy, 0.0, 1.0);
+  }
+`;
+
+const FRAGMENT_SHADER = /* glsl */ `
+  precision highp float;
+
+  varying vec2 vUv;
+
+  uniform sampler2D uTexA;
+  uniform sampler2D uTexB;
+  uniform sampler2D uDepth;
+  uniform float uBlend;
+  uniform vec2 uParallax;
+  uniform float uTime;
+  uniform float uBreath;
+  uniform float uBounce;
+  uniform float uSquash;
+  uniform vec2 uPokeCenter;
+  uniform float uPokeEnergy;
+  uniform float uPokePhase;
+  uniform float uShowDepth;
+
+  vec2 clampUv(vec2 uv) {
+    return clamp(uv, vec2(0.002), vec2(0.998));
+  }
+
+  void main() {
+    // 以脚底附近 (0.5, 0.14 in GL bottom-up UV) 为锚点做呼吸与果冻压扁回弹
+    vec2 pivot = vec2(0.5, 0.14);
+    float rawDepth = texture2D(uDepth, vUv).r;
+    float fgMask = smoothstep(0.03, 0.16, rawDepth);
+
+    // 只对前景主体施加呼吸和果冻弹性，保持纯色底板纹丝不动
+    vec2 uv = vUv;
+    vec2 rel = uv - pivot;
+    float sx = 1.0 + uSquash * 0.095 - uBreath * 0.008;
+    float sy = 1.0 - uSquash * 0.085 + uBreath * 0.012;
+    vec2 bodyUv = pivot + vec2(rel.x / sx, (rel.y - uBounce * 0.045) / sy);
+
+    // 点击局部硅胶涟漪弹性
+    vec2 toPoke = bodyUv - uPokeCenter;
+    float distPoke = length(toPoke);
+    float rippleMask = exp(-distPoke * 9.5) * uPokeEnergy;
+    float rippleWave = sin(uPokePhase * 22.0 - distPoke * 16.0);
+    bodyUv += normalize(toPoke + vec2(0.0001)) * rippleMask * rippleWave * 0.018;
+
+    // 混合背景与前景形变
+    vec2 deformedUv = mix(vUv, bodyUv, fgMask);
+
+    // 两步迭代 2.5D 深度视差位移（鼻子与头部相对躯干和背景明显立体浮起）
+    float d1 = texture2D(uDepth, clampUv(deformedUv)).r;
+    vec2 offset1 = uParallax * (d1 - 0.28) * 0.036;
+    float d2 = texture2D(uDepth, clampUv(deformedUv - offset1 * 0.5)).r;
+    float depth = mix(d1, d2, 0.6);
+    vec2 finalUv = clampUv(deformedUv - uParallax * (depth - 0.28) * 0.036);
+
+    if (uShowDepth > 0.5) {
+      float vis = texture2D(uDepth, finalUv).r;
+      vec3 depthCol = mix(vec3(0.14, 0.12, 0.11), vec3(0.99, 0.82, 0.58), vis);
+      gl_FragColor = vec4(depthCol, 1.0);
+      return;
+    }
+
+    vec4 colA = texture2D(uTexA, finalUv);
+    vec4 colB = texture2D(uTexB, finalUv);
+    vec3 color = mix(colA.rgb, colB.rgb, uBlend);
+
+    // 从深度图估算软陶表面微法线，叠一层跟随视角的柔和暖光（增强真 3D 体积感）
+    float texel = 0.006;
+    float dL = texture2D(uDepth, clampUv(finalUv - vec2(texel, 0.0))).r;
+    float dR = texture2D(uDepth, clampUv(finalUv + vec2(texel, 0.0))).r;
+    float dD = texture2D(uDepth, clampUv(finalUv - vec2(0.0, texel))).r;
+    float dU = texture2D(uDepth, clampUv(finalUv + vec2(0.0, texel))).r;
+    vec3 normal = normalize(vec3((dL - dR) * 2.4, (dD - dU) * 2.4, 0.42));
+    vec3 lightDir = normalize(vec3(uParallax.x * 0.85 + 0.25, uParallax.y * 0.65 + 0.55, 1.0));
+    float spec = pow(max(dot(normal, lightDir), 0.0), 8.0);
+    float rim = pow(1.0 - max(normal.z, 0.0), 2.2) * smoothstep(0.1, 0.4, depth);
+
+    color += vec3(1.0, 0.96, 0.88) * (spec * 0.055 + rim * 0.032) * smoothstep(0.08, 0.3, depth);
+
+    gl_FragColor = vec4(color, 1.0);
+  }
+`;
+
+export function TigerPet25D({
+  spec = TIGER_PET_SPEC,
+  variant = 'lab',
+  onPlayAudio,
+  onTriggerCall,
+  activeAudioKind = null,
+}: TigerPet25DProps) {
+  const isModal = variant === 'modal';
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const hostRef = useRef<HTMLDivElement | null>(null);
+
+  const [expression, setExpression] = useState<TigerExpression>('idle');
+  const [bubble, setBubble] = useState<string>(isModal ? spec.modalDefaultBubble : spec.defaultBubble);
+  const [lastZone, setLastZone] = useState<string>('待机中');
+  const [hasInteracted, setHasInteracted] = useState(false);
+  const [showDepth, setShowDepth] = useState(false);
+  const [showZones, setShowZones] = useState(false);
+  const [webglReady, setWebglReady] = useState(false);
+  const [webglFailed, setWebglFailed] = useState(false);
+  const [particles, setParticles] = useState<FloatingParticle[]>([]);
+
+  // 渲染循环实时状态（ref 避免高频 setState 触发 React 重渲染）
+  const targetExprRef = useRef<TigerExpression>('idle');
+  const manualLockUntilRef = useRef<number>(0);
+  const lastInteractAtRef = useRef<number>(0);
+  const showDepthRef = useRef<boolean>(false);
+  const activeAudioRef = useRef<'call' | 'name' | 'kid' | null>(activeAudioKind);
+  const pokeRef = useRef({
+    cx: 0.5,
+    cy: 0.5,
+    startSec: -10,
+    strength: 0,
+  });
+  const particleIdRef = useRef(1);
+
+  const tiger = getTigerPilotAnimal();
+
+  useEffect(() => {
+    showDepthRef.current = showDepth;
+  }, [showDepth]);
+
+  useEffect(() => {
+    activeAudioRef.current = activeAudioKind;
+    const now = performance.now() / 1000;
+    if (activeAudioKind === 'call') {
+      targetExprRef.current = 'roar';
+      manualLockUntilRef.current = now + 2.6;
+    } else if (activeAudioKind === 'kid' || activeAudioKind === 'name') {
+      lastInteractAtRef.current = now;
+    }
+  }, [activeAudioKind]);
+
+  const displayExpression: TigerExpression = activeAudioKind === 'call' ? 'roar' : expression;
+  const displayStatus =
+    activeAudioKind === 'call'
+      ? '虎啸发声中'
+      : activeAudioKind === 'name'
+        ? '读名字中'
+        : activeAudioKind === 'kid'
+          ? '科普播报中'
+          : lastZone;
+
+  const spawnParticles = useCallback((px: number, py: number, glyphs: readonly string[]) => {
+    const created: FloatingParticle[] = glyphs.map((glyph, idx) => ({
+      id: particleIdRef.current++,
+      x: px + (idx - 1) * 16,
+      y: py - 8,
+      glyph,
+      dx: (idx - 1) * 20 + (Math.random() - 0.5) * 14,
+    }));
+    setParticles((prev) => [...prev.slice(-10), ...created]);
+    window.setTimeout(() => {
+      const ids = new Set(created.map((p) => p.id));
+      setParticles((prev) => prev.filter((p) => !ids.has(p.id)));
+    }, 950);
+  }, []);
+
+  const triggerExpression = useCallback((next: TigerExpression, holdMs = 3000, statusText?: string) => {
+    const now = performance.now() / 1000;
+    targetExprRef.current = next;
+    lastInteractAtRef.current = now;
+    manualLockUntilRef.current = next === 'idle' ? 0 : now + holdMs / 1000;
+    pokeRef.current = { cx: 0.5, cy: 0.52, startSec: now, strength: 0.85 };
+    setHasInteracted(true);
+    setExpression(next);
+    if (statusText) setLastZone(statusText);
+  }, []);
+
+  const triggerZone = useCallback(
+    (zone: TigerHitZoneId, clientX?: number, clientY?: number) => {
+      const reaction = spec.reactions[zone];
+      const now = performance.now() / 1000;
+      const stage = stageRef.current;
+
+      let px = stage ? stage.clientWidth / 2 : 130;
+      let py = stage ? stage.clientHeight * 0.45 : 120;
+      let glX = 0.5;
+      let glY = 0.5;
+
+      if (stage && clientX !== undefined && clientY !== undefined) {
+        const rect = stage.getBoundingClientRect();
+        px = clientX - rect.left;
+        py = clientY - rect.top;
+        glX = Math.max(0.05, Math.min(0.95, px / rect.width));
+        glY = Math.max(0.05, Math.min(0.95, 1 - py / rect.height));
+      }
+
+      pokeRef.current = {
+        cx: glX,
+        cy: glY,
+        startSec: now,
+        strength: zone === 'belly' ? 1.15 : 0.92,
+      };
+      targetExprRef.current = reaction.expression;
+      lastInteractAtRef.current = now;
+      manualLockUntilRef.current = now + reaction.holdMs / 1000;
+
+      setHasInteracted(true);
+      setExpression(reaction.expression);
+      setLastZone(reaction.label);
+      setBubble(reaction.bubble);
+      spawnParticles(px, py, reaction.particles);
+
+      if (reaction.playCall) {
+        if (onTriggerCall) {
+          onTriggerCall();
+        } else if (tiger?.callUrl && onPlayAudio) {
+          onPlayAudio(tiger.callUrl, 'call', `${tiger.name}叫声`);
+        }
+      }
+    },
+    [onPlayAudio, onTriggerCall, spawnParticles, spec, tiger],
+  );
+
+  // 初始化轻量 Three.js WebGL 2.5D 深度视差着色器
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+
+    let cancelled = false;
+    let rafId = 0;
+    let disposeAll: (() => void) | null = null;
+    const renderSize = isModal ? 280 : 320;
+
+    const init = async () => {
+      try {
+        const THREE = await import('three');
+        if (cancelled) return;
+
+        const renderer = new THREE.WebGLRenderer({
+          antialias: true,
+          alpha: false,
+          powerPreference: 'high-performance',
+        });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(renderSize, renderSize, false);
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+        const canvas = renderer.domElement;
+        canvas.className = 'pet-pilot-canvas';
+        canvas.setAttribute('aria-hidden', 'true');
+        host.appendChild(canvas);
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+        const loader = new THREE.TextureLoader();
+        const loadTex = (url: string, isColor: boolean) =>
+          new Promise<InstanceType<typeof THREE.Texture>>((resolve, reject) => {
+            loader.load(
+              url,
+              (tex) => {
+                tex.minFilter = THREE.LinearFilter;
+                tex.magFilter = THREE.LinearFilter;
+                tex.generateMipmaps = false;
+                if (isColor) tex.colorSpace = THREE.SRGBColorSpace;
+                resolve(tex);
+              },
+              undefined,
+              reject,
+            );
+          });
+
+        const [idleTex, happyTex, roarTex, cozyTex, depthTex] = await Promise.all([
+          loadTex(spec.assets.idle, true),
+          loadTex(spec.assets.happy, true),
+          loadTex(spec.assets.roar, true),
+          loadTex(spec.assets.cozy, true),
+          loadTex(spec.assets.depth, false),
+        ]);
+
+        if (cancelled) {
+          idleTex.dispose();
+          happyTex.dispose();
+          roarTex.dispose();
+          cozyTex.dispose();
+          depthTex.dispose();
+          renderer.dispose();
+          return;
+        }
+
+        const textures: Record<TigerExpression, InstanceType<typeof THREE.Texture>> = {
+          idle: idleTex,
+          happy: happyTex,
+          roar: roarTex,
+          cozy: cozyTex,
+        };
+
+        const uniforms = {
+          uTexA: { value: idleTex },
+          uTexB: { value: idleTex },
+          uDepth: { value: depthTex },
+          uBlend: { value: 0 },
+          uParallax: { value: new THREE.Vector2(0, 0) },
+          uTime: { value: 0 },
+          uBreath: { value: 0 },
+          uBounce: { value: 0 },
+          uSquash: { value: 0 },
+          uPokeCenter: { value: new THREE.Vector2(0.5, 0.5) },
+          uPokeEnergy: { value: 0 },
+          uPokePhase: { value: 0 },
+          uShowDepth: { value: 0 },
+        };
+
+        const geometry = new THREE.PlaneGeometry(2, 2);
+        const material = new THREE.ShaderMaterial({
+          vertexShader: VERTEX_SHADER,
+          fragmentShader: FRAGMENT_SHADER,
+          uniforms,
+        });
+        const quad = new THREE.Mesh(geometry, material);
+        scene.add(quad);
+
+        // 指针追踪
+        let targetX = 0;
+        let targetY = 0;
+        let currX = 0;
+        let currY = 0;
+
+        const onPointerMove = (e: PointerEvent) => {
+          const rect = host.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+          const spanX = Math.max(window.innerWidth * 0.42, 240);
+          const spanY = Math.max(window.innerHeight * 0.42, 220);
+          targetX = Math.max(-1, Math.min(1, (e.clientX - cx) / spanX));
+          targetY = Math.max(-1, Math.min(1, -(e.clientY - cy) / spanY));
+        };
+
+        const onWindowBlur = () => {
+          targetX = 0;
+          targetY = 0;
+        };
+
+        window.addEventListener('pointermove', onPointerMove, { passive: true });
+        window.addEventListener('blur', onWindowBlur);
+
+        let currentExpr: TigerExpression = 'idle';
+        let nextExpr: TigerExpression = 'idle';
+        let blend = 0;
+        let lastSec = performance.now() / 1000;
+        lastInteractAtRef.current = lastSec;
+        let nextBlinkAt = lastSec + 2.8;
+        let blinkEndAt = -1;
+        let talkToggleAt = 0;
+        let talkMouthOpen = false;
+
+        let isVisible = true;
+        const onVisibility = () => {
+          isVisible = document.visibilityState === 'visible';
+          lastSec = performance.now() / 1000;
+        };
+        document.addEventListener('visibilitychange', onVisibility);
+
+        const tick = () => {
+          rafId = window.requestAnimationFrame(tick);
+          if (!isVisible) return;
+
+          const now = performance.now() / 1000;
+          const dt = Math.min(0.05, Math.max(0, now - lastSec));
+          lastSec = now;
+
+          // 决定期望表情状态（音频播报口型 > 手动/触摸锁定 > 眨眼 > 久置打盹 > 待机）
+          let desired: TigerExpression = targetExprRef.current;
+
+          if (activeAudioRef.current === 'call') {
+            desired = 'roar';
+          } else if (activeAudioRef.current === 'kid' || activeAudioRef.current === 'name') {
+            if (now >= talkToggleAt) {
+              talkMouthOpen = !talkMouthOpen;
+              talkToggleAt = now + (talkMouthOpen ? 0.19 : 0.15) + Math.random() * 0.08;
+            }
+            desired = talkMouthOpen ? 'roar' : 'idle';
+          } else {
+            if (manualLockUntilRef.current > 0 && now >= manualLockUntilRef.current) {
+              manualLockUntilRef.current = 0;
+              targetExprRef.current = 'idle';
+              setExpression('idle');
+            }
+            desired = targetExprRef.current;
+
+            if (desired === 'idle') {
+              if (now - lastInteractAtRef.current > 16) {
+                desired = 'cozy';
+              } else {
+                if (now >= nextBlinkAt) {
+                  blinkEndAt = now + 0.165;
+                  nextBlinkAt = now + 3.0 + Math.random() * 2.5;
+                }
+                if (now <= blinkEndAt) {
+                  desired = 'cozy';
+                }
+              }
+            }
+          }
+
+          if (desired !== nextExpr) {
+            currentExpr = blend > 0.5 ? nextExpr : currentExpr;
+            nextExpr = desired;
+            blend = 0;
+            uniforms.uTexA.value = textures[currentExpr];
+            uniforms.uTexB.value = textures[nextExpr];
+          }
+          if (blend < 1) {
+            const speed = desired === 'cozy' && now <= blinkEndAt ? 16 : 8.5;
+            blend = Math.min(1, blend + dt * speed);
+          }
+
+          const idleDriftX = Math.sin(now * 0.85) * 0.14;
+          const idleDriftY = Math.cos(now * 0.62) * 0.08;
+          const alpha = 1 - Math.exp(-6.5 * dt);
+          currX += (targetX + idleDriftX - currX) * alpha;
+          currY += (targetY + idleDriftY - currY) * alpha;
+
+          const pokeElapsed = now - pokeRef.current.startSec;
+          let pokeEnergy = 0;
+          let bounce = 0;
+          let squash = 0;
+          if (pokeElapsed >= 0 && pokeElapsed < 0.85) {
+            const p = pokeElapsed / 0.85;
+            const env = Math.exp(-4.2 * p);
+            pokeEnergy = env * pokeRef.current.strength;
+            bounce = Math.abs(Math.sin(p * Math.PI * 2.2)) * env * 0.9 * pokeRef.current.strength;
+            squash = Math.sin(p * Math.PI * 3.5) * env * 0.85 * pokeRef.current.strength;
+          }
+
+          if (activeAudioRef.current) {
+            const audioPulse = Math.abs(Math.sin(now * (activeAudioRef.current === 'call' ? 11.5 : 8.2)));
+            bounce += audioPulse * 0.34;
+            squash += Math.sin(now * 9.5) * 0.22;
+          }
+
+          uniforms.uBlend.value = blend;
+          uniforms.uParallax.value.set(currX, currY);
+          uniforms.uTime.value = now;
+          uniforms.uBreath.value = Math.sin(now * 2.25);
+          uniforms.uBounce.value = bounce;
+          uniforms.uSquash.value = squash;
+          uniforms.uPokeCenter.value.set(pokeRef.current.cx, pokeRef.current.cy);
+          uniforms.uPokeEnergy.value = pokeEnergy;
+          uniforms.uPokePhase.value = Math.max(0, pokeElapsed);
+          uniforms.uShowDepth.value = !isModal && showDepthRef.current ? 1 : 0;
+
+          renderer.render(scene, camera);
+        };
+
+        renderer.render(scene, camera);
+        setWebglReady(true);
+        rafId = window.requestAnimationFrame(tick);
+
+        disposeAll = () => {
+          window.cancelAnimationFrame(rafId);
+          window.removeEventListener('pointermove', onPointerMove);
+          window.removeEventListener('blur', onWindowBlur);
+          document.removeEventListener('visibilitychange', onVisibility);
+          geometry.dispose();
+          material.dispose();
+          idleTex.dispose();
+          happyTex.dispose();
+          roarTex.dispose();
+          cozyTex.dispose();
+          depthTex.dispose();
+          renderer.dispose();
+          if (canvas.parentNode === host) host.removeChild(canvas);
+        };
+      } catch (err) {
+        console.error('[TigerPet25D] WebGL init failed:', err);
+        if (!cancelled) setWebglFailed(true);
+      }
+    };
+
+    void init();
+
+    return () => {
+      cancelled = true;
+      disposeAll?.();
+    };
+  }, [isModal, spec]);
+
+  const handleStageClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width;
+    const ny = (e.clientY - rect.top) / rect.height;
+    const zone = spec.resolveHitZone(nx, ny);
+    triggerZone(zone, e.clientX, e.clientY);
+  };
+
+  const fallbackImgUrl = spec.assets[displayExpression];
+
+  if (isModal) {
+    return (
+      <div className="spread-pet-wrap">
+        <div
+          ref={stageRef}
+          className="spread-art spread-pet-stage"
+          style={{ background: spec.bgColor }}
+          role="button"
+          tabIndex={0}
+          aria-label={`点击与${spec.name} 3D 萌宠互动：摸额头、点鼻头、戳肚皮或逗尾巴`}
+          onClick={handleStageClick}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              triggerZone('head');
+            }
+          }}
+        >
+          {(!webglReady || webglFailed) && (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
+              src={fallbackImgUrl}
+              alt={`${spec.name} 3D 萌宠`}
+              className="pet-pilot-fallback-img"
+              draggable={false}
+            />
+          )}
+          {!webglFailed && <div ref={hostRef} className={`pet-pilot-gl-host${webglReady ? ' is-ready' : ''}`} />}
+
+          {!hasInteracted && !activeAudioKind && (
+            <span className="spread-pet-touch-hint" aria-hidden="true">
+              摸摸我 ✨
+            </span>
+          )}
+
+          {activeAudioKind && (
+            <span className="spread-pet-live-pill" aria-hidden="true">
+              {displayStatus}
+            </span>
+          )}
+
+          <div className="pet-pilot-particles" aria-hidden="true">
+            {particles.map((p) => (
+              <span
+                key={p.id}
+                className="pet-particle"
+                style={{
+                  left: `${p.x}px`,
+                  top: `${p.y}px`,
+                  ['--dx' as string]: `${p.dx.toFixed(1)}px`,
+                }}
+              >
+                {p.glyph}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div className="spread-pet-moods" aria-label="切换萌宠表情">
+          {(['idle', 'happy', 'roar', 'cozy'] as const).map((expr) => (
+            <button
+              key={expr}
+              type="button"
+              className={`spread-pet-mood-btn${displayExpression === expr ? ' is-active' : ''}`}
+              onClick={() => triggerExpression(expr, expr === 'idle' ? 0 : 4200, TIGER_EXPRESSION_LABELS[expr])}
+            >
+              {TIGER_EXPRESSION_SHORT_LABELS[expr]}
+            </button>
+          ))}
+        </div>
+
+        <div className="spread-pet-bubble" role="status" aria-live="polite">
+          <span className="spread-pet-bubble-tag">{displayStatus}</span>
+          <p className="spread-pet-bubble-text">{bubble}</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="pet-pilot-body">
+      <div className="pet-pilot-bubble" role="status" aria-live="polite">
+        <span className="pet-pilot-bubble-badge">{displayStatus}</span>
+        <p className="pet-pilot-bubble-text">{bubble}</p>
+      </div>
+
+      <div
+        ref={stageRef}
+        className="pet-pilot-stage is-interactive"
+        style={{ background: spec.bgColor }}
+        role="button"
+        tabIndex={0}
+        aria-label="点击小老虎不同部位进行互动：摸额头、点鼻头、戳肚皮或逗尾巴"
+        onClick={handleStageClick}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            triggerZone('head');
+          }
+        }}
+      >
+        {(!webglReady || webglFailed) && (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            src={fallbackImgUrl}
+            alt="小老虎软陶萌宠"
+            className="pet-pilot-fallback-img"
+            draggable={false}
+          />
+        )}
+        {!webglFailed && <div ref={hostRef} className={`pet-pilot-gl-host${webglReady ? ' is-ready' : ''}`} />}
+
+        {showZones && (
+          <div className="pet-pilot-zone-overlay" aria-hidden="true">
+            <span className="pet-zone-pin is-head">摸头 · 眯笑</span>
+            <span className="pet-zone-pin is-snout">点鼻 · 嗷呜</span>
+            <span className="pet-zone-pin is-belly">戳肚 · Q弹</span>
+            <span className="pet-zone-pin is-tail">逗尾</span>
+            <span className="pet-zone-pin is-paw">击掌</span>
+          </div>
+        )}
+
+        <div className="pet-pilot-particles" aria-hidden="true">
+          {particles.map((p) => (
+            <span
+              key={p.id}
+              className="pet-particle"
+              style={{
+                left: `${p.x}px`,
+                top: `${p.y}px`,
+                ['--dx' as string]: `${p.dx.toFixed(1)}px`,
+              }}
+            >
+              {p.glyph}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div className="pet-pilot-control-group">
+        <div className="pet-pilot-chip-row" aria-label="切换表情状态">
+          {(['idle', 'happy', 'roar', 'cozy'] as const).map((expr) => (
+            <button
+              key={expr}
+              type="button"
+              className={`pet-chip-btn${displayExpression === expr ? ' is-active' : ''}`}
+              onClick={() => triggerExpression(expr, expr === 'idle' ? 0 : 4500, `表情：${TIGER_EXPRESSION_LABELS[expr]}`)}
+            >
+              {TIGER_EXPRESSION_LABELS[expr]}
+            </button>
+          ))}
+        </div>
+
+        <div className="pet-pilot-action-row">
+          {tiger?.callUrl && onPlayAudio && (
+            <button
+              type="button"
+              className={`lucky-lab-btn${activeAudioKind === 'call' ? ' is-playing' : ''}`}
+              onClick={() => onPlayAudio(tiger.callUrl!, 'call', '东北虎叫声')}
+            >
+              {activeAudioKind === 'call' ? '正在嗷呜…' : '听真虎啸'}
+            </button>
+          )}
+          {tiger?.kidAudioUrls.curious && onPlayAudio && (
+            <button
+              type="button"
+              className={`lucky-lab-btn is-secondary${activeAudioKind === 'kid' ? ' is-playing' : ''}`}
+              onClick={() => onPlayAudio(tiger.kidAudioUrls.curious!, 'kid', '虎宝小科普')}
+            >
+              {activeAudioKind === 'kid' ? '正在讲科普…' : '开口讲科普'}
+            </button>
+          )}
+          <button
+            type="button"
+            className={`pet-tool-btn${showZones ? ' is-active' : ''}`}
+            onClick={() => setShowZones((v) => !v)}
+          >
+            {showZones ? '隐藏热区' : '显示部位热区'}
+          </button>
+          <button
+            type="button"
+            className={`pet-tool-btn${showDepth ? ' is-active' : ''}`}
+            onClick={() => setShowDepth((v) => !v)}
+          >
+            {showDepth ? '看原图' : '透视深度图'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

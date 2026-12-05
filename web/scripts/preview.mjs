@@ -28,6 +28,8 @@ const MIME = {
   '.wav': 'audio/wav',
   '.ico': 'image/x-icon',
   '.txt': 'text/plain; charset=utf-8',
+  '.glb': 'model/gltf-binary',
+  '.gltf': 'model/gltf+json',
 };
 
 async function resolveFile(urlPath) {

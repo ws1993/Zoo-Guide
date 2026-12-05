@@ -1,40 +1,131 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
-import { LuckyMascot } from '@/components/zoo/art';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { LuckyMascotArt } from '@/components/zoo/LuckyMascotArt';
+import { PetModel3DStage } from '@/components/zoo/PetModel3DStage';
+import { TigerPet25D } from '@/components/zoo/TigerPet25D';
 import { ZONES, zoneBadgeThumbUrl, zoneBadgeUrl } from '@/lib/zoo/model';
 
+type PilotAudioKind = 'call' | 'name' | 'kid';
+
 /**
- * 萌宠与 12 展区 3D 软陶徽章检视页。
- * 说明：Three.js 程序化 3D 原型（lib/zoo/lucky3d.ts + components/zoo/LuckyMascot3D.tsx）
- * 已按需保留代码但暂停启用，当前全站统一走轻量的软陶渲染图 + 微动效路线。
+ * 3D 萌宠双路线试点对比页（/lucky-3d）：
+ * - 左列：路线 B（2.5D WebGL 深度视差 + 四态软陶微表情 + 分区摸头/点鼻/戳肚/声音口型联动），立即可玩。
+ * - 右列：路线 A（Three.js GLB 真 3D 软陶互动舞台），默认展示 3D 浮雕立牌占位，支持直接拖入或放进
+ *         public/assets/models/tiger.glb 立刻升级为真 360° 盲盒手办。
+ * - 下方保留 Lucky 与 12 生态区既有软陶徽章一览。
  */
 export default function Lucky3DShowcasePage() {
   const [artBounceToken, setArtBounceToken] = useState(0);
+  const [activeAudioKind, setActiveAudioKind] = useState<PilotAudioKind | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const activeUrlRef = useRef<string | null>(null);
+
+  const stopAudio = useCallback(() => {
+    const audio = audioRef.current;
+    if (audio) {
+      audio.pause();
+      audio.currentTime = 0;
+    }
+    activeUrlRef.current = null;
+    setActiveAudioKind(null);
+  }, []);
+
+  const playAudio = useCallback(
+    (url: string, kind: PilotAudioKind) => {
+      // 单通道互斥：再次点击同一音频即停止，点击另一音频先停旧再播新
+      if (activeUrlRef.current === url && activeAudioKind === kind) {
+        stopAudio();
+        return;
+      }
+      stopAudio();
+
+      const audio = new Audio(url);
+      const handleStop = () => {
+        if (audioRef.current === audio) {
+          activeUrlRef.current = null;
+          setActiveAudioKind(null);
+        }
+      };
+      audio.addEventListener('ended', handleStop, { once: true });
+      audio.addEventListener('error', handleStop, { once: true });
+
+      audioRef.current = audio;
+      activeUrlRef.current = url;
+      setActiveAudioKind(kind);
+      void audio.play().catch(handleStop);
+    },
+    [activeAudioKind, stopAudio],
+  );
+
+  useEffect(() => {
+    return () => {
+      stopAudio();
+    };
+  }, [stopAudio]);
 
   return (
     <main className="lucky-lab-page">
-      <header className="lucky-lab-header">
+      <header className="lucky-lab-header pet-pilot-header">
         <div>
-          <h1 className="lucky-lab-title">Lucky 软陶盲盒形象与 12 展区徽章一览</h1>
-          <p className="lucky-lab-sub">路线 1（软陶渲染图 + 轻量微动效）已启用 · Three.js 代码建模原型已禁用并保留代码</p>
+          <h1 className="lucky-lab-title">小老虎 3D 萌宠试点 · 双路线实测对比</h1>
+          <p className="lucky-lab-sub">
+            复用现有软陶画风（badge-beast.jpg）并排验证：左列立即可玩 2.5D 多态萌宠，右列为真 3D .glb 盲盒舞台
+          </p>
         </div>
         <Link href="/" className="lucky-lab-back">
           返回动物园地图
         </Link>
       </header>
 
-      <section className="lucky-lab-compare-grid">
-        <article className="lucky-lab-stage-card is-recommended">
+      <section className="lucky-lab-compare-grid pet-pilot-grid" aria-label="小老虎双路线对比">
+        <article className="lucky-lab-stage-card is-recommended pet-pilot-card">
           <div className="lucky-lab-card-head">
-            <span className="lucky-lab-tag is-primary">当前启用 · 路线 1</span>
-            <h2 className="lucky-lab-card-title">Lucky 软陶盲盒渲染图 + 呼吸/轻摇动效</h2>
+            <span className="lucky-lab-tag is-primary">路线 B · 立即可玩 · 100% 满血颜值</span>
+            <h2 className="lucky-lab-card-title">2.5D 深度视差 + 四态微表情小老虎</h2>
           </div>
 
+          <TigerPet25D onPlayAudio={playAudio} activeAudioKind={activeAudioKind} />
+
+          <div className="lucky-lab-hint">
+            基于 <code>badge-beast.jpg</code> + 3 张一致表情图 + 深度图 · 鼠标移动带立体景深与暖光扫光 · 支持摸头 / 点鼻 /
+            戳肚 / 逗尾 / 眨眼打盹与虎啸口型联动
+          </div>
+        </article>
+
+        <article className="lucky-lab-stage-card pet-pilot-card">
+          <div className="lucky-lab-card-head">
+            <span className="lucky-lab-tag is-amber">路线 A · 真 360° 盲盒手办舞台</span>
+            <h2 className="lucky-lab-card-title">Three.js GLB 软陶互动舞台（支持拖入模型）</h2>
+          </div>
+
+          <PetModel3DStage onPlayAudio={playAudio} activeAudioKind={activeAudioKind} />
+
+          <ol className="pet-pilot-recipe">
+            <li>
+              点「下载底图去生成 3D」保存 <code>tiger-softclay.jpg</code>
+            </li>
+            <li>
+              丢进 <strong>混元 3D</strong>（3d.hunyuan.tencent.com）或 <strong>Tripo3D / Meshy</strong> 导出{' '}
+              <code>.glb</code>
+            </li>
+            <li>
+              把 <code>.glb</code> 直接拖进上方舞台立即试玩，或放入 <code>web/public/assets/models/tiger.glb</code> 自动加载
+            </li>
+          </ol>
+        </article>
+      </section>
+
+      <section className="lucky-lab-dock-strip pet-pilot-wide">
+        <div className="lucky-lab-dock-strip-head">
+          <h2 className="lucky-lab-section-title">对照参考：全园导览 Lucky 与 12 生态区软陶徽章</h2>
+          <span className="lucky-lab-strip-note">目录：web/public/assets/mascot/</span>
+        </div>
+
+        <div className="pet-pilot-mascot-row">
           <div
-            className="lucky-lab-canvas-frame is-clickable"
+            className="pet-pilot-lucky-mini"
             role="button"
             tabIndex={0}
             aria-label="点击触发 Lucky 软陶图弹跳互动"
@@ -46,63 +137,37 @@ export default function Lucky3DShowcasePage() {
               }
             }}
           >
-            <LuckyMascotArt size={312} bounceToken={artBounceToken} />
+            <LuckyMascotArt size={120} bounceToken={artBounceToken} />
+            <span className="pet-pilot-lucky-caption">现有单图微动效（点击弹跳）</span>
           </div>
 
-          <div className="lucky-lab-actions">
-            <button type="button" className="lucky-lab-btn" onClick={() => setArtBounceToken((n) => n + 1)}>
-              点一下弹跳打招呼
-            </button>
-          </div>
-
-          <div className="lucky-lab-hint">
-            零 WebGL 体积与 GPU 负担 · 首页右下角与地图 12 展区圆徽已自动接入同系列资产
-          </div>
-        </article>
-
-        <article className="lucky-lab-stage-card is-disabled-card">
-          <div className="lucky-lab-card-head">
-            <span className="lucky-lab-tag">已禁用 · 代码保留</span>
-            <h2 className="lucky-lab-card-title">Three.js 纯代码程序化 3D 原型</h2>
-          </div>
-
-          <div className="lucky-lab-disabled-box">
-            <div className="lucky-lab-badge-frame">
-              <LuckyMascot size={64} />
-            </div>
-            <p className="lucky-lab-disabled-title">Three.js 实时渲染已停用</p>
-            <p className="lucky-lab-hint">
-              已保留 <code>lib/zoo/lucky3d.ts</code>、<code>LuckyMascot3D.tsx</code> 与依赖包未删；
-              运行时不再初始化 WebGL 上下文，右下角浮窗与检视页均以零负担静态图 + SVG 降级运行。
-            </p>
-          </div>
-        </article>
-      </section>
-
-      <section className="lucky-lab-dock-strip">
-        <div className="lucky-lab-dock-strip-head">
-          <h2 className="lucky-lab-section-title">12 个生态区 3D 软陶微缩徽章（自动映射地图圆徽）</h2>
-          <span className="lucky-lab-strip-note">目录：web/public/assets/mascot/badge-&lt;zoneId&gt;.jpg</span>
-        </div>
-
-        <div className="lucky-lab-zone-grid">
-          {ZONES.map((zone) => {
-            const url = zoneBadgeThumbUrl(zone.id) ?? zoneBadgeUrl(zone.id);
-            return (
-              <div key={zone.id} className="lucky-lab-zone-item">
-                <div className="lucky-lab-zone-medallion" style={{ borderColor: zone.accent, background: zone.tint }}>
-                  {url ? (
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img src={url} alt={`${zone.name} 3D 软陶徽章`} className="lucky-lab-zone-img" decoding="async" />
-                  ) : (
-                    <span className="lucky-lab-zone-empty">{zone.name.slice(0, 2)}</span>
-                  )}
+          <div className="lucky-lab-zone-grid pet-pilot-zone-grid">
+            {ZONES.map((zone) => {
+              const url = zoneBadgeThumbUrl(zone.id) ?? zoneBadgeUrl(zone.id);
+              return (
+                <div key={zone.id} className="lucky-lab-zone-item">
+                  <div
+                    className="lucky-lab-zone-medallion"
+                    style={{ borderColor: zone.accent, background: zone.tint }}
+                  >
+                    {url ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={url}
+                        alt={`${zone.name} 3D 软陶徽章`}
+                        className="lucky-lab-zone-img"
+                        decoding="async"
+                      />
+                    ) : (
+                      <span className="lucky-lab-zone-empty">{zone.name.slice(0, 2)}</span>
+                    )}
+                  </div>
+                  <strong className="lucky-lab-zone-name">{zone.name}</strong>
+                  <span className="lucky-lab-zone-id">badge-{zone.id}</span>
                 </div>
-                <strong className="lucky-lab-zone-name">{zone.name}</strong>
-                <span className="lucky-lab-zone-id">badge-{zone.id}</span>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       </section>
     </main>

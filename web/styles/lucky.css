@@ -535,3 +535,351 @@
     animation: none;
   }
 }
+
+/* ======================== 小老虎 3D 萌宠双路线试点 (/lucky-3d) ======================== */
+.pet-pilot-header,
+.pet-pilot-grid,
+.pet-pilot-wide {
+  max-width: 1040px;
+}
+
+.pet-pilot-card {
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.lucky-lab-tag.is-amber {
+  background: #fdebd8;
+  color: #a64b17;
+}
+
+.pet-pilot-body {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.pet-pilot-bubble {
+  width: 100%;
+  min-height: 62px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: #fbf7ec;
+  border: 1px solid rgba(201, 123, 42, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pet-pilot-bubble.is-3d-meta {
+  border-color: rgba(45, 106, 79, 0.22);
+}
+
+.pet-pilot-bubble-badge {
+  align-self: flex-start;
+  padding: 1px 8px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #f5e2cc;
+  color: #9e4716;
+}
+
+.pet-pilot-bubble.is-3d-meta .pet-pilot-bubble-badge {
+  background: var(--forest-soft);
+  color: var(--forest-deep);
+}
+
+.pet-pilot-bubble-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.pet-pilot-stage {
+  position: relative;
+  width: 320px;
+  height: 320px;
+  max-width: 100%;
+  border-radius: 28px;
+  background: #fdf2e7;
+  border: 1.5px solid rgba(201, 123, 42, 0.24);
+  overflow: hidden;
+  box-shadow: inset 0 2px 12px rgba(255, 255, 255, 0.85), 0 10px 24px rgba(145, 86, 36, 0.08);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pet-pilot-stage.is-interactive {
+  cursor: pointer;
+}
+
+.pet-pilot-stage.is-orbitable {
+  cursor: grab;
+  touch-action: none;
+}
+
+.pet-pilot-stage.is-orbitable:active {
+  cursor: grabbing;
+}
+
+.pet-pilot-stage.is-drag-over {
+  border-color: var(--forest);
+  box-shadow: 0 0 0 4px rgba(45, 106, 79, 0.2);
+}
+
+.pet-pilot-gl-host {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+
+.pet-pilot-gl-host.is-ready {
+  opacity: 1;
+}
+
+.pet-pilot-canvas,
+.pet-pilot-fallback-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.pet-pilot-error-box {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.pet-pilot-overlay-pill {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  padding: 5px 12px;
+  border-radius: 99px;
+  background: rgba(42, 37, 32, 0.78);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.pet-pilot-drop-mask {
+  position: absolute;
+  inset: 10px;
+  border-radius: 20px;
+  border: 2px dashed var(--forest);
+  background: rgba(251, 247, 236, 0.9);
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--forest-deep);
+  pointer-events: none;
+}
+
+.pet-pilot-zone-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.pet-zone-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 3px 8px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(42, 37, 32, 0.72);
+  color: #fffaf0;
+  white-space: nowrap;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16);
+}
+
+.pet-zone-pin.is-head {
+  left: 50%;
+  top: 26%;
+}
+
+.pet-zone-pin.is-snout {
+  left: 50%;
+  top: 50%;
+}
+
+.pet-zone-pin.is-belly {
+  left: 50%;
+  top: 74%;
+}
+
+.pet-zone-pin.is-tail {
+  left: 24%;
+  top: 72%;
+}
+
+.pet-zone-pin.is-paw {
+  left: 76%;
+  top: 66%;
+}
+
+.pet-pilot-particles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+@keyframes petParticleFloat {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.6);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--dx, 0px) * 0.25), -85%) scale(1.12);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx, 0px)), -260%) scale(0.92);
+  }
+}
+
+.pet-particle {
+  position: absolute;
+  font-size: 20px;
+  line-height: 1;
+  animation: petParticleFloat 0.92s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.pet-pilot-control-group {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+
+.pet-pilot-chip-row,
+.pet-pilot-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+}
+
+.pet-chip-btn,
+.pet-tool-btn {
+  padding: 5px 11px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.pet-chip-btn.is-active,
+.pet-tool-btn.is-active {
+  background: #d97724;
+  border-color: #d97724;
+  color: #fff;
+}
+
+@media (hover: hover) {
+  .pet-chip-btn:hover:not(.is-active),
+  .pet-tool-btn:hover:not(.is-active) {
+    background: #f5e7d5;
+    border-color: rgba(201, 123, 42, 0.45);
+    color: var(--ink);
+  }
+}
+
+.lucky-lab-btn.is-playing {
+  background: #c7622b;
+  color: #fff;
+}
+
+.pet-link-btn {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.pet-pilot-recipe {
+  margin: 0;
+  padding: 10px 14px 10px 28px;
+  width: 100%;
+  border-radius: 14px;
+  background: var(--paper-deep);
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--ink-muted);
+}
+
+.pet-pilot-recipe code {
+  font-size: 11.5px;
+  color: var(--ink);
+}
+
+.pet-pilot-mascot-row {
+  display: grid;
+  grid-template-columns: 164px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.pet-pilot-lucky-mini {
+  padding: 14px 10px;
+  border-radius: 18px;
+  background: var(--paper-deep);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  text-align: center;
+}
+
+.pet-pilot-lucky-caption {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+.pet-pilot-zone-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.pet-pilot-zone-grid .lucky-lab-zone-medallion {
+  width: 70px;
+  height: 70px;
+}
+
+@media (max-width: 900px) {
+  .pet-pilot-mascot-row {
+    grid-template-columns: 1fr;
+  }
+
+  .pet-pilot-zone-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 780px) {
+  .pet-pilot-zone-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
