@@ -40,6 +40,7 @@
 | `panda.mp3` | 大熊猫 | Public domain | Myself | Giant panda twittering.ogg | [链接](https://commons.wikimedia.org/wiki/File%3AGiant_panda_twittering.ogg) |
 | `peacock.mp3` | 蓝孔雀 | CC BY-SA 4.0 | Pamela Rasmussen | Pavo+cristatus.wav | [链接](https://commons.wikimedia.org/wiki/File%3APavo%2Bcristatus.wav) |
 | `pelican.mp3` | 白鹈鹕 | CC BY 4.0 | Marco Dragonetti | Great White Pelican (Pelecanus onocrotalus) sounds.ogg | [链接](https://commons.wikimedia.org/wiki/File%3AGreat_White_Pelican_(Pelecanus_onocrotalus)_sounds.ogg) |
+| `penguin.mp3` | 斑嘴环企鹅 | CC BY 4.0 | Ryan van Huyssteen | iNaturalist #378392423 | [链接](https://www.inaturalist.org/observations/378392423) |
 | `python.mp3` | 缅甸蟒（近似种） | CC BY | Suzanne Muzic | iNaturalist #389297347 | [链接](https://www.inaturalist.org/observations/389297347) |
 | `rabbit.mp3` | 垂耳兔 | CC BY | Naelin | iNaturalist #265568116 | [链接](https://www.inaturalist.org/observations/265568116) |
 | `raccoondog.mp3` | 貉 | CC BY-SA 4.0 | Adjutor101 | Tanuke.wav | [链接](https://commons.wikimedia.org/wiki/File:Tanuke.wav) |
@@ -54,6 +55,11 @@
 | `treefrog.mp3` | 红眼树蛙 | CC BY | Richard Littauer | iNaturalist #189422062 | [链接](https://www.inaturalist.org/observations/189422062) |
 | `wolf.mp3` | 灰狼 | Public domain | 未署名 | Wolf howls.ogg | [链接](https://commons.wikimedia.org/wiki/File%3AWolf_howls.ogg) |
 | `zebra.mp3` | 斑马 | CC0 | Christine Stone | iNaturalist #293825875 | [链接](https://www.inaturalist.org/observations/293825875) |
+
+## 直接补录说明
+
+- `penguin.mp3` 为工作区内直接补录（未经过 `studio/assets/sounds/` 管线）：源文件为 iNaturalist 观测 378392423 的原始录音（WAV 48 kHz 立体声 20.5 s），取 12.2–16.4 s 片段，转单声道 44.1 kHz、192 kbps MP3，首尾淡入淡出，响度归一化至约 -16 LUFS（实测 -16.8 LUFS，真峰 -4.7 dBFS）。
+- 该条目的 `manifest.json` 登记（含 `substitute` 字段）尚未回填 studio 管线；下次管线重跑时需按本条来源补入，避免被覆盖丢失。
 
 ## 近似种说明
 

@@ -168,6 +168,7 @@ export const ANIMAL_CALLS: Readonly<Record<string, string>> = {
   "panda": "/assets/sounds/panda.mp3?v=47c392cf",
   "peacock": "/assets/sounds/peacock.mp3?v=e78423f9",
   "pelican": "/assets/sounds/pelican.mp3?v=b142274a",
+  "penguin": "/assets/sounds/penguin.mp3?v=4eeac8b8",
   "python": "/assets/sounds/python.mp3?v=b4bec8e5",
   "rabbit": "/assets/sounds/rabbit.mp3?v=1d2cda06",
   "raccoondog": "/assets/sounds/raccoondog.mp3?v=a9c9d873",
@@ -405,7 +406,7 @@ export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<
 /** 资源统计，用于构建日志与测试断言。 */
 export const ASSET_STATS = {
   art: 58,
-  calls: 50,
+  calls: 51,
   mascot: 13,
   tts: 174,
   thumbs: 58,
