@@ -13,6 +13,8 @@
     "gen:thumbs": "node scripts/gen-thumbs.mjs",
     "check:thumbs": "node scripts/check-thumbs.mjs",
     "integrate:assets": "node scripts/check-thumbs.mjs && node scripts/sync-assets.mjs",
+    "sync:readme": "node scripts/sync-readme.mjs",
+    "check:readme": "node scripts/sync-readme.mjs --check",
     "predev": "node scripts/check-thumbs.mjs && node scripts/sync-assets.mjs",
     "dev": "next dev",
     "prebuild": "node scripts/check-thumbs.mjs && node scripts/sync-assets.mjs",

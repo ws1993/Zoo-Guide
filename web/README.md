@@ -85,8 +85,9 @@
 
 ## 四、本地运行
 
+命令都在本 README 所在目录执行。从 web 文件夹看就是 `cd web` 之后的样子。
+
 ```bash
-cd web
 npm install
 npm run dev        # 开发预览（自动准备插图与资源清单）
 npm run build      # 生产构建 → out/
@@ -132,7 +133,7 @@ npm run verify     # 类型检查 + 代码规范 + 测试 + 构建
 紧凑版，给要动代码的人。
 
 ```
-web/
+web/  ← 站点根目录（本 README 所在位置）
 ├── app/                    # Next.js App Router（静态导出）
 ├── components/zoo/         # 受控视图组件；ZooApp 是唯一状态容器
 ├── components/audio/       # 语音按钮、静音开关、童声角色设置
@@ -182,7 +183,7 @@ npm run test              # Vitest（70 个用例：内容不变量 + 语音通�
 
 ## 七、内容来源
 
-物种档案、生态区文案与地图坐标最初来自 `design-demos/lucky-data.js`（三套设计方向共用的原型数据层），
+物种档案、生态区文案与地图坐标最初来自仓库根的 `design-demos/lucky-data.js`（三套设计方向共用的原型数据层），
 已通过 `scripts/gen-data.mjs` 迁入 `lib/zoo/data.ts`。再次生成：`npm run gen:data`。
 
 截图位于 [docs/screenshots/](docs/screenshots/)（3200×2000，2× 清晰度，已做无损压缩）。
