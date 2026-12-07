@@ -101,3 +101,51 @@
 - 全部派生逻辑收口在 `web/lib/zoo/model.ts`；组件是受控的，状态只在 `ZooApp`。
 - 提交前跑 `cd web && npm run verify`（typecheck → lint → test → build）。
 - 语音交互的既有决策见 `web/docs/ADR/0001-voice-trigger-design.md`，别绕过单通道互斥。
+
+---
+
+## 四、README 双份同步（强制门禁）
+
+仓库有两份 README，**内容同源，位置不同**：
+
+| 文件 | 角色 | 能否手改 |
+| --- | --- | --- |
+| `web/README.md` | **唯一真源（owner）** | 只改这里 |
+| `README.md`（仓库根） | 自动生成的镜像，给 GitHub 首页看 | **禁止手改**，会被覆盖 |
+
+### 为什么不能直接复制
+
+`web/README.md` 里的链接与行内路径都是**相对 web 目录**的（`docs/screenshots/`、`docs/ADR/`、`lib/zoo/`）。
+原样复制到仓库根，5 张宣传图与 11 个文档链接会全部指向不存在的文件。
+
+因此同步器会做**路径前缀改写**：镜像里的本地路径统一加 `web/`，
+外链、锚点、`npm run xxx` 这类命令，以及代码块内部一律保持原样。
+
+### 三条硬约束
+
+1. **只改真源**：任何 README 内容修改都落在 `web/README.md`，改完立刻同步：
+   ```bash
+   cd web && npm run sync:readme
+   ```
+2. **禁止手改根 README**：根文件顶部有「自动生成」横幅；手改会在下次同步被覆盖，并让 CI 变红。
+3. **提交前自查**：
+   ```bash
+   cd web && npm run check:readme
+   ```
+   一致退出 0；漂移退出 1 并打印首个差异行。
+
+### 自动拦截
+
+- `web-ci.yml` 在 `push` / `pull_request` 上都会跑 `npm run check:readme`，漂移直接失败；
+- 注意 CI 的 `working-directory` 是 `web`，但它校验的是**仓库根**的镜像文件；
+- 若改了 `web/README.md` 却忘了同步，CI 报的就是「根 README.md 已与 web/README.md 不一致」。
+
+### 相关 owner（改了要一起改）
+
+| 位置 | 职责 |
+| --- | --- |
+| `web/README.md` | 内容唯一真源 |
+| `web/scripts/sync-readme.mjs` | 同步与校验器；路径前缀改写规则（`WEB_SUBDIRS`）也在这里 |
+| `README.md` | 生成产物，随真源变化 |
+| `web/package.json` | `sync:readme` / `check:readme` 两个入口 |
+| `.github/workflows/web-ci.yml` | 漂移拦截步骤 |
