@@ -5,10 +5,12 @@ on:
     branches: [main]
     paths:
       - 'web/**'
+      - 'README.md'
       - '.github/workflows/web-ci.yml'
   pull_request:
     paths:
       - 'web/**'
+      - 'README.md'
       - '.github/workflows/web-ci.yml'
 
 defaults:
@@ -39,6 +41,9 @@ jobs:
 
       - name: 单元测试（内容不变量 + 语音通道契约）
         run: npm run test
+
+      - name: README 双份一致性（根镜像 vs web 真源）
+        run: npm run check:readme
 
       - name: 静态构建
         run: npm run build
