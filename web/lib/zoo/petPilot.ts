@@ -396,6 +396,168 @@ export const CAPYBARA_PET_SPEC: InteractivePetSpec = Object.freeze({
   resolveHitZone: resolveCapybaraHitZone,
 });
 
+const PEACOCK_REACTIONS: Readonly<Record<TigerHitZoneId, TigerReaction>> = {
+  head: {
+    zone: 'head',
+    label: '摸小冠羽',
+    expression: 'happy',
+    bubble: '嘿嘿～头顶这三根蓝宝石小冠羽是不是很神气？轻轻摸一摸我就超开心！',
+    particles: ['💙', '✨', '🦚'],
+    holdMs: 2600,
+  },
+  snout: {
+    zone: 'snout',
+    label: '点小黄喙',
+    expression: 'roar',
+    bubble: '嘹亮打个招呼～我平时爱吃谷物、浆果和小虫子，声音在彩羽天空林里可响亮啦！',
+    particles: ['🎵', '✨', '💙'],
+    playCall: true,
+    holdMs: 2500,
+  },
+  belly: {
+    zone: 'belly',
+    label: '挠蓝肚皮',
+    expression: 'happy',
+    bubble: '好痒呀～猜猜看谁能开大屏？其实是孔雀哥哥哦，把羽毛抖得沙沙响是在吸引大家注意呢！',
+    particles: ['🦚', '💚', '✨'],
+    holdMs: 2700,
+  },
+  tail: {
+    zone: 'tail',
+    label: '点大扇尾',
+    expression: 'happy',
+    bubble: '瞧我尾羽上像“大眼睛”一样的翡翠蓝金斑纹！开屏足足超过 1.5 米，还能吓退小天敌呢！',
+    particles: ['🦚', '✨', '💛'],
+    holdMs: 2800,
+  },
+  paw: {
+    zone: 'paw',
+    label: '挠小橙脚',
+    expression: 'cozy',
+    bubble: '嘻嘻挠脚丫好舒服～晒着暖暖的阳光，我都想合起眼睛打个小盹啦……',
+    particles: ['💤', '✨', '🧡'],
+    holdMs: 2500,
+  },
+};
+
+function resolvePeacockHitZone(nx: number, ny: number): TigerHitZoneId {
+  // 底部两只坐姿小橙脚丫
+  if (ny > 0.76) return 'paw';
+  // 两侧展开的翠绿大眼睛开屏尾羽
+  if (ny > 0.44 && ny <= 0.8 && (nx < 0.34 || nx > 0.66)) return 'tail';
+  // 居中暖黄色小喙
+  if (nx > 0.42 && nx < 0.58 && ny > 0.44 && ny <= 0.56) return 'snout';
+  // 宝蓝色圆肚皮与小翅膀
+  if (ny > 0.56) return 'belly';
+  // 三根小冠羽与宝蓝圆脑袋
+  return 'head';
+}
+
+export const PEACOCK_PET_SPEC: InteractivePetSpec = Object.freeze({
+  animalId: 'peacock',
+  name: '蓝孔雀',
+  bgColor: '#FDF0EA',
+  callStatusLabel: '孔雀鸣叫中',
+  moodLabels: {
+    idle: '优雅开屏',
+    happy: '眯眼欢笑',
+    roar: '清亮鸣叫',
+    cozy: '暖阳打盹',
+  },
+  shortMoodLabels: {
+    idle: '开屏',
+    happy: '眯笑',
+    roar: '鸣叫',
+    cozy: '打盹',
+  },
+  assets: resolvePetAssets('peacock'),
+  defaultBubble: '摸摸小冠羽、点点小黄喙、摸摸大扇尾或挠挠小橙脚试试～',
+  modalDefaultBubble: '摸摸小冠羽、点点大扇尾或小黄喙，点右边语音我还会跟着开口哦！',
+  reactions: PEACOCK_REACTIONS,
+  resolveHitZone: resolvePeacockHitZone,
+});
+
+const ELEPHANT_REACTIONS: Readonly<Record<TigerHitZoneId, TigerReaction>> = {
+  head: {
+    zone: 'head',
+    label: '摸圆额头',
+    expression: 'happy',
+    bubble: '嘿嘿～摸到我头顶圆圆的两个小鼓包了吗？这是我们亚洲象独有的温柔标志哦！',
+    particles: ['💛', '✨', '🐘'],
+    holdMs: 2600,
+  },
+  snout: {
+    zone: 'snout',
+    label: '点小长鼻',
+    expression: 'roar',
+    bubble: '呜——！我的长鼻子既能稳稳卷起粗树干，又能灵巧地拾起一颗小花生，还能吸水喷背洗澡呢！',
+    particles: ['🎵', '💦', '✨'],
+    playCall: true,
+    holdMs: 2700,
+  },
+  belly: {
+    zone: 'belly',
+    label: '戳圆肚皮',
+    expression: 'happy',
+    bubble: '哈哈好痒呀～我肩高足足有 2.9 米，最爱吃脆脆的青草、甜甜的甘蔗和香喷喷的香蕉！',
+    particles: ['🍌', '🌿', '✨'],
+    holdMs: 2700,
+  },
+  tail: {
+    zone: 'tail',
+    label: '扇大耳朵',
+    expression: 'happy',
+    bubble: '呼啦呼啦～大耳朵里布满血管，天热扇一扇就像自带两把天然降温大蒲扇，超凉快！',
+    particles: ['🌬️', '✨', '💛'],
+    holdMs: 2700,
+  },
+  paw: {
+    zone: 'paw',
+    label: '捏粉脚垫',
+    expression: 'cozy',
+    bubble: '嗯～捏捏软乎乎的小脚垫太舒服啦！裹完泥巴防晒霜，我想在阳光下眯眼打个盹……',
+    particles: ['🐾', '💤', '✨'],
+    holdMs: 2600,
+  },
+};
+
+function resolveElephantHitZone(nx: number, ny: number): TigerHitZoneId {
+  // 底部坐姿小脚丫与粉色脚垫
+  if (ny > 0.72) return 'paw';
+  // 两侧宽大扇形降温大耳朵
+  if (ny > 0.22 && ny <= 0.58 && (nx < 0.29 || nx > 0.71)) return 'tail';
+  // 居中微卷小长鼻与小嘴
+  if (nx > 0.38 && nx < 0.68 && ny > 0.44 && ny <= 0.68) return 'snout';
+  // 圆润小肚皮与前腿
+  if (ny > 0.54) return 'belly';
+  // 双丘圆额头与大头区
+  return 'head';
+}
+
+export const ELEPHANT_PET_SPEC: InteractivePetSpec = Object.freeze({
+  animalId: 'elephant',
+  name: '亚洲象',
+  bgColor: '#FBF4E3',
+  callStatusLabel: '大象鸣叫中',
+  moodLabels: {
+    idle: '乖巧坐姿',
+    happy: '摸头眯笑',
+    roar: '长鼻欢鸣',
+    cozy: '暖阳打盹',
+  },
+  shortMoodLabels: {
+    idle: '乖巧',
+    happy: '眯笑',
+    roar: '欢鸣',
+    cozy: '打盹',
+  },
+  assets: resolvePetAssets('elephant'),
+  defaultBubble: '摸摸圆额头、点点小长鼻、扇扇大耳朵或捏捏粉脚垫试试～',
+  modalDefaultBubble: '点点小长鼻、扇扇大耳朵或戳戳圆肚皮，点右边语音我还会跟着开口哦！',
+  reactions: ELEPHANT_REACTIONS,
+  resolveHitZone: resolveElephantHitZone,
+});
+
 /**
  * 全站 2.5D 互动萌宠注册表（按 animalId 归一化索引）。
  * 后续每补齐一只动物的四态图 + 深度图，只需在此注册一条即可在详情卡与卡片徽标自动生效。
@@ -405,6 +567,8 @@ const INTERACTIVE_PET_REGISTRY: ReadonlyMap<string, InteractivePetSpec> = new Ma
   [normalizeAssetKey(PANDA_PET_SPEC.animalId), PANDA_PET_SPEC],
   [normalizeAssetKey(GIRAFFE_PET_SPEC.animalId), GIRAFFE_PET_SPEC],
   [normalizeAssetKey(CAPYBARA_PET_SPEC.animalId), CAPYBARA_PET_SPEC],
+  [normalizeAssetKey(PEACOCK_PET_SPEC.animalId), PEACOCK_PET_SPEC],
+  [normalizeAssetKey(ELEPHANT_PET_SPEC.animalId), ELEPHANT_PET_SPEC],
 ]);
 
 export const INTERACTIVE_PETS: readonly InteractivePetSpec[] = Object.freeze([

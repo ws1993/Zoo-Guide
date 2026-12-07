@@ -242,7 +242,11 @@ export const ANIMAL_PETS: Readonly<Record<string, Readonly<Partial<Record<'idle'
     "depth": "/assets/pets/capybara/depth.png?v=07b1d48d"
   },
   "elephant": {
-    "idle": "/assets/pets/elephant/idle.jpg?v=e8e93a10"
+    "idle": "/assets/pets/elephant/idle.jpg?v=e92ca21b",
+    "happy": "/assets/pets/elephant/happy.jpg?v=7823e121",
+    "roar": "/assets/pets/elephant/roar.jpg?v=4a4657fa",
+    "cozy": "/assets/pets/elephant/cozy.jpg?v=0c01cf26",
+    "depth": "/assets/pets/elephant/depth.png?v=ce35da1d"
   },
   "giraffe": {
     "idle": "/assets/pets/giraffe/idle.jpg?v=688c6b41",
@@ -258,7 +262,11 @@ export const ANIMAL_PETS: Readonly<Record<string, Readonly<Partial<Record<'idle'
     "depth": "/assets/pets/panda/depth.png?v=d13ff9c1"
   },
   "peacock": {
-    "idle": "/assets/pets/peacock/idle.jpg?v=39ee4122"
+    "idle": "/assets/pets/peacock/idle.jpg?v=9118fbea",
+    "happy": "/assets/pets/peacock/happy.jpg?v=8bb88acb",
+    "roar": "/assets/pets/peacock/roar.jpg?v=6e2f5295",
+    "cozy": "/assets/pets/peacock/cozy.jpg?v=b0672d44",
+    "depth": "/assets/pets/peacock/depth.png?v=85c00b5f"
   },
   "tiger": {
     "happy": "/assets/pets/tiger/happy.jpg?v=08707143",
