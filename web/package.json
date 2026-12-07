@@ -2,6 +2,7 @@
   "name": "lucky-zoo-guide",
   "version": "1.0.0",
   "private": true,
+  "license": "SEE LICENSE IN ../LICENSE",
   "description": "Lucky动物园 · 森屿手账 — 面向儿童科普的互动生态地图与博物图鉴（含名称朗读与动物叫声播报）",
   "engines": {
     "node": ">=20.9.0"

@@ -36,6 +36,8 @@ const BANNER = `<!--
 /** 给「本地相对路径」加 web/ 前缀；外链 / 锚点 / 已带前缀的原样返回（幂等）。 */
 function localize(target) {
   if (/^(https?:|mailto:|tel:|#|\/)/.test(target)) return target;
+  // 仓库根的文件（如 LICENSE）在真源里写成 ../x，镜像侧要还原为 ./x
+  if (target.startsWith('../')) return target.slice(3);
   if (target === 'web' || target.startsWith('web/')) return target;
   return `web/${target}`;
 }
