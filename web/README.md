@@ -209,9 +209,13 @@ npm run test              # Vitest（70 个用例：内容不变量 + 语音通�
 
 **商业授权请联系**：通过 [GitHub Issues](https://github.com/ws1993/Zoo-Guide/issues) 发起，或直接联系仓库作者。
 
-> 说明：PolyForm Noncommercial **不是** MIT。MIT 允许商业使用，本许可证明确不允许。若你需要的是可商用的宽松许可，请勿套用本项目条款。
-
 ### 第三方素材与依赖
 
 - 代码依赖（Next.js、React、Three.js 等）各自遵循其原有开源许可，见 `package.json` 与各自仓库。
 - 动物百科事实性资料属公共知识；站内的手绘插图、软陶萌宠形象、童声配音与文案为本项目原创，同样适用上述非商业条款。
+
+---
+
+## 友链
+
+- [LINUX DO](https://linux.do/)
