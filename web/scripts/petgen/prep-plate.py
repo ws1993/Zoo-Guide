@@ -24,10 +24,15 @@
   # 1) 真实照片 → 基准图（同时产出变换文件）
   python scripts/petgen/prep-plate.py ~/Downloads/mycat.jpg --out public/assets/pets/_custom/mycat/idle.jpg --fill "#FDF1EB"
 
-  # 2) 三态复用同一变换，保证像素锁定
-  python scripts/petgen/prep-plate.py ~/Downloads/mycat_happy.jpg --out public/assets/pets/_custom/mycat/happy.jpg --use-transform public/assets/pets/_custom/mycat/plate-transform.json
+  # 2) 三态对齐到 idle 目标框（推荐：网页端/手拉出图必用，对构图漂移免疫）
+  python scripts/petgen/prep-plate.py ~/Downloads/mycat_happy.jpg \
+    --out public/assets/pets/_custom/mycat/happy.jpg \
+    --align-to public/assets/pets/_custom/mycat/idle.jpg
 
-  # 3) 验收/门禁：不合规直接非零退出（供 generate.mjs 与 CI 调用）
+  #    若四张本来就是同一机位（同一张图派生），也可复用绝对变换：
+  #    ... --use-transform public/assets/pets/_custom/mycat/plate-transform.json
+
+  # 3) 验收/门禁：不合规直接非零退出（供 import.mjs 与 CI 调用）
   python scripts/petgen/prep-plate.py public/assets/pets/_custom/mycat/idle.jpg --check
 """
 from __future__ import annotations
@@ -172,6 +177,45 @@ def apply_transform(arr: np.ndarray, tf: dict, fill: np.ndarray) -> np.ndarray:
     return canvas
 
 
+def target_rect_from_idle(idle_path: Path) -> dict:
+    """从已规整的 idle 图（1024 纯底）读出主体框，作为三态对齐的目标框。"""
+    arr = load_rgb(idle_path)
+    med, _ = corner_stats(arr)
+    mask = foreground_mask(arr, med)
+    ys, xs = np.where(mask > 0)
+    if len(xs) == 0:
+        raise ValueError(f"无法从 {idle_path.name} 分离主体，不能作为对齐目标")
+    return {"x0": int(xs.min()), "y0": int(ys.min()), "x1": int(xs.max()), "y1": int(ys.max())}
+
+
+def compute_align_transform(mask: np.ndarray, target: dict) -> dict:
+    """把当前图的主体对齐到 idle 的目标框（对每次构图的漂移免疫）。
+
+    为什么不直接复用 idle 的绝对 scale/offset：网页端/Gemini 每次出图都会重新构图。
+    实测把"主体偏移 + 尺寸不同"的出图盲复用 idle 变换，得到：
+    主体宽度偏差 41.3%、水平偏移 28.5% 画布、占高 76.3%、头顶留白 0%（直接切头）。
+    所以这里改成"读当前图自己的主体框 → 按比例缩放 → 头顶对齐 + 水平居中到目标框"。
+    """
+    ys, xs = np.where(mask > 127)
+    if len(xs) == 0:
+        raise ValueError("当前图找不到主体，无法对齐到目标框")
+    cw = max(int(xs.max() - xs.min()), 1)
+    ch = max(int(ys.max() - ys.min()), 1)
+    tw = max(target["x1"] - target["x0"], 1)
+    th = max(target["y1"] - target["y0"], 1)
+    scale = float(min(tw / cw, th / ch))
+    src_cx = (xs.min() + xs.max()) / 2.0
+    tgt_cx = (target["x0"] + target["x1"]) / 2.0
+    return {
+        "scale": round(scale, 6),
+        "src_bbox": [int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())],
+        "src_size": [int(mask.shape[1]), int(mask.shape[0])],
+        "dst_offset_x": round(tgt_cx - src_cx * scale, 3),
+        "dst_offset_y": round(target["y0"] - ys.min() * scale, 3),
+        "aligned_to": "idle",
+        "target_bbox": [target["x0"], target["y0"], target["x1"], target["y1"]],
+    }
+
 def flatten_background(arr: np.ndarray, fill: np.ndarray, tol: float = PLATE_TOL) -> np.ndarray:
     """把与底色接近的像素拍成精确底色，消掉轻微渐变/暗角（否则深度掩码会糊）。"""
     dist = np.linalg.norm(arr.astype(np.float32) - fill[None, None, :], axis=2)
@@ -238,6 +282,12 @@ def main() -> int:
     ap.add_argument("--mode", choices=("auto", "plate", "matte"), default="auto")
     ap.add_argument("--fill", default=None, help="目标底色，如 '#FDF1EB'；省略则取画面四角中位色")
     ap.add_argument("--use-transform", type=Path, default=None, help="复用 idle 的 plate-transform.json 以保持像素锁定")
+    ap.add_argument(
+        "--align-to",
+        type=Path,
+        default=None,
+        help="对齐到已规整的 idle 图（1024 纯底）：手动/网页端出图的三态必用，对构图漂移免疫",
+    )
     ap.add_argument("--write-transform", type=Path, default=None, help="把本次算出的变换写到该路径")
     ap.add_argument("--check", action="store_true", help="只做合规检查，不合规非零退出")
     ap.add_argument("--report", type=Path, default=None, help="把质检报告写成 JSON")
@@ -266,31 +316,35 @@ def main() -> int:
         mode = "plate" if spread.max() < CORNER_TOL else "matte"
     fill = hex_to_rgb(a.fill) if a.fill else med
 
-    # ---- 复用变换（三态）：不重新算构图，保证像素锁定
-    if a.use_transform:
-        tf = json.loads(a.use_transform.read_text("utf8"))
-        work = flatten_background(arr, fill) if mode == "plate" else arr
-        if mode == "matte":
-            alpha = matte_mask(arr).astype(np.float32) / 255.0
-            flat = np.tile(fill.astype(np.uint8), (arr.shape[0], arr.shape[1], 1))
-            work = (arr.astype(np.float32) * alpha[..., None] + flat * (1 - alpha[..., None])).astype(np.uint8)
-        plate = apply_transform(work, tf, fill)
-        reused = True
+    # ---- 先把输入合成为"纯底工作图"，并取当前图自己的主体掩码
+    if mode == "plate":
+        work = flatten_background(arr, fill)
+        cur_mask = foreground_mask(work, fill)
     else:
-        if mode == "plate":
-            work = flatten_background(arr, fill)
-            mask = foreground_mask(work, fill)
-        else:
-            alpha = matte_mask(arr).astype(np.float32) / 255.0
-            flat = np.tile(fill.astype(np.uint8), (arr.shape[0], arr.shape[1], 1))
-            work = (arr.astype(np.float32) * alpha[..., None] + flat * (1 - alpha[..., None])).astype(np.uint8)
-            mask = (alpha > 0.5).astype(np.uint8) * 255
-        tf = compute_transform(mask)
+        alpha = matte_mask(arr).astype(np.float32) / 255.0
+        flat = np.tile(fill.astype(np.uint8), (arr.shape[0], arr.shape[1], 1))
+        work = (arr.astype(np.float32) * alpha[..., None] + flat * (1 - alpha[..., None])).astype(np.uint8)
+        cur_mask = (alpha > 0.5).astype(np.uint8) * 255
+
+    # ---- 栅格决策：对齐目标框 > 复用绝对变换 > 自算构图
+    # 网页端/Gemini 手动出图必须走 align_to：每次构图都会漂，盲复用会切头错位。
+    if a.align_to:
+        target = target_rect_from_idle(a.align_to)
+        tf = compute_align_transform(cur_mask, target)
         plate = apply_transform(work, tf, fill)
-        reused = False
+        grid_mode = "aligned"
+    elif a.use_transform:
+        tf = json.loads(a.use_transform.read_text("utf8"))
+        plate = apply_transform(work, tf, fill)
+        grid_mode = "reused"
+    else:
+        tf = compute_transform(cur_mask)
+        plate = apply_transform(work, tf, fill)
+        grid_mode = "computed"
+    reused = grid_mode != "computed"
 
     rep = inspect(plate, fill)
-    rep.update({"mode": mode, "transform_reused": reused, "transform": tf})
+    rep.update({"mode": mode, "grid_mode": grid_mode, "transform_reused": reused, "transform": tf})
     rep["violations"] = spec_violations(rep)
 
     if a.out:
@@ -299,7 +353,8 @@ def main() -> int:
         if a.write_transform:
             a.write_transform.parent.mkdir(parents=True, exist_ok=True)
             a.write_transform.write_text(json.dumps(tf, ensure_ascii=False, indent=2), "utf8")
-        print(f"✓ {a.input.name} → {a.out} [{mode}{'/复用变换' if reused else ''}]")
+    tag = {"aligned": "/对齐目标框", "reused": "/复用变换", "computed": ""}[grid_mode]
+    print(f"✓ {a.input.name} → {a.out} [{mode}{tag}]")
     if a.report:
         a.report.parent.mkdir(parents=True, exist_ok=True)
         a.report.write_text(json.dumps(rep, ensure_ascii=False, indent=2), "utf8")

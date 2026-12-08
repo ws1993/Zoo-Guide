@@ -53,7 +53,7 @@ if (id.startsWith('_')) {
 
 const petDir = resolve(CUSTOM_DIR, id);
 if (!existsSync(petDir)) {
-  console.error(`✗ 目录不存在：${petDir}\n  先跑：node scripts/petgen/generate.mjs --id ${id} --photo <照片>`);
+  console.error(`✗ 目录不存在：${petDir}\n  先跑：node scripts/petgen/import.mjs --id ${id}（它会把投放目录里的图规整成五槽）`);
   process.exit(1);
 }
 

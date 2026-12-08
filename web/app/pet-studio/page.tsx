@@ -55,7 +55,7 @@ const monoStyle: React.CSSProperties = {
  * 与 /lucky-3d 的分工：
  * - /lucky-3d 是"物种萌宠"实验台，物种写死在 data.ts；
  * - /pet-studio 是"用户自定义萌宠"，形象来自 `public/assets/pets/_custom/<petId>/`，
- *   由 `scripts/petgen/generate.mjs` + `register.mjs` 生成，不与物种清单耦合。
+ *   由 `scripts/petgen/import.mjs` 把网页端手动跑出的图规整而来，不与物种清单耦合。
  */
 export default function PetStudioPage() {
   const [manifest, setManifest] = useState<CustomPetManifest | null>(null);
@@ -154,16 +154,14 @@ export default function PetStudioPage() {
             <p style={{ margin: 0, fontSize: 13.5, color: '#6C6355', lineHeight: 1.8 }}>
               清单 <code>{MANIFEST_URL}</code> 尚不存在{loadError ? `（${loadError}）` : ''}。按下面三步生成第一只：
             </p>
-            <pre style={monoStyle}>{`# 1) 照片 → 合规底板（自动抠图 + 构图归一 + 像素锁定变换）
-python scripts/petgen/prep-plate.py ~/Downloads/mycat.jpg \\
-  --out public/assets/pets/_custom/mycat/idle.jpg \\
-  --write-transform public/assets/pets/_custom/mycat/plate-transform.json
+            <pre style={monoStyle}>{`# 1) 建投放目录 + 生成这只宠物专用的跑图单（提示词可直接复制）
+node scripts/petgen/new-pet.mjs --id mycat --name "我家的猫"
 
-# 2) 生图：以 idle 为唯一参考图出三态，再生成深度图（需 GEMINI_API_KEY）
-node scripts/petgen/generate.mjs --id mycat --photo ~/Downloads/mycat.jpg
+# 2) 在 Gemini 网页版 / Antigravity 里按跑图单跑 4 张图，存进
+#    web/.petgen-incoming/mycat/（文件名带 idle/happy/roar/cozy）
 
-# 3) 登记 + 构建
-node scripts/petgen/register.mjs --id mycat --name "我家的猫"`}</pre>
+# 3) 本地处理：抠图 → 构图归一 → 三态对齐 → 深度图 → 登记
+node scripts/petgen/import.mjs --id mycat --name "我家的猫"`}</pre>
             <p style={{ margin: '12px 0 0', fontSize: 12.5, color: '#8C8172', lineHeight: 1.7 }}>
               详细规范见 <code>web/docs/custom-pet-pipeline.md</code>；
               四态与深度图的硬约束沿用 <code>web/docs/interactive-pet-guide.md</code>。
@@ -184,8 +182,8 @@ node scripts/petgen/register.mjs --id mycat --name "我家的猫"`}</pre>
               </thead>
               <tbody>
                 {[
-                  ['上传一张宠物照片', 'petgen/generate.mjs 的 --photo 输入', '已实现'],
-                  ['提取花色/斑纹/瞳色（高还原）', '生图模型图生图 + 特征锁提示词', '依赖生图凭据'],
+                  ['上传一张宠物照片', 'new-pet.mjs 生成跑图单，你在 Gemini 网页端手动跑', '已实现'],
+                  ['提取花色/斑纹/瞳色（高还原）', '跑图单里的个体特征锁提示词 + 手动重跑直到像', '人工把关'],
                   ['风格化「构图师」', '软陶纯底母模板（interactive-pet-guide §2.1/2.2）', '已实现'],
                   ['眨眼/摇尾/点击回应（高灵动）', '四态交叉淡入 + 深度视差 + 粒子', '已实现'],
                   ['高精度抠图融合（高自然度）', 'prep-plate.py 抠图 → 纯底合成', '演示级（GrabCut）'],
