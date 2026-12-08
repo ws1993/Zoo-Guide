@@ -1,15 +1,14 @@
-/* 物种特征卡片（项目核心视觉）：全站统一装帧，视觉差异由数据驱动 */
+/* 物种特征卡片（方案 A · 田野标本票据）：统一暖纸体系下的四层数据驱动差异化 */
 .acard {
   position: relative;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 13px;
+  padding: 0;
   border-radius: var(--r-lg);
-  background: linear-gradient(145deg, #fbf7ec 0%, #f6efe0 100%);
-  border: 1.5px solid rgba(120, 96, 62, 0.24);
-  box-shadow: 0 2px 8px rgba(42, 37, 32, 0.04);
+  background: linear-gradient(150deg, #fcf9f0 0%, #f6efe0 100%);
+  border: 1.5px solid rgba(120, 96, 62, 0.22);
+  box-shadow: 0 3px 10px rgba(42, 37, 32, 0.05);
   text-align: left;
   width: 100%;
   /* 侧栏卡片流是 flex 列容器：overflow:hidden 会让 auto 最小高度失效，
@@ -17,21 +16,13 @@
   flex: 0 0 auto;
   cursor: pointer;
   transition-property: transform, box-shadow, border-color;
-  transition-duration: 0.2s;
+  transition-duration: 0.22s;
   transition-timing-function: ease-out;
 }
 
-.acard-main {
-  display: grid;
-  grid-template-columns: 104px minmax(0, 1fr);
-  gap: 14px;
-}
-
-.acard-art-slot {
-  position: relative;
-  width: 104px;
-  height: 104px;
-  flex-shrink: 0;
+/* 侧栏卡片流底色为 --paper-card，图鉴网格底色为 --paper；半圆撕票缺口随容器自适应 */
+.side-atlas .acard {
+  --ac-cutout: var(--paper-card);
 }
 
 .acard.is-kid-playing {
@@ -39,55 +30,222 @@
   box-shadow: 0 10px 24px rgba(224, 145, 27, 0.14);
 }
 
-.acard.is-kid-playing .animal-art-frame {
+.acard.is-kid-playing .acard-art-slot {
   box-shadow: 0 0 0 2px var(--kv-border, var(--kid-cream-border));
-}
-
-/* 统一装帧：全站物种卡共用同一套「博物邮票压痕」卡面（不再按纲分化异形装帧）。 */
-.acard::before {
-  content: "";
-  position: absolute;
-  inset: 5px;
-  border-radius: 13px;
-  border: 1px dashed rgba(120, 96, 62, 0.22);
-  pointer-events: none;
-}
-
-.acard .animal-art-frame {
-  border-radius: 10px;
 }
 
 @media (hover: hover) {
   .acard:hover {
     transform: translateY(-2px);
-    box-shadow: 0 10px 24px rgba(42, 37, 32, 0.09);
+    box-shadow: 0 12px 26px rgba(42, 37, 32, 0.09);
     border-color: var(--ac-accent, var(--forest));
   }
 }
 
 .acard:active {
-  transform: scale(0.98);
+  transform: scale(0.985);
 }
 
-.card-motif {
+/* 两列票据结构：左侧展区撕票票根 + 右侧标本票面 */
+.acard-ticket {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  flex: 1 1 auto;
+  min-height: 100%;
+}
+
+.acard-stub {
+  position: relative;
+  background: var(--ac-tint, #e6f3ea);
+  border-right: 1.5px dashed color-mix(in srgb, var(--ac-accent, var(--forest)) 36%, transparent);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  color: var(--ac-accent, var(--forest));
+  user-select: none;
+}
+
+/* 上下两个半圆撕票缺口 */
+.acard-stub::before,
+.acard-stub::after {
+  content: "";
   position: absolute;
   right: -6px;
-  top: -6px;
-  width: 98px;
-  height: 98px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--ac-cutout, var(--paper));
+  border: 1.5px solid rgba(120, 96, 62, 0.2);
   pointer-events: none;
-  z-index: 0;
+  z-index: 2;
 }
 
-.acard>*:not(.card-motif) {
+.acard-stub::before {
+  top: -6px;
+}
+
+.acard-stub::after {
+  bottom: -6px;
+}
+
+.acard-stub-no {
+  font-family: var(--f-serif);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  opacity: 0.82;
+}
+
+.acard-stub-zone {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1;
+}
+
+.acard-stub-active {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+}
+
+/* 右侧标本票面 */
+.acard-content {
+  position: relative;
+  padding: 12px 13px 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.acard-content > *:not(.card-motif) {
   position: relative;
   z-index: 1;
 }
 
+.card-motif {
+  position: absolute;
+  right: -4px;
+  top: -4px;
+  width: 102px;
+  height: 102px;
+  pointer-events: none;
+  z-index: 0;
+  transition: transform 0.28s ease-out, opacity 0.25s ease-out;
+}
+
+@media (hover: hover) {
+  .acard:hover .card-motif {
+    transform: scale(1.06) rotate(2deg);
+  }
+}
+
+.acard-main {
+  display: grid;
+  grid-template-columns: 102px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+/* 按动物纲分化的博物画框：统一 102×102 占位，外廓微异 */
+.acard-art-slot {
+  position: relative;
+  width: 102px;
+  height: 102px;
+  padding: 4px;
+  background: #fffdf7;
+  border: 1px solid rgba(120, 96, 62, 0.24);
+  box-shadow: 0 2px 8px rgba(42, 37, 32, 0.08);
+  flex-shrink: 0;
+  transition: transform 0.24s ease-out;
+}
+
+/* 哺乳纲：手账微倾拍立得框 */
+.acard-art-slot.cls-mammal {
+  border-radius: 10px;
+  padding-bottom: 7px;
+  transform: rotate(-1.2deg);
+}
+
+.acard-art-slot.cls-mammal .animal-art-frame,
+.acard-art-slot.cls-mammal .art-zoom {
+  border-radius: 6px;
+}
+
+/* 鸟纲：林冠拱门弧顶画框 */
+.acard-art-slot.cls-bird {
+  border-radius: 51px 51px 10px 10px;
+  border-color: color-mix(in srgb, var(--ac-accent, var(--forest)) 42%, transparent);
+}
+
+.acard-art-slot.cls-bird .animal-art-frame,
+.acard-art-slot.cls-bird .art-zoom {
+  border-radius: 47px 47px 6px 6px;
+}
+
+/* 爬行/两栖纲：八角切角标本框（切角作用在画框内层，不裁切底部纲名签） */
+.acard-art-slot.cls-reptile {
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--ac-tint, #e6f3ea) 68%, #fff);
+}
+
+.acard-art-slot.cls-reptile .animal-art-frame {
+  border-radius: 2px;
+  clip-path: polygon(
+    9px 0,
+    calc(100% - 9px) 0,
+    100% 9px,
+    100% calc(100% - 9px),
+    calc(100% - 9px) 100%,
+    9px 100%,
+    0 calc(100% - 9px),
+    0 9px
+  );
+}
+
+@media (hover: hover) {
+  .acard:hover .acard-art-slot.cls-mammal {
+    transform: rotate(0deg) scale(1.03);
+  }
+
+  .acard:hover .acard-art-slot.cls-bird {
+    transform: translateY(-2px) scale(1.03);
+  }
+
+  .acard:hover .acard-art-slot.cls-reptile {
+    transform: scale(1.03);
+  }
+}
+
+.acard-class-tag {
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  transform: translateX(-50%);
+  background: #fffdf7;
+  color: var(--ink-soft);
+  border: 1px solid rgba(120, 96, 62, 0.26);
+  border-radius: 99px;
+  padding: 0 7px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(42, 37, 32, 0.08);
+  pointer-events: none;
+  z-index: 2;
+}
 
 .animal-art-frame {
-  width: 104px;
-  height: 104px;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
   background: var(--paper-card);
   display: flex;
@@ -116,7 +274,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: 10px;
+  border-radius: 8px;
   cursor: zoom-in;
 }
 
@@ -167,7 +325,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 5px;
+  gap: 4px;
   min-width: 0;
 }
 
@@ -181,78 +339,112 @@
 .acard-title-group {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   min-width: 0;
   flex-wrap: wrap;
 }
 
 .acard-name {
-  font-size: 17px;
-  font-weight: 700;
+  font-size: 16.5px;
+  font-weight: 800;
   color: var(--ink);
+  line-height: 1.25;
 }
 
 .acard-pet-badge {
   display: inline-flex;
   align-items: center;
-  padding: 1px 7px;
+  padding: 1px 6px;
   border-radius: 99px;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
   line-height: 1.45;
   white-space: nowrap;
   background: linear-gradient(135deg, #fff1dc 0%, #fde2c2 100%);
   color: #9e4716;
-  border: 1px solid rgba(201, 123, 42, 0.32);
+  border: 1px solid rgba(201, 123, 42, 0.34);
 }
 
-.acard-swatch {
-  display: inline-flex;
-  gap: 3px;
-  align-items: center;
+/* 保护等级博物印章：国家一级朱砂印 / 国家二级赭石印 / 其余素印 */
+.acard-seal {
+  flex-shrink: 0;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 4px;
+  letter-spacing: 0.03em;
+  border: 1.5px solid;
+  transform: rotate(-2.5deg);
+  line-height: 1.35;
+  white-space: nowrap;
 }
 
-.acard-swatch i {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  display: block;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+.acard-seal.is-lvl-1 {
+  color: #a93226;
+  border-color: rgba(169, 50, 38, 0.52);
+  background: rgba(184, 74, 57, 0.07);
+}
+
+.acard-seal.is-lvl-2 {
+  color: #9a5b13;
+  border-color: rgba(199, 105, 30, 0.42);
+  background: rgba(199, 105, 30, 0.06);
+}
+
+.acard-seal.is-lvl-other {
+  color: var(--ink-muted);
+  border-color: rgba(115, 106, 93, 0.3);
+  background: rgba(42, 37, 32, 0.03);
 }
 
 .acard-tag {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 12.5px;
+  font-weight: 700;
   color: var(--ac-accent, var(--forest));
 }
 
 .acard-intro {
-  font-size: 13.5px;
+  font-size: 13px;
   color: var(--ink-soft);
-  line-height: 1.5;
+  line-height: 1.48;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
-.acard-pills {
+/* 具象食谱签 + 作息签 */
+.acard-facts {
   display: flex;
-  gap: 6px;
   flex-wrap: wrap;
+  gap: 5px;
   margin-top: 2px;
 }
 
-.mini-pill {
-  font-size: 12px;
-  padding: 2px 8px;
-  border-radius: 99px;
-  background: rgba(42, 37, 32, 0.06);
+.acard-fact-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 7px;
+  background: rgba(42, 37, 32, 0.05);
   color: var(--ink-soft);
-  font-weight: 500;
+  max-width: 100%;
 }
 
-.mini-pill.status {
-  background: var(--amber-soft);
-  color: #8a4510;
+.acard-fact-chip.is-food {
+  background: color-mix(in srgb, var(--ac-tint, #e6f3ea) 86%, #fff);
+  color: color-mix(in srgb, var(--ac-accent, var(--forest)) 86%, #1a1612);
+}
+
+/* 底部语音动作栏：虚线轻隔，与票据风格一致 */
+.acard-audio-bar {
+  padding-top: 7px;
+  border-top: 1px dashed rgba(120, 96, 62, 0.16);
+}
+
+.acard-audio-bar .audio-row {
+  margin-top: 0;
 }

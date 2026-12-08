@@ -145,17 +145,24 @@
   }
 }
 
-/* 手机竖屏（390px 级）：压缩语音按钮为图标 + 短标签，避免撑破卡片 */
+/* 手机竖屏（390px 级）：压缩票根与插图宽度，避免撑破卡片 */
 @media (max-width: 430px) {
-  .acard {
-    grid-template-columns: 86px minmax(0, 1fr);
-    gap: 11px;
-    padding: 11px;
+  .acard-ticket {
+    grid-template-columns: 30px minmax(0, 1fr);
   }
 
-  .animal-art-frame {
-    width: 86px;
-    height: 86px;
+  .acard-content {
+    padding: 10px 11px 10px 10px;
+  }
+
+  .acard-main {
+    grid-template-columns: 84px minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .acard-art-slot {
+    width: 84px;
+    height: 84px;
   }
 
   .acard-name {

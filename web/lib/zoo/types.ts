@@ -85,7 +85,7 @@ export interface AnimalBase {
   readonly heightCm: number;
   readonly sizeLabel: string;
   readonly pattern: MotifPattern;
-  /** 三色取色板，用于卡片印章与色点。 */
+  /** 三色取色板，用于卡片底纹与印章。 */
   readonly palette: readonly [string, string, string];
   readonly traits: readonly string[];
   readonly tag: string;
@@ -97,11 +97,22 @@ export interface AnimalBase {
 /** 内容记录：物种基础档案 + 所属生态区名称（内容层自带，便于文案阅读）。 */
 export type AnimalRecord = AnimalBase & { readonly zoneName: string };
 
+/** 物种保护印章层级（卡片票面朱砂/赭石/素印用）。 */
+export type StatusTier = 'lvl-1' | 'lvl-2' | 'lvl-other';
+
 /** 物种 + 构建期派生字段（区名、插图与叫声资源）。 */
 export interface Animal extends AnimalBase {
   readonly zoneName: string;
+  /** 票根竖排短名（2~3 字），由展区名派生。 */
+  readonly zoneShortName: string;
   readonly clusterId: string;
   readonly zoneAccent: string;
+  /** 展区柔和底色，用于票根纸染与食谱签。 */
+  readonly zoneTint: string;
+  /** 两位博物标本编号（01~62）。 */
+  readonly specimenNo: string;
+  /** 保护等级印章样式档位。 */
+  readonly statusTier: StatusTier;
   /** 是否有真实博物插图。 */
   readonly hasArt: boolean;
   /** 插图 URL（有则为真实资源，无则为占位印章，不请求网络）。 */

@@ -67,6 +67,10 @@ describe('内容数据不变量', () => {
     for (const animal of ANIMALS) {
       expect(ZONE_BY_ID[animal.zone], `${animal.id} 的展区不存在`).toBeTruthy();
       expect(validClasses.has(animal.cls), `${animal.id} 的纲非法`).toBe(true);
+      expect(animal.specimenNo).toMatch(/^\d{2}$/);
+      expect(animal.zoneShortName.length).toBeGreaterThanOrEqual(2);
+      expect(animal.zoneTint).toMatch(/^#[0-9A-Fa-f]{6}$/);
+      expect(['lvl-1', 'lvl-2', 'lvl-other']).toContain(animal.statusTier);
       expect(animal.palette).toHaveLength(3);
       for (const color of animal.palette) expect(color).toMatch(/^#[0-9A-Fa-f]{6}$/);
     }

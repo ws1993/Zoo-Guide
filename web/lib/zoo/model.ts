@@ -8,7 +8,7 @@ import {
   MASCOT_THUMBS,
 } from './assets.generated';
 import { ANIMALS as ANIMAL_RECORDS, CLUSTERS, ZONES } from './data';
-import type { Animal, Cluster, HeightComparison, Zone } from './types';
+import type { Animal, Cluster, HeightComparison, StatusTier, Zone } from './types';
 
 /**
  * 领域模型层：把静态内容（data.ts）与资产清单（assets.generated.ts）组合成
@@ -61,9 +61,34 @@ export const CLUSTER_BY_ID: Readonly<Record<string, Cluster>> = Object.freeze(
   Object.fromEntries(CLUSTERS.map((cluster) => [cluster.id, cluster])),
 );
 
+const ZONE_SHORT_NAMES: Readonly<Record<string, string>> = Object.freeze({
+  panda: '竹谷',
+  beast: '虎豹岭',
+  wolf: '狼谷',
+  birds: '天空林',
+  koala: '考拉屋',
+  primate: '树冠桥',
+  farm: '牧场坡',
+  austral: '跳跳原',
+  savanna: '大草原',
+  wetland: '湿地湾',
+  lake: '天鹅湖',
+  reptile: '两爬馆',
+});
+
+function deriveStatusTier(status: string): StatusTier {
+  if (status.includes('一级') || status.includes('极危') || status.includes('濒危')) {
+    return 'lvl-1';
+  }
+  if (status.includes('二级') || status.includes('易危')) {
+    return 'lvl-2';
+  }
+  return 'lvl-other';
+}
+
 /** 物种视图模型：内容字段 + 派生字段 + 资源解析结果。 */
 export const ANIMALS: readonly Animal[] = Object.freeze(
-  ANIMAL_RECORDS.map((record) => {
+  ANIMAL_RECORDS.map((record, index) => {
     const zone = ZONE_BY_ID[record.zone];
     const key = normalizeAssetKey(record.id);
     const artUrl = ART_INDEX.get(key) ?? null;
@@ -79,8 +104,12 @@ export const ANIMALS: readonly Animal[] = Object.freeze(
     return {
       ...record,
       zoneName: record.zoneName,
+      zoneShortName: ZONE_SHORT_NAMES[record.zone] ?? record.zoneName.slice(-3),
       clusterId: zone?.cluster ?? 'highland',
       zoneAccent: zone?.accent ?? '#2D6A4F',
+      zoneTint: zone?.tint ?? '#E6F3EA',
+      specimenNo: String(index + 1).padStart(2, '0'),
+      statusTier: deriveStatusTier(record.status),
       hasArt: artUrl !== null,
       artUrl,
       thumbUrl,
