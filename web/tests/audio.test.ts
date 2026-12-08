@@ -15,6 +15,7 @@ import {
 import { CURATED_SCRIPTS, DEFAULT_KID_VOICE_CONFIG, estimateKidDurationSec, getKidScript } from '@/lib/audio/kidVoice';
 import { buildNameTtsText, MIMO_TTS_CONFIG, MIMO_VOICE_PROFILES } from '@/lib/audio/mimoVoices';
 import type { SpeechEngine, SpeechStatus } from '@/lib/audio/speech';
+import { ANIMALS } from '@/lib/zoo/data';
 import type { Animal } from '@/lib/zoo/types';
 
 /**
@@ -296,15 +297,16 @@ describe('AudioChannel：独立触发 + 单通道互斥', () => {
       rate: 1,
     });
     expect(getKidScript({ ...panda, tag: '', intro: '', fact: '', food: '' }, 'curious')).toContain('黑白大团子');
-    for (const id of ['capybara', 'koala', 'giraffe'] as const) {
-      expect(CURATED_SCRIPTS[id]?.curious.length).toBeGreaterThan(20);
-      expect(CURATED_SCRIPTS[id]?.scout.length).toBeGreaterThan(20);
-      expect(getKidScript({ id, name: '', tag: '', intro: '', fact: '', food: '' }, 'curious')).toBe(
-        CURATED_SCRIPTS[id]!.curious,
-      );
-      expect(getKidScript({ id, name: '', tag: '', intro: '', fact: '', food: '' }, 'scout')).toBe(
-        CURATED_SCRIPTS[id]!.scout,
-      );
+    expect(Object.keys(CURATED_SCRIPTS)).toHaveLength(ANIMALS.length);
+    for (const animal of ANIMALS) {
+      const entry = CURATED_SCRIPTS[animal.id];
+      expect(entry, `${animal.id} 缺少个性化童声文案`).toBeTruthy();
+      expect(entry!.curious.length, `${animal.id}.curious 过短`).toBeGreaterThan(25);
+      expect(entry!.scout.length, `${animal.id}.scout 过短`).toBeGreaterThan(25);
+      expect(entry!.curious).not.toContain('大家都叫它“');
+      expect(entry!.scout).not.toContain('小观察家来播报啦！');
+      expect(getKidScript({ ...animal }, 'curious')).toBe(entry!.curious);
+      expect(getKidScript({ ...animal }, 'scout')).toBe(entry!.scout);
     }
     expect(
       getKidScript(
