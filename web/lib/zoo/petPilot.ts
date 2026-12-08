@@ -558,6 +558,249 @@ export const ELEPHANT_PET_SPEC: InteractivePetSpec = Object.freeze({
   resolveHitZone: resolveElephantHitZone,
 });
 
+const KOALA_REACTIONS: Readonly<Record<TigerHitZoneId, TigerReaction>> = {
+  head: {
+    zone: 'head',
+    label: '摸大圆耳',
+    expression: 'happy',
+    bubble: '嘿嘿～我这对毛茸茸的大圆耳朵很灵敏哦！平时抱着桉树睡大觉，耳朵动一下就算好运气！',
+    particles: ['💚', '✨', '🐨'],
+    holdMs: 2600,
+  },
+  snout: {
+    zone: 'snout',
+    label: '点黑鼻头',
+    expression: 'roar',
+    bubble: '哇被你点醒啦！我这只乌黑大鼻头嗅觉超灵，一闻就能挑出最鲜嫩清香的桉树叶！',
+    particles: ['🎵', '🌿', '✨'],
+    playCall: true,
+    holdMs: 2600,
+  },
+  belly: {
+    zone: 'belly',
+    label: '挠圆肚皮',
+    expression: 'cozy',
+    bubble: '嘘——轻一点呀！桉树叶能量不高，我一天要睡足二十个小时才能省力气呢……',
+    particles: ['💤', '💚', '✨'],
+    holdMs: 2600,
+  },
+  tail: {
+    zone: 'tail',
+    label: '摸桉树叶',
+    expression: 'happy',
+    bubble: '猜猜我为什么几乎不用喝水？因为身体需要的水分，全藏在我每天啃的新鲜桉树叶里啦！',
+    particles: ['🌿', '💧', '✨'],
+    holdMs: 2700,
+  },
+  paw: {
+    zone: 'paw',
+    label: '捏小脚丫',
+    expression: 'cozy',
+    bubble: '嗯～好舒服，我快要抱着最爱的桉树枝继续打个甜甜的午觉啦……',
+    particles: ['🐾', '💤', '✨'],
+    holdMs: 2500,
+  },
+};
+
+function resolveKoalaHitZone(nx: number, ny: number): TigerHitZoneId {
+  // 底部两只圆润小脚丫
+  if (ny > 0.78) return 'paw';
+  // 右侧怀抱的清新桉树枝
+  if (nx > 0.56 && ny > 0.48 && ny <= 0.78) return 'tail';
+  // 居中乌黑椭圆大鼻头与嘴区
+  if (nx > 0.4 && nx < 0.6 && ny > 0.38 && ny <= 0.56) return 'snout';
+  // 胸前抱枝小手与圆肚皮
+  if (ny > 0.56) return 'belly';
+  // 毛茸茸大圆耳与圆脑袋
+  return 'head';
+}
+
+export const KOALA_PET_SPEC: InteractivePetSpec = Object.freeze({
+  animalId: 'koala',
+  name: '考拉',
+  bgColor: '#EBF5F2',
+  callStatusLabel: '考拉发声中',
+  moodLabels: {
+    idle: '抱树微笑',
+    happy: '开心咧笑',
+    roar: '睁眼啃叶',
+    cozy: '树梢打盹',
+  },
+  shortMoodLabels: {
+    idle: '微笑',
+    happy: '咧笑',
+    roar: '啃叶',
+    cozy: '打盹',
+  },
+  assets: resolvePetAssets('koala', zoneBadgeUrl('koala')),
+  defaultBubble: '摸摸大圆耳、点点黑鼻头、摸摸桉树叶或挠挠圆肚皮试试～',
+  modalDefaultBubble: '点点黑鼻头看我睁大眼睛，或摸摸桉树叶，点右边语音我还会跟着开口哦！',
+  reactions: KOALA_REACTIONS,
+  resolveHitZone: resolveKoalaHitZone,
+});
+
+const GOLDENMONKEY_REACTIONS: Readonly<Record<TigerHitZoneId, TigerReaction>> = {
+  head: {
+    zone: 'head',
+    label: '摸金毛头',
+    expression: 'happy',
+    bubble: '嘻嘻～我这一身像阳光一样闪亮的金色长毛，住在高山森林里可暖和啦！',
+    particles: ['✨', '💛', '🐵'],
+    holdMs: 2600,
+  },
+  snout: {
+    zone: 'snout',
+    label: '点小仰鼻',
+    expression: 'roar',
+    bubble: '吱吱——你好呀！我淡蓝色小脸上这只俏皮的小仰鼻，在寒冷高山上可不容易被冻伤哦！',
+    particles: ['🎵', '❄️', '✨'],
+    playCall: true,
+    holdMs: 2700,
+  },
+  belly: {
+    zone: 'belly',
+    label: '挠金肚皮',
+    expression: 'happy',
+    bubble: '好痒呀～下雪天冷的时候，我们会几十只抱在一起挤成一团互相取暖，超暖和！',
+    particles: ['🧡', '✨', '💛'],
+    holdMs: 2700,
+  },
+  tail: {
+    zone: 'tail',
+    label: '逗金尾巴',
+    expression: 'roar',
+    bubble: '别拽我卷卷的大尾巴呀！我在八米高的树梢上飞荡跳跃，全靠它稳稳掌握平衡呢！',
+    particles: ['⭐', '🍃', '✨'],
+    holdMs: 2500,
+  },
+  paw: {
+    zone: 'paw',
+    label: '击个掌',
+    expression: 'happy',
+    bubble: '啪！击个掌～我最爱吃清脆的树叶、松萝和甜甜的山间野果，一起去灵长树冠桥玩吧！',
+    particles: ['🐾', '💛', '✨'],
+    holdMs: 2600,
+  },
+};
+
+function resolveGoldenMonkeyHitZone(nx: number, ny: number): TigerHitZoneId {
+  // 右下角卷曲的金色大尾巴
+  if (nx > 0.68 && ny > 0.62 && ny <= 0.86) return 'tail';
+  // 左侧举起挥手打招呼的小手
+  if (nx < 0.34 && ny > 0.4 && ny <= 0.68) return 'paw';
+  // 居中俏皮小仰鼻与淡蓝嘴区
+  if (nx > 0.38 && nx < 0.62 && ny > 0.36 && ny <= 0.52) return 'snout';
+  // 胸腹圆肚皮与盘坐小脚
+  if (ny > 0.54) return 'belly';
+  // 阳光金色蓬松头顶与双耳
+  return 'head';
+}
+
+export const GOLDENMONKEY_PET_SPEC: InteractivePetSpec = Object.freeze({
+  animalId: 'goldenmonkey',
+  name: '川金丝猴',
+  bgColor: '#F2EFF9',
+  callStatusLabel: '金丝猴发声中',
+  moodLabels: {
+    idle: '挥手问好',
+    happy: '眯眼欢笑',
+    roar: '清脆吱吱',
+    cozy: '树冠打盹',
+  },
+  shortMoodLabels: {
+    idle: '问好',
+    happy: '欢笑',
+    roar: '吱吱',
+    cozy: '打盹',
+  },
+  assets: resolvePetAssets('goldenmonkey', zoneBadgeUrl('primate')),
+  defaultBubble: '和我击个掌、点点小仰鼻、摸摸金毛头或逗逗卷尾巴试试～',
+  modalDefaultBubble: '举手击个掌、点点小仰鼻或逗逗卷尾巴，点右边语音我还会跟着开口哦！',
+  reactions: GOLDENMONKEY_REACTIONS,
+  resolveHitZone: resolveGoldenMonkeyHitZone,
+});
+
+const CRANE_REACTIONS: Readonly<Record<TigerHitZoneId, TigerReaction>> = {
+  head: {
+    zone: 'head',
+    label: '摸绯红丹顶',
+    expression: 'happy',
+    bubble: '嘿嘿～头顶这一抹圆圆的绯红色就是我的招牌「丹顶」，雪白长羽配红冠是不是超优雅？',
+    particles: ['❤️', '✨', '🕊️'],
+    holdMs: 2600,
+  },
+  snout: {
+    zone: 'snout',
+    label: '点小黄喙',
+    expression: 'roar',
+    bubble: '唳——清亮打个招呼！我最爱在芦苇湿地里用灵巧的长喙捉小鱼、吃水草和小贝类！',
+    particles: ['🎵', '✨', '💧'],
+    playCall: true,
+    holdMs: 2600,
+  },
+  belly: {
+    zone: 'belly',
+    label: '挠白肚皮',
+    expression: 'happy',
+    bubble: '好痒呀～我开心的时候会跳「鹤舞」哦：鞠个躬、抛起小草，再一起轻盈转圈圈！',
+    particles: ['💃', '✨', '🌿'],
+    holdMs: 2700,
+  },
+  tail: {
+    zone: 'tail',
+    label: '拍小翅膀',
+    expression: 'happy',
+    bubble: '扑棱扑棱～黑白相间的飞羽展开超威风，我是住在清溪湿地里的优雅舞者！',
+    particles: ['🪶', '✨', '💛'],
+    holdMs: 2500,
+  },
+  paw: {
+    zone: 'paw',
+    label: '点大长腿',
+    expression: 'cozy',
+    bubble: '别看我现在小小一只，长大站直了足足有 1.55 米高，比 6 岁小朋友还要高一大截呢！',
+    particles: ['✨', '💤', '❤️'],
+    holdMs: 2700,
+  },
+};
+
+function resolveCraneHitZone(nx: number, ny: number): TigerHitZoneId {
+  // 底部纤细小长腿与脚爪
+  if (ny > 0.78) return 'paw';
+  // 两侧雪白配黑翼尖的小翅膀
+  if (ny > 0.56 && ny <= 0.78 && (nx < 0.38 || nx > 0.62)) return 'tail';
+  // 居中暖黄色微笑小喙
+  if (nx > 0.41 && nx < 0.59 && ny > 0.42 && ny <= 0.56) return 'snout';
+  // 雪白圆润小肚皮
+  if (ny > 0.56) return 'belly';
+  // 绯红丹顶圆冠与圆脑袋
+  return 'head';
+}
+
+export const CRANE_PET_SPEC: InteractivePetSpec = Object.freeze({
+  animalId: 'crane',
+  name: '丹顶鹤',
+  bgColor: '#F8B6A6',
+  callStatusLabel: '鹤鸣发声中',
+  moodLabels: {
+    idle: '优雅伫立',
+    happy: '起舞眯笑',
+    roar: '清亮鹤鸣',
+    cozy: '湿地打盹',
+  },
+  shortMoodLabels: {
+    idle: '优雅',
+    happy: '眯笑',
+    roar: '鹤鸣',
+    cozy: '打盹',
+  },
+  assets: resolvePetAssets('crane'),
+  defaultBubble: '摸摸绯红丹顶、点点小黄喙、拍拍小翅膀或点点大长腿试试～',
+  modalDefaultBubble: '摸摸绯红丹顶、点点小黄喙或拍拍小翅膀，点右边语音我还会跟着开口哦！',
+  reactions: CRANE_REACTIONS,
+  resolveHitZone: resolveCraneHitZone,
+});
+
 /**
  * 全站 2.5D 互动萌宠注册表（按 animalId 归一化索引）。
  * 后续每补齐一只动物的四态图 + 深度图，只需在此注册一条即可在详情卡与卡片徽标自动生效。
@@ -569,6 +812,9 @@ const INTERACTIVE_PET_REGISTRY: ReadonlyMap<string, InteractivePetSpec> = new Ma
   [normalizeAssetKey(CAPYBARA_PET_SPEC.animalId), CAPYBARA_PET_SPEC],
   [normalizeAssetKey(PEACOCK_PET_SPEC.animalId), PEACOCK_PET_SPEC],
   [normalizeAssetKey(ELEPHANT_PET_SPEC.animalId), ELEPHANT_PET_SPEC],
+  [normalizeAssetKey(KOALA_PET_SPEC.animalId), KOALA_PET_SPEC],
+  [normalizeAssetKey(GOLDENMONKEY_PET_SPEC.animalId), GOLDENMONKEY_PET_SPEC],
+  [normalizeAssetKey(CRANE_PET_SPEC.animalId), CRANE_PET_SPEC],
 ]);
 
 export const INTERACTIVE_PETS: readonly InteractivePetSpec[] = Object.freeze([
