@@ -120,6 +120,9 @@ const FRAGMENT_SHADER = /* glsl */ `
     color += vec3(1.0, 0.96, 0.88) * (spec * 0.05 + rim * 0.026) * isTiger;
 
     gl_FragColor = vec4(color, 1.0);
+    // 纹理以 SRGBColorSpace 采样时 GPU 已解码为线性空间；自定义 ShaderMaterial
+    // 不会自动做输出色彩空间编码，必须补上 colorspace_fragment 转回 sRGB，否则整体变暗过饱和
+    #include <colorspace_fragment>
   }
 `;
 
@@ -157,6 +160,9 @@ export function TigerPet25D({
     strength: 0,
   });
   const particleIdRef = useRef(1);
+  // 待机自动层（眨眼）时钟。互动发生时由 triggerZone / triggerExpression 直接改写，
+  // 保证「点击优先级永远高于自动眨眼」，两者不会在同一瞬间争抢表情。
+  const autoLayerRef = useRef({ blinkEndAt: -1, nextBlinkAt: 0 });
 
   const petAnimal = getAnimal(spec.animalId) ?? null;
 
@@ -202,6 +208,12 @@ export function TigerPet25D({
 
   const triggerExpression = useCallback((next: TigerExpression, holdMs = 3000, statusText?: string) => {
     const now = performance.now() / 1000;
+    // 同上：手动切表情同样压制眨眼，避免「切到乖巧立刻自己闭眼」
+    autoLayerRef.current.blinkEndAt = -1;
+    autoLayerRef.current.nextBlinkAt = Math.max(
+      autoLayerRef.current.nextBlinkAt,
+      now + 3.0,
+    );
     targetExprRef.current = next;
     lastInteractAtRef.current = now;
     manualLockUntilRef.current = next === 'idle' ? 0 : now + holdMs / 1000;
@@ -215,6 +227,13 @@ export function TigerPet25D({
     (zone: TigerHitZoneId, clientX?: number, clientY?: number) => {
       const reaction = spec.reactions[zone];
       const now = performance.now() / 1000;
+      // 互动优先级高于待机自动层：取消正在进行的眨眼，并把下一次眨眼推后 3 秒，
+      // 否则点击瞬间（或锁定刚结束的那一帧）会被排到期的眨眼抢走表情
+      autoLayerRef.current.blinkEndAt = -1;
+      autoLayerRef.current.nextBlinkAt = Math.max(
+        autoLayerRef.current.nextBlinkAt,
+        now + 3.0,
+      );
       const stage = stageRef.current;
 
       let px = stage ? stage.clientWidth / 2 : 130;
@@ -383,10 +402,13 @@ export function TigerPet25D({
         let currentExpr: TigerExpression = 'idle';
         let nextExpr: TigerExpression = 'idle';
         let blend = 0;
+        // 1 = A→B 淡入；-1 = 被打断后反向退回 A（避免硬切闪跳）
+        let blendDir: 1 | -1 = 1;
         let lastSec = performance.now() / 1000;
         lastInteractAtRef.current = lastSec;
-        let nextBlinkAt = lastSec + 2.8;
-        let blinkEndAt = -1;
+        const auto = autoLayerRef.current;
+        auto.nextBlinkAt = lastSec + 2.8;
+        auto.blinkEndAt = -1;
         let talkToggleAt = 0;
         let talkMouthOpen = false;
 
@@ -421,6 +443,10 @@ export function TigerPet25D({
               manualLockUntilRef.current = 0;
               targetExprRef.current = 'idle';
               setExpression('idle');
+              // 回落待机时眨眼的排期早已过期，不重置会立刻闪一次闭眼；
+              // 这里强制冷静 3 秒再允许自动眨眼
+              auto.blinkEndAt = -1;
+              auto.nextBlinkAt = Math.max(auto.nextBlinkAt, now + 3.0);
             }
             desired = targetExprRef.current;
 
@@ -428,11 +454,11 @@ export function TigerPet25D({
               if (now - lastInteractAtRef.current > 16) {
                 desired = 'cozy';
               } else {
-                if (now >= nextBlinkAt) {
-                  blinkEndAt = now + 0.165;
-                  nextBlinkAt = now + 3.0 + Math.random() * 2.5;
+                if (now >= auto.nextBlinkAt) {
+                  auto.blinkEndAt = now + 0.165;
+                  auto.nextBlinkAt = now + 3.0 + Math.random() * 2.5;
                 }
-                if (now <= blinkEndAt) {
+                if (now <= auto.blinkEndAt) {
                   desired = 'cozy';
                 }
               }
@@ -440,14 +466,29 @@ export function TigerPet25D({
           }
 
           if (desired !== nextExpr) {
-            currentExpr = blend > 0.5 ? nextExpr : currentExpr;
-            nextExpr = desired;
-            blend = 0;
-            uniforms.uTexA.value = textures[currentExpr];
-            uniforms.uTexB.value = textures[nextExpr];
+            if (blend > 0.001 && blend < 0.999 && desired === currentExpr) {
+              // 点击打断了正在进行的淡入（典型：眨眼到一半被点击）：
+              // 反向退回 A，避免把画面钉死在某一侧再硬切过去产生闪跳
+              blendDir = -1;
+            } else {
+              currentExpr = blend > 0.5 ? nextExpr : currentExpr;
+              nextExpr = desired;
+              blend = 0;
+              blendDir = 1;
+              uniforms.uTexA.value = textures[currentExpr];
+              uniforms.uTexB.value = textures[nextExpr];
+            }
           }
-          if (blend < 1) {
-            const speed = desired === 'cozy' && now <= blinkEndAt ? 16 : 8.5;
+          if (blendDir < 0) {
+            blend = Math.max(0, blend - dt * 16);
+            if (blend <= 0.001) {
+              blend = 0;
+              nextExpr = currentExpr;
+              uniforms.uTexB.value = textures[currentExpr];
+              blendDir = 1;
+            }
+          } else if (blend < 1) {
+            const speed = desired === 'cozy' && now <= auto.blinkEndAt ? 16 : 8.5;
             blend = Math.min(1, blend + dt * speed);
           }
 
