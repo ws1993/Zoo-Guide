@@ -91,16 +91,10 @@
 | `web/scripts/sync-assets.mjs` | 扫描 `public/assets/pets/<animalId>/` 并生成 `ANIMAL_PETS` 内容指纹 |
 | `web/lib/zoo/petPilot.ts` | 物种互动注册表、5 部位热区、心情文案与台词 |
 | `web/components/zoo/TigerPet25D.tsx` | WebGL 2.5D 深度视差 + 四态交叉淡入 + 粒子 + 语音口型渲染组件 |
-| `web/docs/custom-pet-pipeline.md` | **用户照片 → 自定义萌宠**的路线决策、实测数据与边界（小米座舱萌宠的可复刻路径） |
-| `web/scripts/petgen/prep-plate.py` | 照片/产图 → 合规底板：抠图、构图归一、**目标框对齐**（`--align-to`）、规范门禁（唯一实现） |
-| `web/scripts/petgen/new-pet.mjs` / `import.mjs` / `register.mjs` | 自定义萌宠本地管线：出跑图单 → 导入规整（抠图/对齐/深度）→ 清单登记 |
+| `web/docs/custom-pet-prompt-guide.md` | **用户照片 → 四态萌宠提示词手册**：四段提示词、底色选择、构图硬规格、深度图与自检（纯出图流程，无本地加工脚本） |
 | `web/lib/zoo/customPet.ts` | 自定义萌宠 spec 工厂 + 通用五热区（不进 `INTERACTIVE_PETS` 静态表） |
 | `web/app/pet-studio/page.tsx` | 自定义萌宠展示页（清单驱动，运行期 fetch） |
-| `web/lib/zoo/modelHitZone.ts` | **真 3D 模型热区判定唯一 owner**：部位关键词表、几何兜底、反应文案与弹跳强度 |
-| `web/scripts/petgen/import-model.mjs` | .glb 体检（三角面/大小/动画/命名/压缩扩展）+ 导入 `public/assets/models/` + 登记 index.json |
-| `web/docs/model-gen-runbook.md` | **照片 → 3D 萌宠（.glb）**的网页端跑模型操作单、验收清单与排障 |
-| `web/docs/model-asset-spec.md` | **GLB 资产规格书（要求文档）**：格式/朝向/比例/面数/动画/命名硬指标 + 可粘贴给生成工具的英文要求 |
-| `web/components/zoo/PetModel3DStage.tsx` | Three.js GLB 舞台：加载/骨骼动画/360° 旋转/果冻弹跳/Raycaster 分区热区 |
+| `web/components/zoo/PetModel3DStage.tsx` | Three.js GLB 舞台：加载/骨骼动画/360° 旋转/果冻弹跳/无模型时的浮雕占位 |
 
 ---
 

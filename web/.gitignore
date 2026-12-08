@@ -17,8 +17,5 @@ public/assets/mascot/thumb/
 # 图片压缩工具（image-compress）的账本与回滚备份，属本地工具状态，不入库
 .image-compress/
 
-# 手动跑图的投放目录（new-pet.mjs 建、import.mjs 读）：你下载的原始出图，不入库
-.petgen-incoming/
-
-# Python 字节码（petgen 下 importlib 动态加载会生成）
+# Python 字节码（本地脚本按需加载时生成）
 __pycache__/

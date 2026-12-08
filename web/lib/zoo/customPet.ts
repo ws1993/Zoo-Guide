@@ -17,7 +17,7 @@ import { normalizeAssetKey } from './model';
  *    项目既有的"构建期生成"契约——生成完要重新构建才生效。
  */
 
-/** 清单里的一只自定义萌宠（由 scripts/petgen/register.mjs 生成，可手工微调文案）。 */
+/** 清单里的一只自定义萌宠（手写维护，可随时微调文案）。 */
 export interface CustomPetManifestEntry {
   readonly id: string;
   readonly name: string;
