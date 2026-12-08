@@ -323,7 +323,7 @@
     { id: 'koala', name: '考拉', en: 'Koala', zone: 'koala', cls: '哺乳纲', order: '双门齿目', family: '树袋熊科',
       habitat: '澳洲桉树林', status: '易危保护', dietType: '草食', food: '桉树嫩叶', active: '夜行', heightCm: 75, sizeLabel: '体长约 75 厘米',
       pattern: 'leaf', palette: ['#7F8685', '#4E7D5E', '#2E2B26'], traits: ['爱爬树', '夜行侠'],
-      tag: '抱树小睡神', intro: '毛茸茸的大圆耳配上乌黑鼻头，一天里要抱着桉树杈睡上二十小时。',
+      tag: '抱树小睡神', intro: '两只绒球大圆耳紧紧贴着桉树干，一天二十小时都在打盹，连做梦都在抱树。',
       fact: '考拉几乎不用喝水，它身体所需的水分大多来自每天啃下去的新鲜桉树叶！',
       luckyTip: '嘘——小声点！考拉吃桉树叶能量不高，多睡觉才能省力气呀！' },
 
@@ -481,7 +481,7 @@
     { id: 'giraffe', name: '长颈鹿', en: 'Giraffe', zone: 'savanna', cls: '哺乳纲', order: '偶蹄目', family: '长颈鹿科',
       habitat: '非洲金合欢草原', status: '易危保护', dietType: '草食', food: '金合欢树叶', active: '昼行', heightCm: 500, sizeLabel: '身高可达 5 米！',
       pattern: 'spot', palette: ['#D4A24B', '#7C542B', '#2E2B26'], traits: ['大长腿', '花纹高手'],
-      tag: '云端树梢品尝家', intro: '地球上最高的陆地动物，轻轻一抬头就能尝到树冠最嫩的阳光新叶。',
+      tag: '云端树梢品尝家', intro: '站直了足足五米高，长脖子像伸进云端的望远镜，树冠顶上最嫩的新叶轻松够到。',
       fact: '长颈鹿的脖子和我们人类一样只有 7 块颈椎骨，只是每一块都拉得超级长！',
       luckyTip: '站在长颈鹿旁边，4 个小朋友叠罗汉才差不多够到它的头顶！' },
 
@@ -559,7 +559,7 @@
     { id: 'capybara', name: '水豚', en: 'Capybara', zone: 'wetland', cls: '哺乳纲', order: '啮齿目', family: '豚鼠科',
       habitat: '热带水岸与湿润草滩', status: '自然常见', dietType: '草食', food: '水草、青草、树皮、瓜果', active: '昼行', heightCm: 120, sizeLabel: '体长约 1.2 米',
       pattern: 'wave', palette: ['#9B724C', '#2B8391', '#2E2B26'], traits: ['会游泳'],
-      tag: '佛系泡汤大师', intro: '圆滚滚的方块脑袋配小巧圆耳，性子淡定又温和，最爱泡在浅水里发呆晒太阳。',
+      tag: '佛系泡汤大师', intro: '顶着圆润的方块脑袋，总是一副波澜不惊的淡定模样，泡在清凉浅水里发呆就是头等大事。',
       fact: '水豚是世界上体型最大的啮齿动物，脚趾间长着半蹼，潜水憋气最多能坚持整整五分钟！',
       luckyTip: '水豚脾气超级好，小鸟、小乌龟甚至小猴子都爱趴在它宽宽的背上一起晒太阳！' },
 
