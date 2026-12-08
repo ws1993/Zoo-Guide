@@ -27,6 +27,7 @@ import vm from 'node:vm';
 const root = resolve(import.meta.dirname, '..');
 const DATA_SRC = resolve(root, '../design-demos/lucky-data.js');
 const VOICE_SPEC_PATH = resolve(root, 'lib/audio/mimo-voices.json');
+const CURATED_SCRIPTS_PATH = resolve(root, 'lib/audio/kid-scripts.json');
 const VOICE_SAMPLE_DIR = resolve(root, 'scripts/tts-voices');
 const PRESET_AUDITION_DIR = resolve(root, 'scripts/tts-voices/presets');
 const TTS_OUT_DIR = resolve(root, 'public/assets/tts');
@@ -36,33 +37,8 @@ const ALL_ROLES = ['curious', 'scout', 'name'];
 const DEFAULT_ROLES = ['curious', 'name'];
 const PRESET_VOICES = ['mimo_default', '冰糖', '茉莉', '苏打', '白桦', 'Mia', 'Chloe', 'Milo', 'Dean'];
 
-/** 与 lib/audio/kidVoice.ts 保持一致的精选物种定制台词。 */
-const CURATED_SCRIPTS = {
-  panda: {
-    curious:
-      '哇！你看这只圆滚滚的黑白大团子！它每天最忙的事就是咔嚓咔嚓啃竹子，手里还偷偷多长了一根小拇指，拿竹竿可稳啦！',
-    scout:
-      '小小观察家发现啦！注意看大熊猫的前爪，它用一根特别的“伪拇指”紧紧抓着竹子，像我们握铅笔一样厉害！',
-  },
-  redpanda: {
-    curious:
-      '快看快看！红棕色的毛毛大尾巴一圈一圈的，像一把超级软的大刷子！冬天冷的时候，它还会把尾巴卷起来当围巾盖住小脸蛋！',
-    scout:
-      '今天我们数一数它的尾巴吧！小熊猫尾巴上有九节环纹，爬上高高树枝的时候，这条大尾巴就是它的平衡小帮手！',
-  },
-  southtiger: {
-    curious:
-      '哇塞，好威风的中国大猫！你看它额头上是不是写着一个大大的“王”字？而且它脚底有软软的肉垫，走路一点声音都没有！',
-    scout:
-      '观察任务来啦！华南虎是我们中国特有的珍稀大猫，仔细看它粗粗的条纹，在山林光影里能帮它把自己藏得好好的！',
-  },
-  goldenpheasant: {
-    curious:
-      '哇！这只鸟先生穿了一件金灿灿、红彤彤的小斗篷！走起路来拖着长长的彩尾巴，在太阳底下亮晶晶的！',
-    scout:
-      '快看红腹锦鸡脖子后面那圈金色小披肩！它喜欢在竹林灌丛里散步找浆果和小虫子吃，遇到它要轻轻走哦！',
-  },
-};
+/** 与 lib/audio/kidVoice.ts 共用唯一真源 kid-scripts.json，避免字幕与配音漂移。 */
+const CURATED_SCRIPTS = JSON.parse(readFileSync(CURATED_SCRIPTS_PATH, 'utf8'));
 
 function loadDotEnv(filePath) {
   if (!existsSync(filePath)) return;

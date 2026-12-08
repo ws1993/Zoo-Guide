@@ -12,7 +12,7 @@ import {
   quantizeProgress,
   type SpeechSegment,
 } from '@/lib/audio/plan';
-import { DEFAULT_KID_VOICE_CONFIG, estimateKidDurationSec, getKidScript } from '@/lib/audio/kidVoice';
+import { CURATED_SCRIPTS, DEFAULT_KID_VOICE_CONFIG, estimateKidDurationSec, getKidScript } from '@/lib/audio/kidVoice';
 import { buildNameTtsText, MIMO_TTS_CONFIG, MIMO_VOICE_PROFILES } from '@/lib/audio/mimoVoices';
 import type { SpeechEngine, SpeechStatus } from '@/lib/audio/speech';
 import type { Animal } from '@/lib/zoo/types';
@@ -296,6 +296,16 @@ describe('AudioChannel：独立触发 + 单通道互斥', () => {
       rate: 1,
     });
     expect(getKidScript({ ...panda, tag: '', intro: '', fact: '', food: '' }, 'curious')).toContain('黑白大团子');
+    for (const id of ['capybara', 'koala', 'giraffe'] as const) {
+      expect(CURATED_SCRIPTS[id]?.curious.length).toBeGreaterThan(20);
+      expect(CURATED_SCRIPTS[id]?.scout.length).toBeGreaterThan(20);
+      expect(getKidScript({ id, name: '', tag: '', intro: '', fact: '', food: '' }, 'curious')).toBe(
+        CURATED_SCRIPTS[id]!.curious,
+      );
+      expect(getKidScript({ id, name: '', tag: '', intro: '', fact: '', food: '' }, 'scout')).toBe(
+        CURATED_SCRIPTS[id]!.scout,
+      );
+    }
     expect(
       getKidScript(
         {

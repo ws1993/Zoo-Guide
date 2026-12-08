@@ -241,6 +241,13 @@ export const ANIMAL_PETS: Readonly<Record<string, Readonly<Partial<Record<'idle'
     "cozy": "/assets/pets/capybara/cozy.jpg?v=fc3e4a71",
     "depth": "/assets/pets/capybara/depth.png?v=07b1d48d"
   },
+  "crane": {
+    "idle": "/assets/pets/crane/idle.jpg?v=f57a884f",
+    "happy": "/assets/pets/crane/happy.jpg?v=3d74cba7",
+    "roar": "/assets/pets/crane/roar.jpg?v=266942ab",
+    "cozy": "/assets/pets/crane/cozy.jpg?v=6c35178c",
+    "depth": "/assets/pets/crane/depth.png?v=136bd007"
+  },
   "elephant": {
     "idle": "/assets/pets/elephant/idle.jpg?v=e92ca21b",
     "happy": "/assets/pets/elephant/happy.jpg?v=7823e121",
@@ -254,6 +261,18 @@ export const ANIMAL_PETS: Readonly<Record<string, Readonly<Partial<Record<'idle'
     "roar": "/assets/pets/giraffe/roar.jpg?v=9fb7ce69",
     "cozy": "/assets/pets/giraffe/cozy.jpg?v=7e9c132c",
     "depth": "/assets/pets/giraffe/depth.png?v=cae681a3"
+  },
+  "goldenmonkey": {
+    "happy": "/assets/pets/goldenmonkey/happy.jpg?v=28b48793",
+    "roar": "/assets/pets/goldenmonkey/roar.jpg?v=5796aa5e",
+    "cozy": "/assets/pets/goldenmonkey/cozy.jpg?v=9e219090",
+    "depth": "/assets/pets/goldenmonkey/depth.png?v=dab426f7"
+  },
+  "koala": {
+    "happy": "/assets/pets/koala/happy.jpg?v=c7200494",
+    "roar": "/assets/pets/koala/roar.jpg?v=33451a28",
+    "cozy": "/assets/pets/koala/cozy.jpg?v=ddfb56d9",
+    "depth": "/assets/pets/koala/depth.png?v=1ff8873d"
   },
   "panda": {
     "happy": "/assets/pets/panda/happy.jpg?v=1ab05089",
@@ -349,7 +368,7 @@ export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<
     "blackbear": "/assets/tts/curious/blackbear.mp3?v=af13d807",
     "blackswan": "/assets/tts/curious/blackswan.mp3?v=0ead0f0e",
     "camel": "/assets/tts/curious/camel.mp3?v=a486755d",
-    "capybara": "/assets/tts/curious/capybara.mp3?v=54385e6c",
+    "capybara": "/assets/tts/curious/capybara.mp3?v=5d01b1a4",
     "chameleon": "/assets/tts/curious/chameleon.mp3?v=965e6162",
     "chimp": "/assets/tts/curious/chimp.mp3?v=b3e2efbd",
     "cockatoo": "/assets/tts/curious/cockatoo.mp3?v=bd356147",
@@ -361,7 +380,7 @@ export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<
     "flamingo": "/assets/tts/curious/flamingo.mp3?v=06530e7b",
     "fox": "/assets/tts/curious/fox.mp3?v=596c3221",
     "gibbon": "/assets/tts/curious/gibbon.mp3?v=8e0596b5",
-    "giraffe": "/assets/tts/curious/giraffe.mp3?v=f37c81b8",
+    "giraffe": "/assets/tts/curious/giraffe.mp3?v=1c142216",
     "goat": "/assets/tts/curious/goat.mp3?v=1982e94e",
     "goldenmonkey": "/assets/tts/curious/goldenmonkey.mp3?v=ca990ed0",
     "goldenpheasant": "/assets/tts/curious/goldenpheasant.mp3?v=6f9a34df",
@@ -370,7 +389,7 @@ export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<
     "hippo": "/assets/tts/curious/hippo.mp3?v=05e59cbb",
     "kangaroo": "/assets/tts/curious/kangaroo.mp3?v=5fc78d85",
     "kingsnake": "/assets/tts/curious/kingsnake.mp3?v=2feeb7ae",
-    "koala": "/assets/tts/curious/koala.mp3?v=385d2bfe",
+    "koala": "/assets/tts/curious/koala.mp3?v=a37c5e0e",
     "lemur": "/assets/tts/curious/lemur.mp3?v=13d68005",
     "leopard": "/assets/tts/curious/leopard.mp3?v=9568db6e",
     "lion": "/assets/tts/curious/lion.mp3?v=c598d8a7",
@@ -413,7 +432,7 @@ export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<
     "blackbear": "/assets/tts/scout/blackbear.mp3?v=1cdaea2c",
     "blackswan": "/assets/tts/scout/blackswan.mp3?v=a56d6aba",
     "camel": "/assets/tts/scout/camel.mp3?v=4ef97675",
-    "capybara": "/assets/tts/scout/capybara.mp3?v=2eb4d486",
+    "capybara": "/assets/tts/scout/capybara.mp3?v=bfc4020f",
     "chameleon": "/assets/tts/scout/chameleon.mp3?v=931f1dfe",
     "chimp": "/assets/tts/scout/chimp.mp3?v=d4f0141e",
     "cockatoo": "/assets/tts/scout/cockatoo.mp3?v=1e27edb8",
@@ -425,7 +444,7 @@ export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<
     "flamingo": "/assets/tts/scout/flamingo.mp3?v=e3609a5c",
     "fox": "/assets/tts/scout/fox.mp3?v=a17acd7a",
     "gibbon": "/assets/tts/scout/gibbon.mp3?v=af1d2e58",
-    "giraffe": "/assets/tts/scout/giraffe.mp3?v=dee85b8e",
+    "giraffe": "/assets/tts/scout/giraffe.mp3?v=f96291d8",
     "goat": "/assets/tts/scout/goat.mp3?v=35b6d911",
     "goldenmonkey": "/assets/tts/scout/goldenmonkey.mp3?v=70e41bff",
     "goldenpheasant": "/assets/tts/scout/goldenpheasant.mp3?v=ded59fb1",
@@ -434,7 +453,7 @@ export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<
     "hippo": "/assets/tts/scout/hippo.mp3?v=1c5e0a39",
     "kangaroo": "/assets/tts/scout/kangaroo.mp3?v=dc72ca33",
     "kingsnake": "/assets/tts/scout/kingsnake.mp3?v=966f9d47",
-    "koala": "/assets/tts/scout/koala.mp3?v=fa967232",
+    "koala": "/assets/tts/scout/koala.mp3?v=9e5e3907",
     "lemur": "/assets/tts/scout/lemur.mp3?v=93f29ce2",
     "leopard": "/assets/tts/scout/leopard.mp3?v=54c45fb4",
     "lion": "/assets/tts/scout/lion.mp3?v=84f0d7cc",
@@ -477,7 +496,7 @@ export const ASSET_STATS = {
   art: 62,
   calls: 56,
   mascot: 13,
-  pets: 6,
+  pets: 9,
   tts: 186,
   thumbs: 62,
   mascotThumbs: 13,
