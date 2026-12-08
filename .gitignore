@@ -2,3 +2,9 @@
 
 # 宣传 / 演示视频：二进制大文件，不入库，走发布附件或外部链接
 /lucky-zoo-promo.mp4
+
+# 外部投稿文章与配图源文件，仅本地维护不入库
+/articles/
+
+# 图片压缩工具（image-compress）的账本与回滚备份，属本地工具状态，不入库
+.image-compress/
