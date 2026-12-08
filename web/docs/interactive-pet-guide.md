@@ -157,3 +157,8 @@ CRITICAL CONSISTENCY RULES for ALL 3 images:
 | [TigerPet25D.tsx](../components/zoo/TigerPet25D.tsx) | WebGL 2.5D 深度视差 + 表情过渡 + 粒子 + 语音口型渲染组件 |
 | [DetailModal.tsx](../components/zoo/DetailModal.tsx) / [AnimalCard.tsx](../components/zoo/AnimalCard.tsx) | 详情卡双态切换集成与列表发现徽标 |
 | [tests/model.test.ts](../tests/model.test.ts) | 注册表物种合法性、资产齐全性与 `?v=` 指纹契约测试 |
+| [custom-pet-pipeline.md](./custom-pet-pipeline.md) | **用户上传照片 → 自定义萌宠**的路线决策、实测数据与边界（本规范的"物种"扩展） |
+| [petgen/prep-plate.py](../scripts/petgen/prep-plate.py) | 照片/产图 → 合规底板：抠图、构图归一、像素锁定变换、规范门禁（唯一实现） |
+| [petgen/generate.mjs](../scripts/petgen/generate.mjs) / [petgen/register.mjs](../scripts/petgen/register.mjs) | 自定义萌宠的生图驱动与清单登记 |
+| [customPet.ts](../lib/zoo/customPet.ts) | 自定义萌宠 spec 工厂 + 通用五热区（不进 `INTERACTIVE_PETS` 静态表） |
+| [tests/customPet.test.ts](../tests/customPet.test.ts) | 自定义萌宠：热区、工厂、清单解析、`_custom` 命名空间隔离 |

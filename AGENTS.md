@@ -91,6 +91,11 @@
 | `web/scripts/sync-assets.mjs` | 扫描 `public/assets/pets/<animalId>/` 并生成 `ANIMAL_PETS` 内容指纹 |
 | `web/lib/zoo/petPilot.ts` | 物种互动注册表、5 部位热区、心情文案与台词 |
 | `web/components/zoo/TigerPet25D.tsx` | WebGL 2.5D 深度视差 + 四态交叉淡入 + 粒子 + 语音口型渲染组件 |
+| `web/docs/custom-pet-pipeline.md` | **用户照片 → 自定义萌宠**的路线决策、实测数据与边界（小米座舱萌宠的可复刻路径） |
+| `web/scripts/petgen/prep-plate.py` | 照片/产图 → 合规底板：抠图、构图归一、像素锁定变换、规范门禁（唯一实现） |
+| `web/scripts/petgen/generate.mjs` / `register.mjs` | 自定义萌宠生图驱动（三态母模板 + Gemini 调用）与清单登记 |
+| `web/lib/zoo/customPet.ts` | 自定义萌宠 spec 工厂 + 通用五热区（不进 `INTERACTIVE_PETS` 静态表） |
+| `web/app/pet-studio/page.tsx` | 自定义萌宠展示页（清单驱动，运行期 fetch） |
 
 ---
 

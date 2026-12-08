@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "pets": [
+    {
+      "id": "demopet",
+      "name": "演示萌宠",
+      "bgColor": "#FCF1EB",
+      "origin": {
+        "engine": "gemini",
+        "createdAt": "2026-12-08T06:20:13.226Z"
+      },
+      "callStatusLabel": "吱吱"
+    }
+  ]
+}
