@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>方向 B · 立体绘本名片 — Lucky动物园卡片原型</title>
+<style>
+  :root {
+    --paper: #f5f0e4;
+    --paper-card: #fbf7ec;
+    --ink: #2a2520;
+    --ink-soft: #595146;
+    --ink-muted: #736a5d;
+    --forest: #2d6a4f;
+    --amber: #c7691e;
+    --f-display: "PingFang SC", "HarmonyOS Sans SC", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--f-display);
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 28px 32px 56px;
+  }
+  .proto-shell { max-width: 1240px; margin: 0 auto; }
+
+  .proto-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    padding-bottom: 20px;
+    margin-bottom: 24px;
+    border-bottom: 1px dashed rgba(42, 37, 32, 0.16);
+  }
+  .proto-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #9e4716;
+    background: #fdf0e2;
+    padding: 4px 10px;
+    border-radius: 99px;
+    margin-bottom: 8px;
+  }
+  .proto-header h1 { font-size: 24px; font-weight: 800; }
+  .proto-header p {
+    font-size: 14px;
+    color: var(--ink-soft);
+    margin-top: 6px;
+    max-width: 680px;
+    line-height: 1.55;
+  }
+  .proto-controls {
+    display: flex;
+    gap: 8px;
+    background: rgba(255, 252, 245, 0.9);
+    padding: 5px;
+    border-radius: 99px;
+    border: 1px solid rgba(42, 37, 32, 0.12);
+  }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 99px;
+    cursor: pointer;
+  }
+  .seg-btn.active { background: #c7691e; color: #fff; }
+
+  .cards-stage.mode-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 20px;
+  }
+  .cards-stage.mode-side {
+    max-width: 400px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 18px;
+    background: #f0e9d8;
+    border-radius: 22px;
+    border: 1px solid rgba(42, 37, 32, 0.1);
+  }
+
+  /* =========================================================
+     方向 B：立体绘本名片（双层生态天幕 × 破框贴纸 × 身高对比尺）
+     ========================================================= */
+  .story-card {
+    position: relative;
+    border-radius: 20px;
+    background: #fffdf8;
+    border: 1.5px solid rgba(120, 96, 62, 0.2);
+    box-shadow: 0 4px 14px rgba(42, 37, 32, 0.06);
+    overflow: hidden;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s, border-color 0.24s;
+  }
+  .story-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 30px rgba(42, 37, 32, 0.12);
+    border-color: var(--ac-accent);
+  }
+  /* 3D萌宠专属暖金闪卡边 */
+  .story-card.has-pet {
+    border-color: rgba(214, 146, 52, 0.55);
+    box-shadow: 0 5px 18px rgba(201, 123, 42, 0.11);
+  }
+
+  /* 上半层：生态天幕纸染头 */
+  .story-canopy {
+    position: relative;
+    height: 76px;
+    padding: 10px 14px 0 128px;
+    background: linear-gradient(125deg, var(--ac-tint) 0%, color-mix(in srgb, var(--ac-tint) 58%, #fffdf8) 100%);
+    border-bottom: 1px solid color-mix(in srgb, var(--ac-accent) 16%, transparent);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+  }
+  .canopy-motif {
+    position: absolute;
+    right: -6px;
+    top: -10px;
+    width: 112px;
+    height: 96px;
+    opacity: 0.17;
+    pointer-events: none;
+  }
+  .canopy-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    position: relative;
+    z-index: 1;
+  }
+  .canopy-zone {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ac-accent);
+    letter-spacing: 0.02em;
+  }
+  .canopy-pet-glow {
+    font-size: 11px;
+    font-weight: 800;
+    color: #9e4716;
+    background: linear-gradient(135deg, #fff5df, #ffe2b3);
+    border: 1px solid rgba(201, 123, 42, 0.4);
+    padding: 1px 8px;
+    border-radius: 99px;
+    box-shadow: 0 2px 6px rgba(201, 123, 42, 0.16);
+  }
+  .canopy-name-row {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    position: relative;
+    z-index: 1;
+  }
+  .story-name {
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+  .story-tag {
+    font-size: 12px;
+    font-weight: 700;
+    color: color-mix(in srgb, var(--ac-accent) 88%, #2a2520);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* 破框白边贴纸主角立绘（横跨天幕与正文） */
+  .sticker-avatar {
+    position: absolute;
+    left: 14px;
+    top: 12px;
+    width: 100px;
+    height: 100px;
+    border-radius: 18px;
+    padding: 4px;
+    background: #fff;
+    box-shadow: 0 6px 16px rgba(42, 37, 32, 0.15), 0 0 0 1px rgba(42, 37, 32, 0.06);
+    transform: rotate(var(--tilt, -2deg));
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 3;
+  }
+  .story-card:hover .sticker-avatar {
+    transform: rotate(0deg) scale(1.06) translateY(-2px);
+  }
+  .sticker-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 14px;
+    display: block;
+  }
+  .sticker-active-dot {
+    position: absolute;
+    right: -5px;
+    bottom: -5px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #fffdf7;
+    color: var(--ac-accent);
+    border: 1.5px solid color-mix(in srgb, var(--ac-accent) 34%, rgba(42, 37, 32, 0.14));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(42, 37, 32, 0.12);
+  }
+
+  /* 下半层：米白便签正文 */
+  .story-body {
+    padding: 10px 14px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .story-intro-wrap {
+    padding-left: 114px;
+    min-height: 40px;
+  }
+  .story-intro {
+    font-size: 13px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* 微型身高尺标（直观对比 6 岁小朋友 115cm） */
+  .size-meter {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 11px;
+    background: #f8f3e7;
+    font-size: 11.5px;
+  }
+  .size-meter-label {
+    font-weight: 700;
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+  .size-track {
+    flex: 1;
+    height: 6px;
+    border-radius: 99px;
+    background: rgba(42, 37, 32, 0.09);
+    position: relative;
+    overflow: hidden;
+  }
+  .size-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: var(--ac-accent);
+    opacity: 0.82;
+  }
+  .size-kid-mark {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #2a2520;
+    opacity: 0.45;
+  }
+  .size-verdict {
+    font-weight: 700;
+    color: var(--ac-accent);
+    white-space: nowrap;
+  }
+
+  /* 对话气泡式语音栏 */
+  .story-footer {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .voice-bubble-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 11px;
+    border-radius: 12px 12px 12px 4px;
+    border: 1px solid #e7c062;
+    background: #fff8df;
+    color: #6e4707;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.16s, transform 0.16s;
+  }
+  .voice-bubble-btn:hover { background: #ffefc2; transform: translateY(-1px); }
+  .voice-bubble-btn span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .call-icon-btn {
+    flex-shrink: 0;
+    height: 32px;
+    padding: 0 11px;
+    border-radius: 10px;
+    border: 1px solid rgba(42, 37, 32, 0.14);
+    background: #fbf7ec;
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .call-icon-btn:hover {
+    background: var(--ac-tint);
+    border-color: var(--ac-accent);
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%) translateY(20px);
+    background: #2a2520;
+    color: #fbf7ec;
+    padding: 9px 18px;
+    border-radius: 99px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 50;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="proto-shell">
+  <header class="proto-header">
+    <div>
+      <div class="proto-kicker">方向 B · 立体绘本名片</div>
+      <h1>双层生态天幕 × 破框白边贴纸 × 6岁身高尺</h1>
+      <p>
+        打破平铺表格式卡片：上半层按 12 展区柔染生态天幕与物种底纹，动物立绘像<strong>手账贴纸</strong>微倾破框探出；
+        底部内置<strong>和 6 岁小朋友比身高</strong>微型尺标，让长颈鹿与考拉的反差萌一秒可见；语音条化身「小动物说话气泡」。
+      </p>
+    </div>
+    <div class="proto-controls">
+      <button class="seg-btn active" onclick="setMode('grid', this)">图鉴网格（3列）</button>
+      <button class="seg-btn" onclick="setMode('side', this)">右侧栏窄卡（400px）</button>
+    </div>
+  </header>
+
+  <main id="stage" class="cards-stage mode-grid"></main>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const ANIMALS = [
+  {
+    id: 'panda', name: '大熊猫', zoneName: '大熊猫竹谷', cls: '哺乳纲',
+    heightCm: 150, activeIcon: '🌅', active: '晨昏',
+    accent: '#3B7A57', tint: '#E6F3EA', color0: '#2E2B26', pattern: 'bamboo',
+    tag: '国宝竹林团子', hasPet: true,
+    intro: '圆滚滚的黑白团子，一天大半时间都在咔嚓啃竹子。',
+    kidLine: '“我有秘密第6根手指捏竹子！”'
+  },
+  {
+    id: 'giraffe', name: '长颈鹿', zoneName: '阳光大草原', cls: '哺乳纲',
+    heightCm: 480, activeIcon: '☀️', active: '昼行',
+    accent: '#B57B20', tint: '#FBF2DC', color0: '#B57B20', pattern: 'spot',
+    tag: '草原最高望远镜', hasPet: true,
+    intro: '脖子长达两米多，站在树梢就能轻松吃到最嫩的树叶。',
+    kidLine: '“我的舌头是蓝紫色的，不怕晒！”'
+  },
+  {
+    id: 'koala', name: '考拉', zoneName: '桉树考拉屋', cls: '哺乳纲',
+    heightCm: 72, activeIcon: '🌙', active: '夜行',
+    accent: '#3F8473', tint: '#E5F4F0', color0: '#6E7370', pattern: 'paw',
+    tag: '一天睡20小时', hasPet: true,
+    intro: '毛绒绒的小睡神，抱着清香的桉树枝就能安稳打呼噜。',
+    kidLine: '“别吵我呀，发呆也是认真工作～”'
+  },
+  {
+    id: 'goldenpheasant', name: '红腹锦鸡', zoneName: '彩羽天空林', cls: '鸟纲',
+    heightCm: 95, activeIcon: '☀️', active: '昼行',
+    accent: '#B85437', tint: '#FCECE6', color0: '#C8422C', pattern: 'feather',
+    tag: '林间小凤凰', hasPet: false,
+    intro: '头顶金丝羽冠、胸腹火红，展开长尾羽时像画里的凤凰。',
+    kidLine: '“猜猜我的五彩披风是不是最神气？”'
+  },
+  {
+    id: 'alligator', name: '扬子鳄', zoneName: '雨林两爬馆', cls: '爬行纲',
+    heightCm: 160, activeIcon: '🌙', active: '夜行',
+    accent: '#3F7D4C', tint: '#E6F2E8', color0: '#3D5C3A', pattern: 'scale',
+    tag: '恐龙时代活化石', hasPet: false,
+    intro: '披着骨质鳞甲的小型淡水鳄，其实很温柔、爱趴着晒太阳。',
+    kidLine: '“我和恐龙做过邻居，但我不吓人哦。”'
+  },
+  {
+    id: 'swan', name: '白天鹅', zoneName: '星月天鹅湖', cls: '鸟纲',
+    heightCm: 140, activeIcon: '☀️', active: '昼行',
+    accent: '#2A828F', tint: '#E2F3F5', color0: '#2A828F', pattern: 'wave',
+    tag: '湖面优雅芭蕾手', hasPet: false,
+    intro: '纯白羽毛配长长弯脖，在水面滑行时几乎不惊起一丝涟漪。',
+    kidLine: '“嘘，看我的脚蹼在水下偷偷划水！”'
+  }
+];
+
+function sizeInfo(cm) {
+  const kid = 115;
+  const ratio = cm / kid;
+  const maxRef = Math.max(cm, kid * 2);
+  const fillPct = Math.min(100, Math.max(14, Math.round((cm / maxRef) * 100)));
+  const kidPct = Math.round((kid / maxRef) * 100);
+  let verdict = '差不多高';
+  if (ratio >= 2.2) verdict = `约 ${ratio.toFixed(1)} 个你高`;
+  else if (ratio > 1.15) verdict = `比你高一点`;
+  else if (ratio < 0.85) verdict = `比你矮一截`;
+  return { fillPct, kidPct, verdict };
+}
+
+function motifSvg(pattern, color) {
+  const c = color || '#2E2B26';
+  if (pattern === 'bamboo') return `<svg class="canopy-motif" viewBox="0 0 120 100"><g stroke="${c}" stroke-width="2.4" fill="none"><line x1="94" y1="0" x2="94" y2="100"/><path d="M94 34C76 22 68 20 58 24c10 9 20 10 36 10Z" fill="${c}"/><path d="M94 68c13-10 19-12 24-8-8 7-16 8-24 8Z" fill="${c}"/></g></svg>`;
+  if (pattern === 'spot') return `<svg class="canopy-motif" viewBox="0 0 120 100"><g fill="${c}"><circle cx="94" cy="24" r="11"/><circle cx="70" cy="40" r="6.5"/><circle cx="102" cy="54" r="8"/><circle cx="82" cy="68" r="5.5"/></g></svg>`;
+  if (pattern === 'feather') return `<svg class="canopy-motif" viewBox="0 0 120 100"><g stroke="${c}" stroke-width="2" fill="none"><path d="M72 8c28 5 38 30 28 60-18-10-28-32-28-60Z"/><path d="M72 8q18 28 28 60"/></g></svg>`;
+  if (pattern === 'scale') return `<svg class="canopy-motif" viewBox="0 0 120 100"><g stroke="${c}" stroke-width="1.8" fill="none"><path d="M70 20a12 12 0 0 0 24 0M94 20a12 12 0 0 0 24 0M58 36a12 12 0 0 0 24 0M82 36a12 12 0 0 0 24 0M70 52a12 12 0 0 0 24 0"/></g></svg>`;
+  if (pattern === 'wave') return `<svg class="canopy-motif" viewBox="0 0 120 100"><g stroke="${c}" stroke-width="2.4" fill="none" stroke-linecap="round"><path d="M32 38q14-9 28 0t28 0 24 0"/><path d="M44 56q14-9 28 0t28 0 18 0"/></g></svg>`;
+  return `<svg class="canopy-motif" viewBox="0 0 120 100"><g fill="${c}"><ellipse cx="92" cy="42" rx="12" ry="9"/><circle cx="78" cy="28" r="4.5"/><circle cx="90" cy="22" r="4.8"/><circle cx="103" cy="26" r="4.4"/></g></svg>`;
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._t);
+  window._t = setTimeout(() => el.classList.remove('show'), 1800);
+}
+
+function activeSvg(type) {
+  if (type === '昼行') return `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2.5 12H5M19 12h2.5M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>`;
+  if (type === '夜行') return `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5Z"/></svg>`;
+  return `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M3 17h18M7 17a5 5 0 0 1 10 0M12 6v3M5.6 10.6l2 2M18.4 10.6l-2 2"/></svg>`;
+}
+
+function render() {
+  const stage = document.getElementById('stage');
+  stage.innerHTML = ANIMALS.map((a, idx) => {
+    const s = sizeInfo(a.heightCm);
+    const tilt = idx % 2 === 0 ? '-1.8deg' : '1.6deg';
+    return `
+    <article class="story-card ${a.hasPet ? 'has-pet' : ''}" style="--ac-accent:${a.accent};--ac-tint:${a.tint};--tilt:${tilt}" onclick="showToast('打开「${a.name}」博物档案')">
+      <div class="sticker-avatar">
+        <img src="../web/public/assets/animals/thumb/${a.id}-258.webp" alt="${a.name}" />
+        <span class="sticker-active-dot" title="${a.active}活动">${activeSvg(a.active)}</span>
+      </div>
+      <div class="story-canopy">
+        ${motifSvg(a.pattern, a.color0)}
+        <div class="canopy-meta">
+          <span class="canopy-zone">${a.zoneName} · ${a.cls}</span>
+          ${a.hasPet ? '<span class="canopy-pet-glow">✨ 3D萌宠</span>' : ''}
+        </div>
+        <div class="canopy-name-row">
+          <h3 class="story-name">${a.name}</h3>
+          <span class="story-tag">${a.tag}</span>
+        </div>
+      </div>
+      <div class="story-body">
+        <div class="story-intro-wrap">
+          <p class="story-intro">${a.intro}</p>
+        </div>
+        <div class="size-meter" title="竖线为 6 岁小朋友平均身高 115cm">
+          <span class="size-meter-label">📏 体格</span>
+          <div class="size-track">
+            <div class="size-fill" style="width:${s.fillPct}%"></div>
+            <div class="size-kid-mark" style="left:${s.kidPct}%"></div>
+          </div>
+          <span class="size-verdict">${s.verdict}</span>
+        </div>
+        <div class="story-footer" onclick="event.stopPropagation()">
+          <button class="voice-bubble-btn" onclick="showToast('🎙️ ${a.name}：${a.kidLine}')">
+            👧 <span>${a.kidLine}</span>
+          </button>
+          <button class="call-icon-btn" onclick="showToast('🐾 播放${a.name}真实叫声')">🐾 叫声</button>
+        </div>
+      </div>
+    </article>`;
+  }).join('');
+}
+
+function setMode(mode, btn) {
+  document.getElementById('stage').className = 'cards-stage mode-' + mode;
+  document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+render();
+</script>
+</body>
+</html>

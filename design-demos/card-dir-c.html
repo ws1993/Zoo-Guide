@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>方向 C · 自然博物图鉴 — Lucky动物园卡片原型</title>
+<style>
+  :root {
+    --paper: #f5f0e4;
+    --paper-card: #fbf7ec;
+    --ink: #2a2520;
+    --ink-soft: #595146;
+    --ink-muted: #736a5d;
+    --forest: #2d6a4f;
+    --lake: #1f748a;
+    --f-display: "PingFang SC", "HarmonyOS Sans SC", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--f-display);
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 28px 32px 56px;
+  }
+  .proto-shell { max-width: 1240px; margin: 0 auto; }
+
+  .proto-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    padding-bottom: 20px;
+    margin-bottom: 24px;
+    border-bottom: 1px dashed rgba(42, 37, 32, 0.16);
+  }
+  .proto-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--lake);
+    background: #e3f2f6;
+    padding: 4px 10px;
+    border-radius: 99px;
+    margin-bottom: 8px;
+  }
+  .proto-header h1 { font-size: 24px; font-weight: 800; }
+  .proto-header p {
+    font-size: 14px;
+    color: var(--ink-soft);
+    margin-top: 6px;
+    max-width: 680px;
+    line-height: 1.55;
+  }
+  .proto-controls {
+    display: flex;
+    gap: 8px;
+    background: rgba(255, 252, 245, 0.9);
+    padding: 5px;
+    border-radius: 99px;
+    border: 1px solid rgba(42, 37, 32, 0.12);
+  }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 99px;
+    cursor: pointer;
+  }
+  .seg-btn.active { background: var(--lake); color: #fff; }
+
+  .cards-stage.mode-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 16px;
+  }
+  .cards-stage.mode-side {
+    max-width: 400px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 18px;
+    background: #f0e9d8;
+    border-radius: 22px;
+    border: 1px solid rgba(42, 37, 32, 0.1);
+  }
+
+  /* =========================================================
+     方向 C：自然博物图鉴（顶部三色织带 × 悬浮昼夜角标 × 特征短签）
+     ========================================================= */
+  .atlas-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 16px;
+    background: #fcf9f1;
+    border: 1px solid rgba(42, 37, 32, 0.13);
+    box-shadow: 0 2px 10px rgba(42, 37, 32, 0.04);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s ease-out, box-shadow 0.2s ease-out, border-color 0.2s;
+  }
+  .atlas-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(42, 37, 32, 0.09);
+    border-color: var(--p0);
+  }
+
+  /* 顶部 4.5px 物种三色毛色织带（60% / 28% / 12%） */
+  .coat-ribbon {
+    display: flex;
+    height: 4.5px;
+    width: 100%;
+    opacity: 0.88;
+  }
+  .coat-ribbon span:nth-child(1) { flex: 60; background: var(--p0); }
+  .coat-ribbon span:nth-child(2) { flex: 28; background: var(--p1); }
+  .coat-ribbon span:nth-child(3) { flex: 12; background: var(--p2); }
+
+  .atlas-inner {
+    position: relative;
+    padding: 13px 14px 12px;
+    display: grid;
+    grid-template-columns: 106px minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  /* 右侧低干扰物种纹样水印 */
+  .atlas-motif {
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+    width: 96px;
+    height: 96px;
+    opacity: 0.11;
+    pointer-events: none;
+    transition: opacity 0.25s, transform 0.3s;
+  }
+  .atlas-card:hover .atlas-motif { opacity: 0.2; transform: translate(-2px, -2px); }
+
+  /* 左侧插图 + 底部昼夜微胶囊 */
+  .atlas-art {
+    position: relative;
+    width: 106px;
+    height: 112px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--ac-tint);
+    border: 1px solid rgba(42, 37, 32, 0.08);
+    flex-shrink: 0;
+  }
+  .atlas-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.32s ease-out;
+  }
+  .atlas-card:hover .atlas-art img { transform: scale(1.06); }
+
+  .art-active-pill {
+    position: absolute;
+    left: 6px;
+    bottom: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 7px;
+    border-radius: 99px;
+    font-size: 10.5px;
+    font-weight: 700;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+  .art-active-pill.day { background: rgba(255, 250, 236, 0.88); color: #7a4c0a; }
+  .art-active-pill.dusk { background: rgba(252, 238, 224, 0.9); color: #8c3d15; }
+  .art-active-pill.night { background: rgba(36, 42, 54, 0.82); color: #f6e7b8; }
+
+  /* 右侧紧凑杂志信息区 */
+  .atlas-body {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+  .atlas-top-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .atlas-name-group {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+  }
+  .atlas-name {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .atlas-en {
+    font-size: 11px;
+    color: var(--ink-muted);
+    font-style: italic;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .atlas-pet-tag {
+    flex-shrink: 0;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #9e4716;
+    background: #fdf0e2;
+    border: 1px solid rgba(201, 123, 42, 0.34);
+    padding: 1px 7px;
+    border-radius: 99px;
+  }
+
+  .atlas-intro {
+    font-size: 13px;
+    color: var(--ink-soft);
+    line-height: 1.48;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* 特征短签（真正展示每个动物的独特记忆点） */
+  .trait-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 1px;
+  }
+  .trait-chip {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--ac-tint) 75%, #fff);
+    color: color-mix(in srgb, var(--ac-accent) 88%, #2a2520);
+  }
+  .trait-chip.status-key {
+    background: rgba(184, 74, 57, 0.1);
+    color: #9b3324;
+  }
+
+  /* 轻盈单行听觉入口 */
+  .atlas-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 4px;
+  }
+  .ghost-btn {
+    border: 1px solid rgba(42, 37, 32, 0.13);
+    background: rgba(255, 255, 255, 0.72);
+    color: var(--ink-soft);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .ghost-btn:hover {
+    border-color: var(--p0);
+    color: var(--ink);
+    background: #fff;
+  }
+  .ghost-btn.kid {
+    margin-left: auto;
+    background: #fff6d9;
+    border-color: #e5b84b;
+    color: #6e4707;
+    font-weight: 700;
+  }
+  .ghost-btn.kid:hover { background: #ffefc2; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%) translateY(20px);
+    background: #2a2520;
+    color: #fbf7ec;
+    padding: 9px 18px;
+    border-radius: 99px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 50;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="proto-shell">
+  <header class="proto-header">
+    <div>
+      <div class="proto-kicker">方向 C · 自然博物图鉴</div>
+      <h1>顶部三色毛色织带 × 悬浮昼夜微标 × 物种特征签</h1>
+      <p>
+        最克制也最耐看的编辑杂志路线：保留紧凑横排不增加侧栏高度；把原先孤立的 3 个圆点重塑为<strong>顶部 60/28/12 物种配色丝带</strong>；
+        插图左下角叠印昼/夜/晨昏光感微标；正文用<strong>具体特征短签</strong>（如「爱吃竹子」「九节尾」「一天睡20h」）取代千篇一律的「哺乳纲 / 草食」。
+      </p>
+    </div>
+    <div class="proto-controls">
+      <button class="seg-btn active" onclick="setMode('grid', this)">图鉴网格（3列）</button>
+      <button class="seg-btn" onclick="setMode('side', this)">右侧栏窄卡（400px）</button>
+    </div>
+  </header>
+
+  <main id="stage" class="cards-stage mode-grid"></main>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const ANIMALS = [
+  {
+    id: 'panda', name: '大熊猫', en: 'Giant Panda',
+    palette: ['#2E2B26', '#6F8245', '#D4A544'],
+    accent: '#3B7A57', tint: '#E6F3EA', pattern: 'bamboo',
+    active: '晨昏', activeCls: 'dusk', activeIcon: '🌅',
+    status: '国家一级', hasPet: true,
+    traits: ['爱吃竹子', '会爬树'],
+    intro: '圆滚滚的黑白团子，一天里大半时间都在咔嚓咔嚓啃竹子。'
+  },
+  {
+    id: 'southtiger', name: '华南虎', en: 'South China Tiger',
+    palette: ['#C7622B', '#2E2B26', '#E5B567'],
+    accent: '#C7622B', tint: '#FBECE2', pattern: 'stripe',
+    active: '晨昏', activeCls: 'dusk', activeIcon: '🌅',
+    status: '国家一级', hasPet: true,
+    traits: ['额头王字', '会游泳'],
+    intro: '中国独有的森林大猫，橘金皮毛配墨黑条纹，脚步悄无声息。'
+  },
+  {
+    id: 'goldenpheasant', name: '红腹锦鸡', en: 'Golden Pheasant',
+    palette: ['#C8422C', '#D8A236', '#2E2B26'],
+    accent: '#B85437', tint: '#FCECE6', pattern: 'feather',
+    active: '昼行', activeCls: 'day', activeIcon: '☀️',
+    status: '国家二级', hasPet: false,
+    traits: ['金色羽冠', '长尾羽'],
+    intro: '头顶金丝羽冠、胸腹一片火红，展开长尾羽时就像画里的凤凰。'
+  },
+  {
+    id: 'koala', name: '考拉', en: 'Koala',
+    palette: ['#6E7370', '#3F8473', '#D9CBB8'],
+    accent: '#3F8473', tint: '#E5F4F0', pattern: 'paw',
+    active: '夜行', activeCls: 'night', activeIcon: '🌙',
+    status: '易危', hasPet: true,
+    traits: ['睡20小时', '吃桉树叶'],
+    intro: '毛绒绒的小睡神，抱着桉树枝就能安稳打呼噜。'
+  },
+  {
+    id: 'alligator', name: '扬子鳄', en: 'Chinese Alligator',
+    palette: ['#3D5C3A', '#6D7A52', '#C5A869'],
+    accent: '#3F7D4C', tint: '#E6F2E8', pattern: 'scale',
+    active: '夜行', activeCls: 'night', activeIcon: '🌙',
+    status: '国家一级', hasPet: false,
+    traits: ['活化石', '爱晒太阳'],
+    intro: '披着骨质鳞甲的小型淡水鳄，其实胆子不大、爱趴着晒太阳。'
+  },
+  {
+    id: 'swan', name: '白天鹅', en: 'Whooper Swan',
+    palette: ['#2A828F', '#D9A441', '#5D7B82'],
+    accent: '#2A828F', tint: '#E2F3F5', pattern: 'wave',
+    active: '昼行', activeCls: 'day', activeIcon: '☀️',
+    status: '国家二级', hasPet: false,
+    traits: ['优雅长颈', '水面芭蕾'],
+    intro: '纯白羽毛配长长弯脖，在水面滑行时几乎不惊起一丝涟漪。'
+  }
+];
+
+function motifSvg(pattern, color) {
+  const c = color || '#2E2B26';
+  if (pattern === 'bamboo') return `<svg class="atlas-motif" viewBox="0 0 120 120"><g stroke="${c}" stroke-width="2.2" fill="none"><line x1="94" y1="6" x2="94" y2="114"/><path d="M94 36C78 24 72 22 64 26c10 8 18 10 30 10Z" fill="${c}"/><path d="M94 74c12-10 18-12 23-9-8 7-15 9-23 9Z" fill="${c}"/></g></svg>`;
+  if (pattern === 'stripe') return `<svg class="atlas-motif" viewBox="0 0 120 120"><g stroke="${c}" stroke-width="5" stroke-linecap="round" fill="none"><path d="M72 24q18 14 42 12"/><path d="M82 44q16 12 34 11"/><path d="M90 64q14 10 26 10"/></g></svg>`;
+  if (pattern === 'feather') return `<svg class="atlas-motif" viewBox="0 0 120 120"><g stroke="${c}" stroke-width="2" fill="none"><path d="M74 20c28 4 38 32 28 64-17-11-28-34-28-64Z"/><path d="M74 20q17 30 28 64"/></g></svg>`;
+  if (pattern === 'scale') return `<svg class="atlas-motif" viewBox="0 0 120 120"><g stroke="${c}" stroke-width="1.8" fill="none"><path d="M72 44a12 12 0 0 0 24 0M96 44a12 12 0 0 0 24 0M60 58a12 12 0 0 0 24 0M84 58a12 12 0 0 0 24 0M72 72a12 12 0 0 0 24 0"/></g></svg>`;
+  if (pattern === 'wave') return `<svg class="atlas-motif" viewBox="0 0 120 120"><g stroke="${c}" stroke-width="2.2" fill="none" stroke-linecap="round"><path d="M36 74q12-8 24 0t24 0 24 0"/><path d="M46 88q12-8 24 0t24 0 18 0"/></g></svg>`;
+  return `<svg class="atlas-motif" viewBox="0 0 120 120"><g fill="${c}"><ellipse cx="90" cy="76" rx="11" ry="8.5"/><circle cx="77" cy="63" r="4.2"/><circle cx="88" cy="58" r="4.5"/><circle cx="100" cy="61" r="4.2"/></g></svg>`;
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._t);
+  window._t = setTimeout(() => el.classList.remove('show'), 1800);
+}
+
+function activeSvg(type) {
+  if (type === '昼行') return `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2.5 12H5M19 12h2.5M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>`;
+  if (type === '夜行') return `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5Z"/></svg>`;
+  return `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 17h18M7 17a5 5 0 0 1 10 0M12 6v3M5.6 10.6l2 2M18.4 10.6l-2 2"/></svg>`;
+}
+
+function render() {
+  const stage = document.getElementById('stage');
+  stage.innerHTML = ANIMALS.map(a => `
+    <article class="atlas-card" style="--p0:${a.palette[0]};--p1:${a.palette[1]};--p2:${a.palette[2]};--ac-accent:${a.accent};--ac-tint:${a.tint}" onclick="showToast('打开「${a.name}」博物档案')">
+      <div class="coat-ribbon" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="atlas-inner">
+        ${motifSvg(a.pattern, a.palette[0])}
+        <div class="atlas-art">
+          <img src="../web/public/assets/animals/thumb/${a.id}-258.webp" alt="${a.name}" />
+          <span class="art-active-pill ${a.activeCls}">${activeSvg(a.active)} ${a.active}</span>
+        </div>
+        <div class="atlas-body">
+          <div class="atlas-top-line">
+            <div class="atlas-name-group">
+              <h3 class="atlas-name">${a.name}</h3>
+              <span class="atlas-en">${a.en}</span>
+            </div>
+            ${a.hasPet ? '<span class="atlas-pet-tag">✨ 3D萌宠</span>' : ''}
+          </div>
+          <p class="atlas-intro">${a.intro}</p>
+          <div class="trait-row">
+            ${a.traits.map(t => `<span class="trait-chip"># ${t}</span>`).join('')}
+            ${a.status.startsWith('国家') ? `<span class="trait-chip status-key">${a.status}</span>` : ''}
+          </div>
+          <div class="atlas-actions" onclick="event.stopPropagation()">
+            <button class="ghost-btn" onclick="showToast('🗣️ 朗读：${a.name}')">🗣️ 听名</button>
+            <button class="ghost-btn" onclick="showToast('🐾 播放${a.name}叫声')">🐾 叫声</button>
+            <button class="ghost-btn kid" onclick="showToast('🎙️ 小朋友讲${a.name}')">👧 听我讲</button>
+          </div>
+        </div>
+      </div>
+    </article>
+  `).join('');
+}
+
+function setMode(mode, btn) {
+  document.getElementById('stage').className = 'cards-stage mode-' + mode;
+  document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+render();
+</script>
+</body>
+</html>

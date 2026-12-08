@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>方向 A · 田野标本票据 — Lucky动物园卡片原型</title>
+<style>
+  :root {
+    --paper: #f5f0e4;
+    --paper-card: #fbf7ec;
+    --paper-deep: #eae2d0;
+    --ink: #2a2520;
+    --ink-soft: #595146;
+    --ink-muted: #736a5d;
+    --forest: #2d6a4f;
+    --forest-soft: #e4f1e9;
+    --amber: #c7691e;
+    --amber-soft: #fdf0e2;
+    --lake: #1f748a;
+    --berry: #b84a39;
+    --f-display: "PingFang SC", "HarmonyOS Sans SC", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
+    --f-serif: Georgia, "Songti SC", "Noto Serif SC", serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--f-display);
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 28px 32px 56px;
+    background-image:
+      radial-gradient(circle at 18% 12%, rgba(45, 106, 79, 0.05) 0, transparent 42%),
+      radial-gradient(circle at 86% 84%, rgba(199, 105, 30, 0.05) 0, transparent 40%);
+  }
+
+  .proto-shell { max-width: 1240px; margin: 0 auto; }
+
+  /* 顶部说明栏 */
+  .proto-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    padding-bottom: 20px;
+    margin-bottom: 24px;
+    border-bottom: 1px dashed rgba(42, 37, 32, 0.16);
+  }
+  .proto-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--forest);
+    background: var(--forest-soft);
+    padding: 4px 10px;
+    border-radius: 99px;
+    margin-bottom: 8px;
+  }
+  .proto-header h1 {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .proto-header p {
+    font-size: 14px;
+    color: var(--ink-soft);
+    margin-top: 6px;
+    max-width: 680px;
+    line-height: 1.55;
+  }
+
+  .proto-controls {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    background: rgba(255, 252, 245, 0.85);
+    padding: 5px;
+    border-radius: 99px;
+    border: 1px solid rgba(42, 37, 32, 0.12);
+  }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: background 0.18s, color 0.18s;
+  }
+  .seg-btn.active {
+    background: var(--forest);
+    color: #fff;
+  }
+
+  /* 机制图例条 */
+  .legend-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    padding: 12px 16px;
+    margin-bottom: 22px;
+    background: rgba(251, 247, 236, 0.9);
+    border: 1px solid rgba(120, 96, 62, 0.16);
+    border-radius: 14px;
+    font-size: 12.5px;
+    color: var(--ink-soft);
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .legend-item strong { color: var(--ink); }
+
+  /* 容器模式 */
+  .cards-stage.mode-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 18px;
+  }
+  .cards-stage.mode-side {
+    max-width: 400px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px;
+    background: #f0e9d8;
+    border-radius: 22px;
+    border: 1px solid rgba(42, 37, 32, 0.1);
+  }
+
+  /* =========================================================
+     方向 A：田野标本票据（生态邮戳 × 按纲分化博物画框）
+     ========================================================= */
+  .ticket-card {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(150deg, #fcf9f0 0%, #f6efe0 100%);
+    border: 1.5px solid rgba(120, 96, 62, 0.22);
+    border-radius: 18px;
+    box-shadow: 0 3px 12px rgba(42, 37, 32, 0.05);
+    cursor: pointer;
+    transition: transform 0.22s ease-out, box-shadow 0.22s ease-out, border-color 0.22s;
+  }
+  .ticket-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 26px rgba(42, 37, 32, 0.1);
+    border-color: var(--ac-accent);
+  }
+
+  /* 左侧生态撕票票根（不同展区不同柔和纸染 + 齿孔） */
+  .ticket-layout {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    min-height: 100%;
+  }
+  .ticket-stub {
+    position: relative;
+    background: var(--ac-tint);
+    border-right: 1.5px dashed color-mix(in srgb, var(--ac-accent) 38%, transparent);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    color: var(--ac-accent);
+    user-select: none;
+  }
+  /* 上下两个半圆撕票缺口 */
+  .ticket-stub::before,
+  .ticket-stub::after {
+    content: "";
+    position: absolute;
+    right: -6px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 1.5px solid rgba(120, 96, 62, 0.2);
+  }
+  .ticket-stub::before { top: -6px; }
+  .ticket-stub::after { bottom: -6px; }
+  .mode-side .ticket-stub::before,
+  .mode-side .ticket-stub::after { background: #f0e9d8; }
+
+  .stub-no {
+    font-family: var(--f-serif);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    opacity: 0.8;
+  }
+  .stub-zone {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    line-height: 1;
+  }
+  .stub-active {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+  }
+
+  .ticket-content {
+    position: relative;
+    padding: 13px 14px 12px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  /* 右下角双色水彩物种纹样角印（更清晰且 hover 浮起） */
+  .ticket-motif {
+    position: absolute;
+    right: -4px;
+    top: -4px;
+    width: 104px;
+    height: 104px;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.16;
+    transition: opacity 0.25s ease-out, transform 0.3s ease-out;
+  }
+  .ticket-card:hover .ticket-motif {
+    opacity: 0.26;
+    transform: scale(1.06) rotate(2deg);
+  }
+
+  .ticket-main {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 13px;
+    align-items: start;
+  }
+
+  /* 按动物纲分化的博物画框（统一 104×104 占位，轮廓微异） */
+  .specimen-frame {
+    position: relative;
+    width: 104px;
+    height: 104px;
+    padding: 4px;
+    background: #fffdf7;
+    box-shadow: 0 2px 8px rgba(42, 37, 32, 0.09);
+    border: 1px solid rgba(120, 96, 62, 0.24);
+    transition: transform 0.25s ease-out;
+  }
+  .specimen-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  /* 哺乳纲：手账邮票微倾拍立得框 */
+  .specimen-frame.cls-mammal {
+    border-radius: 10px;
+    padding-bottom: 7px;
+    transform: rotate(-1.2deg);
+  }
+  .specimen-frame.cls-mammal img { border-radius: 6px; }
+  .ticket-card:hover .specimen-frame.cls-mammal { transform: rotate(0deg) scale(1.03); }
+
+  /* 鸟纲：拱门林冠弧顶画框 */
+  .specimen-frame.cls-bird {
+    border-radius: 52px 52px 10px 10px;
+    border-color: color-mix(in srgb, var(--ac-accent) 42%, transparent);
+  }
+  .specimen-frame.cls-bird img { border-radius: 48px 48px 6px 6px; }
+  .ticket-card:hover .specimen-frame.cls-bird { transform: translateY(-2px) scale(1.03); }
+
+  /* 爬行/两栖纲：标本切角画框 */
+  .specimen-frame.cls-reptile {
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--ac-tint) 70%, #fff);
+  }
+  .specimen-frame.cls-reptile img {
+    clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px), 0 9px);
+  }
+  .ticket-card:hover .specimen-frame.cls-reptile { transform: scale(1.03); }
+
+  .frame-class-tag {
+    position: absolute;
+    left: 50%;
+    bottom: -7px;
+    transform: translateX(-50%);
+    background: #fffdf7;
+    color: var(--ink-soft);
+    border: 1px solid rgba(120, 96, 62, 0.26);
+    border-radius: 99px;
+    padding: 0 7px;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 16px;
+    white-space: nowrap;
+    box-shadow: 0 1px 3px rgba(42, 37, 32, 0.08);
+  }
+
+  /* 右侧正文 */
+  .ticket-body {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+  .ticket-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .ticket-title-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .ticket-name {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .pet-pill {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 99px;
+    background: linear-gradient(135deg, #fff1dc 0%, #fde2c2 100%);
+    color: #9e4716;
+    border: 1px solid rgba(201, 123, 42, 0.34);
+    white-space: nowrap;
+  }
+  /* 国家一级保护：朱砂博物印章 */
+  .seal-badge {
+    flex-shrink: 0;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 4px;
+    letter-spacing: 0.04em;
+    border: 1.5px solid;
+    transform: rotate(-2.5deg);
+    line-height: 1.35;
+  }
+  .seal-badge.lvl-1 {
+    color: #a93226;
+    border-color: rgba(169, 50, 38, 0.52);
+    background: rgba(184, 74, 57, 0.07);
+  }
+  .seal-badge.lvl-2 {
+    color: #9a5b13;
+    border-color: rgba(199, 105, 30, 0.42);
+    background: rgba(199, 105, 30, 0.06);
+  }
+  .seal-badge.lvl-other {
+    color: var(--ink-muted);
+    border-color: rgba(115, 106, 93, 0.3);
+    background: rgba(42, 37, 32, 0.03);
+  }
+
+  .ticket-tag {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ac-accent);
+  }
+  .ticket-intro {
+    font-size: 13px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* 具象生活标签替代枯燥胶囊 */
+  .ticket-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 2px;
+  }
+  .fact-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 7px;
+    background: rgba(42, 37, 32, 0.05);
+    color: var(--ink-soft);
+  }
+  .fact-chip.food {
+    background: color-mix(in srgb, var(--ac-tint) 85%, #fff);
+    color: color-mix(in srgb, var(--ac-accent) 85%, #1a1612);
+  }
+
+  /* 底部语音动作栏 */
+  .ticket-audio {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed rgba(120, 96, 62, 0.16);
+  }
+  .audio-btns { display: flex; gap: 6px; }
+  .mini-audio-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: 1px solid rgba(42, 37, 32, 0.14);
+    background: rgba(255, 253, 247, 0.9);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .mini-audio-btn:hover {
+    background: var(--ac-tint);
+    border-color: var(--ac-accent);
+  }
+  .kid-voice-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid #e5b84b;
+    background: #fff6d9;
+    color: #6e4707;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.15s;
+  }
+  .kid-voice-pill:hover { background: #ffefc2; transform: translateY(-1px); }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%) translateY(20px);
+    background: #2a2520;
+    color: #fbf7ec;
+    padding: 9px 18px;
+    border-radius: 99px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 50;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="proto-shell">
+  <header class="proto-header">
+    <div>
+      <div class="proto-kicker">方向 A · 田野标本票据</div>
+      <h1>生态邮戳票根 × 按纲分化的博物画框</h1>
+      <p>
+        保持森屿手账暖纸统一感，通过<strong>四层真实数据</strong>拉开差异：左侧展区撕票票根（色染 + 编号 + 昼夜图标）、
+        插图画框按纲微变（哺乳拍立得 / 鸟纲拱门 / 爬行切角标本）、朱砂保护等级印章、具象食谱签替代「草食/肉食」枯燥胶囊。
+      </p>
+    </div>
+    <div class="proto-controls" role="tablist">
+      <button class="seg-btn active" onclick="setMode('grid', this)">图鉴网格（3列）</button>
+      <button class="seg-btn" onclick="setMode('side', this)">右侧栏窄卡（400px）</button>
+    </div>
+  </header>
+
+  <div class="legend-strip">
+    <span class="legend-item"><strong>画框语言：</strong>哺乳纲 = 微倾邮票框 · 鸟纲 = 林冠拱门框 · 爬行纲 = 切角标本框</span>
+    <span class="legend-item"><strong>票根作息：</strong>☀️ 昼行 · 🌅 晨昏 · 🌙 夜行</span>
+    <span class="legend-item"><strong>保护印章：</strong>国家一级朱砂印 · 国家二级赭石印</span>
+  </div>
+
+  <main id="stage" class="cards-stage mode-grid"></main>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const ANIMALS = [
+  {
+    id: 'panda', no: '01', name: '大熊猫', zoneName: '大熊猫竹谷', zoneShort: '竹谷',
+    cls: '哺乳纲', clsKey: 'mammal', status: '国家一级', statusLvl: 'lvl-1',
+    food: '鲜竹、竹笋', active: '晨昏', activeIcon: '🌅',
+    accent: '#3B7A57', tint: '#E6F3EA', color0: '#2E2B26', pattern: 'bamboo',
+    tag: '国宝竹林团子', hasPet: true,
+    intro: '圆滚滚的黑白团子，一天里大半时间都在咔嚓咔嚓啃竹子。'
+  },
+  {
+    id: 'southtiger', no: '02', name: '华南虎', zoneName: '青岩虎豹岭', zoneShort: '虎豹岭',
+    cls: '哺乳纲', clsKey: 'mammal', status: '国家一级', statusLvl: 'lvl-1',
+    food: '鹿、野猪', active: '晨昏', activeIcon: '🌅',
+    accent: '#C7622B', tint: '#FBECE2', color0: '#C7622B', pattern: 'stripe',
+    tag: '额头写着“王”字', hasPet: true,
+    intro: '中国独有的森林大猫，橘金皮毛配墨黑条纹，走起路来悄无声息。'
+  },
+  {
+    id: 'goldenpheasant', no: '03', name: '红腹锦鸡', zoneName: '彩羽天空林', zoneShort: '天空林',
+    cls: '鸟纲', clsKey: 'bird', status: '国家二级', statusLvl: 'lvl-2',
+    food: '种子、浆果', active: '昼行', activeIcon: '☀️',
+    accent: '#B85437', tint: '#FCECE6', color0: '#C8422C', pattern: 'feather',
+    tag: '林间小凤凰', hasPet: false,
+    intro: '头顶金丝羽冠、胸腹一片火红，展开长尾羽时就像画里的凤凰。'
+  },
+  {
+    id: 'koala', no: '04', name: '考拉', zoneName: '桉树考拉屋', zoneShort: '考拉屋',
+    cls: '哺乳纲', clsKey: 'mammal', status: '易危物种', statusLvl: 'lvl-other',
+    food: '桉树嫩叶', active: '夜行', activeIcon: '🌙',
+    accent: '#3F8473', tint: '#E5F4F0', color0: '#6E7370', pattern: 'paw',
+    tag: '一天睡20小时', hasPet: true,
+    intro: '圆耳朵大黑鼻子的毛绒小睡神，抱着桉树枝就能安稳打呼噜。'
+  },
+  {
+    id: 'alligator', no: '05', name: '扬子鳄', zoneName: '雨林两爬馆', zoneShort: '两爬馆',
+    cls: '爬行纲', clsKey: 'reptile', status: '国家一级', statusLvl: 'lvl-1',
+    food: '鱼虾、螺蚌', active: '夜行', activeIcon: '🌙',
+    accent: '#3F7D4C', tint: '#E6F2E8', color0: '#3D5C3A', pattern: 'scale',
+    tag: '恐龙时代的活化石', hasPet: false,
+    intro: '披着精致骨质鳞甲的小型淡水鳄，其实胆子不大、爱晒太阳。'
+  },
+  {
+    id: 'swan', no: '06', name: '白天鹅', zoneName: '星月天鹅湖', zoneShort: '天鹅湖',
+    cls: '鸟纲', clsKey: 'bird', status: '国家二级', statusLvl: 'lvl-2',
+    food: '水草、嫩芽', active: '昼行', activeIcon: '☀️',
+    accent: '#2A828F', tint: '#E2F3F5', color0: '#2A828F', pattern: 'wave',
+    tag: '湖面优雅芭蕾手', hasPet: false,
+    intro: '纯白羽毛配长长弯脖，在水面滑行时几乎不惊起一丝涟漪。'
+  }
+];
+
+function motifSvg(pattern, color) {
+  const c = color || '#2E2B26';
+  if (pattern === 'bamboo') {
+    return `<svg class="ticket-motif" viewBox="0 0 120 120"><g stroke="${c}" stroke-width="2.2" fill="none"><line x1="94" y1="6" x2="94" y2="114"/><line x1="87" y1="36" x2="101" y2="36"/><line x1="87" y1="74" x2="101" y2="74"/><path d="M94 36C78 24 72 22 64 26c10 8 18 10 30 10Z" fill="${c}"/><path d="M94 74c12-10 18-12 23-9-8 7-15 9-23 9Z" fill="${c}"/></g></svg>`;
+  }
+  if (pattern === 'stripe') {
+    return `<svg class="ticket-motif" viewBox="0 0 120 120"><g stroke="${c}" stroke-width="5" stroke-linecap="round" fill="none"><path d="M72 8q18 14 42 12"/><path d="M82 28q16 12 34 11"/><path d="M90 48q14 10 26 10"/><path d="M96 66q10 8 18 8"/></g></svg>`;
+  }
+  if (pattern === 'feather') {
+    return `<svg class="ticket-motif" viewBox="0 0 120 120"><g stroke="${c}" stroke-width="2" fill="none"><path d="M74 12c28 4 38 32 28 64-17-11-28-34-28-64Z"/><path d="M74 12q17 30 28 64"/><path d="M83 30l15-4M87 45l17-2M91 58l13 0"/></g></svg>`;
+  }
+  if (pattern === 'scale') {
+    return `<svg class="ticket-motif" viewBox="0 0 120 120"><g stroke="${c}" stroke-width="1.8" fill="none"><path d="M72 18a12 12 0 0 0 24 0M96 18a12 12 0 0 0 24 0M60 32a12 12 0 0 0 24 0M84 32a12 12 0 0 0 24 0M72 46a12 12 0 0 0 24 0M96 46a12 12 0 0 0 24 0"/></g></svg>`;
+  }
+  if (pattern === 'wave') {
+    return `<svg class="ticket-motif" viewBox="0 0 120 120"><g stroke="${c}" stroke-width="2.2" fill="none" stroke-linecap="round"><path d="M36 42q12-8 24 0t24 0 24 0"/><path d="M46 56q12-8 24 0t24 0 18 0"/><path d="M56 70q12-8 24 0t24 0"/></g></svg>`;
+  }
+  return `<svg class="ticket-motif" viewBox="0 0 120 120"><g fill="${c}"><ellipse cx="94" cy="36" rx="11" ry="8.5"/><circle cx="81" cy="23" r="4.2"/><circle cx="92" cy="18" r="4.5"/><circle cx="104" cy="21" r="4.2"/><circle cx="110" cy="31" r="3.8"/></g></svg>`;
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._t);
+  window._t = setTimeout(() => el.classList.remove('show'), 1800);
+}
+
+function activeSvg(type) {
+  if (type === '昼行') return `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2.5 12H5M19 12h2.5M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>`;
+  if (type === '夜行') return `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5Z"/></svg>`;
+  return `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 17h18M7 17a5 5 0 0 1 10 0M12 6v3M5.6 10.6l2 2M18.4 10.6l-2 2"/></svg>`;
+}
+
+function render() {
+  const stage = document.getElementById('stage');
+  stage.innerHTML = ANIMALS.map(a => `
+    <article class="ticket-card" style="--ac-accent:${a.accent};--ac-tint:${a.tint}" onclick="showToast('打开「${a.name}」博物档案')">
+      <div class="ticket-layout">
+        <div class="ticket-stub">
+          <span class="stub-no">${a.no}</span>
+          <span class="stub-zone">${a.zoneShort}</span>
+          <span class="stub-active" title="${a.active}活动">${activeSvg(a.active)}</span>
+        </div>
+        <div class="ticket-content">
+          ${motifSvg(a.pattern, a.color0)}
+          <div class="ticket-main">
+            <div class="specimen-frame cls-${a.clsKey}">
+              <img src="../web/public/assets/animals/thumb/${a.id}-258.webp" alt="${a.name}" />
+              <span class="frame-class-tag">${a.cls}</span>
+            </div>
+            <div class="ticket-body">
+              <div class="ticket-head">
+                <div class="ticket-title-row">
+                  <h3 class="ticket-name">${a.name}</h3>
+                  ${a.hasPet ? '<span class="pet-pill">✨ 3D萌宠</span>' : ''}
+                </div>
+                <span class="seal-badge ${a.statusLvl}">${a.status}</span>
+              </div>
+              <div class="ticket-tag">${a.tag}</div>
+              <p class="ticket-intro">${a.intro}</p>
+              <div class="ticket-facts">
+                <span class="fact-chip food">食谱 · ${a.food}</span>
+                <span class="fact-chip">${activeSvg(a.active)} ${a.active}出没</span>
+              </div>
+            </div>
+          </div>
+          <div class="ticket-audio" onclick="event.stopPropagation()">
+            <div class="audio-btns">
+              <button class="mini-audio-btn" onclick="showToast('🔊 朗读：${a.name}')">🗣️ 听名字</button>
+              <button class="mini-audio-btn" onclick="showToast('🎵 播放${a.name}真实叫声')">🐾 听叫声</button>
+            </div>
+            <button class="kid-voice-pill" onclick="showToast('🎙️ 小朋友讲${a.name}的秘密…')">👧 听我讲</button>
+          </div>
+        </div>
+      </div>
+    </article>
+  `).join('');
+}
+
+function setMode(mode, btn) {
+  document.getElementById('stage').className = 'cards-stage mode-' + mode;
+  document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+render();
+</script>
+</body>
+</html>
