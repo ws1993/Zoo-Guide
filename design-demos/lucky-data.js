@@ -319,6 +319,13 @@
       fact: '刚出生的火烈鸟宝宝是灰白色的，长大后因为爱吃小虾和藻类才慢慢变粉！',
       luckyTip: '火烈鸟站着睡觉也不容易倒，是因为单腿站立反而更省力更保暖哦！' },
 
+    { id: 'eagle', name: '金雕', en: 'Golden Eagle', zone: 'birds', cls: '鸟纲', order: '鹰形目', family: '鹰科',
+      habitat: '高山峭壁与开阔原野', status: '国家一级', dietType: '肉食', food: '野兔、小型鸟兽', active: '昼行', heightCm: 85, sizeLabel: '体长约 85 厘米（翼展超 2 米）',
+      pattern: 'feather', palette: ['#5A4331', '#C8923A', '#2E2B26'], traits: ['展翅滑翔', '千里眼'],
+      tag: '老鹰天空王者', intro: '身披深棕羽衣、后颈闪着金色光泽的大老鹰，展开超两米的宽大翅膀能在高空乘风滑翔。',
+      fact: '金雕的视力大约是人类的四到八倍，飞在几百米高空也能一眼发现草丛里的小兔子！',
+      luckyTip: '抬头看天空！金雕不用一直拍翅膀，会借着暖气流像风筝一样在云下盘旋呢！' },
+
     /* 5. 桉树考拉屋 */
     { id: 'koala', name: '考拉', en: 'Koala', zone: 'koala', cls: '哺乳纲', order: '双门齿目', family: '树袋熊科',
       habitat: '澳洲桉树林', status: '易危保护', dietType: '草食', food: '桉树嫩叶', active: '夜行', heightCm: 75, sizeLabel: '体长约 75 厘米',
