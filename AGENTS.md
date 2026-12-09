@@ -153,3 +153,44 @@
 | `README.md` | 生成产物，随真源变化 |
 | `web/package.json` | `sync:readme` / `check:readme` 两个入口 |
 | `.github/workflows/web-ci.yml` | 漂移拦截步骤 |
+
+---
+
+## 五、语音音轨制作与集成（强制门禁）
+
+**触发词**（任一命中即按本流程执行，不要凭感觉挑脚本）：
+「加声音」「补语音」「读名字 / 名称朗读」「听小朋友讲」「新增物种的语音」「换某条语音」
+
+### 三条音轨，三个入口，不许串
+
+| 音轨 | 落地 | 唯一入口 |
+| --- | --- | --- |
+| 名称朗读 | `web/public/assets/tts/name/<id>.mp3` | `tts-test/rollout/scripts/make_name_audio.py`（口径：`web/docs/tts-name-audio-spec.md`） |
+| 童声讲解（6 岁 / 8 岁） | `web/public/assets/tts/curious/<id>.mp3`、`tts/scout/<id>.mp3` | 外部 TTS：以基准音频克隆 + 固定后处理链（口径：`web/docs/external-tts-gen-guide.md` 第五节）。**不再用 `npm run gen:tts`** |
+| 真实叫声 | `sounds/<id>.mp3` | 外部素材（Wikimedia Commons 等）+ ffmpeg 处理，登记到 `sounds/CREDITS.md` |
+
+### 硬约束
+
+- **名称轨禁止走 `gen-tts.mjs --roles=name`**：脚本已硬性报错。名称语音自 2026-12-08 起改为「中文豆包 `text_to_audio_plus` 自生成 + 英文 Dean」，中英间隔 `320ms`、`24 kHz / 单声道 / 96 kbps`、两段各 `-20 LUFS`；旧的「中文苏打 + 220ms」是废口径。
+- **新增物种没有 `backup-name` 原素材时**，英文用 `name.enPresetVoice`（Dean）单独合成到 `en-overrides/<id>.mp3`，构建时 `--en` 传入，并在 `spec.json → known_exceptions` 里记一条。
+- **童声台词唯一真源是 `web/lib/audio/kid-scripts.json`**：改台词必须重生成对应 mp3，气泡逐字高亮吃真实音频进度，文本与音频不许各改一半。
+- **新增 / 重做童声讲解禁止走 `npm run gen:tts`（小米 MiMo）**：那条链出的是另一套童声音色，只给新物种用会在列表里听出「换了个人」。`gen:tts` 自 2026-12-09 起只作对比试验工具，不是童声落盘入口。要整体换音色必须 126 条一起换，且重算 `atempo` 系数。
+- **童声基准音色锁在 `tts/curious/tiger.mp3`（16.98s）与 `tts/scout/tiger.mp3`（14.33s）两条**：新生成的每一条都用对应角色那条做参考音频克隆，禁止另挑音色，也禁止覆盖这两条文件本身——换基准等于 126 条整站重录。
+- **童声后处理链与验收是固定值**：`atempo=0.91` → 掐首尾静音 → `24 kHz / 单声道` → `loudnorm I=-16:TP=-1.5` → `alimiter limit=0.84` → `96 kbps MP3`。缺 `atempo` 会赶字，缺限幅会削波（单靠 loudnorm 实测冲到 +1.5 dBFS）。验收：节奏 0.22–0.30 秒/字、时长 11–21s、真峰值 ≤ −1 dBFS、首端静音 ≤ 0.08s。
+- **叫声规格**：≤ 5s、单声道 44.1 kHz / 192 kbps、`-16 LUFS`、首尾 `0.12–0.15s` 淡入淡出；来源、作者、许可链接必须写进 `CREDITS.md`。
+- **音频改动后必须重跑 `npm run sync:assets`**（`gen:tts` 会自动跑）。`assets.generated.ts` 里的 `?v=<sha256>` 是内容指纹，禁止手写或手改。
+- 名称轨验收：`cd web && npm run check:tts -- --animal=<id>`，全量失败数不得高于基线（panda、macaque 固有 2 条 + sloth、hippo 分段误判）。童声讲解轨没有自动门禁，必须人工抽听。
+
+### 相关 owner（改了要一起改）
+
+| 位置 | 职责 |
+| --- | --- |
+| `web/docs/tts-name-audio-spec.md` | 名称轨唯一规范 owner（成品形态、分界规则、新增物种流程） |
+| `tts-test/rollout/spec.json` | 名称轨机器参数（采样率、响度、320ms、分界阈值、known_exceptions） |
+| `tts-test/rollout/scripts/make_name_audio.py` | 名称轨构建 CLI；`_raw-zh/` 中文源、`backup-name/` 原素材、`en-overrides/` 英文补音 |
+| `web/docs/external-tts-gen-guide.md` | 童声讲解唯一口径：基准音色、prompt 模板、后处理链、验收阈值（第五节） |
+| `web/public/assets/tts/{curious,scout}/tiger.mp3` | 童声基准声纹，禁止替换或被重生成覆盖 |
+| `web/scripts/gen-tts.mjs` | 小米 MiMo 生成器，仅供对比试验；对 `--roles=name` 报错，不再是新增物种的童声落盘入口 |
+| `web/lib/audio/kid-scripts.json` | 童声台词唯一真源（前端逐字高亮也读它） |
+| `web/lib/audio/mimo-voices.json` | 童声音色与演绎指令；name 角色只保留 `enPresetVoice`（Dean） |
+| `web/scripts/check-tts.mjs` | 名称轨门禁（时长结构、基频起伏、浊音有效率） |

@@ -1,7 +1,7 @@
 # 名称语音合成规范（`tts/name/` 专用）
 
-> 本文是「动物名称朗读」这条音轨的**唯一口径**，2026-12 按实际落地版本定稿（62 个物种全量执行过一遍）。以后新增物种、修补单条、换音色，都按这里做。
-> 讲解语音（`tts/curious/`、`tts/scout/`）不适用本规范，仍按 [external-tts-gen-guide.md](./external-tts-gen-guide.md) 执行。
+> 本文是「动物名称朗读」这条音轨的**唯一口径**，2026-12 按实际落地版本定稿（62 个物种全量执行过一遍；2026-12-09 起新增物种按第九节单独走，当前含 `eagle` 共 63 条）。以后新增物种、修补单条、换音色，都按这里做。
+> 讲解语音（`tts/curious/`、`tts/scout/`）不适用本规范，仍按 [external-tts-gen-guide.md](./external-tts-gen-guide.md) 执行；该文档第五节为 2026-12-09 定标的固定流程（基准音频锁定 + 后处理链 + 验收阈值），新增物种照那节做，不要再走 `npm run gen:tts`。
 
 配套文件：
 - 机器可读参数：[`tts-test/rollout/spec.json`](../../tts-test/rollout/spec.json)
@@ -28,7 +28,7 @@
 
 ## 二、素材来源（不可混用）
 
-- **中文段：必须自生成**（豆包自带语音合成，`text_to_audio_plus`）。**禁止调用小米 MiMo**（`MIMO_API_KEY` 只属于旧的讲解语音流程，名称语音不用）。
+- **中文段：必须自生成**（豆包自带语音合成，`text_to_audio_plus`）。**禁止调用小米 MiMo**（`MIMO_API_KEY` 只属于童声讲解轨，名称语音不用）；也**不要再跑 `web/scripts/gen-tts.mjs --roles=name`**，该入口已硬性报错，见第九节。
 - **英文段：必须从原文件切出来**。`tts-test/rollout/backup-name/<id>.mp3` 是替换前的原始素材（中文女声 + 英文男声），英文部分直接 `atrim` 截尾段，**不许重新合成英文**——用户要求英文保持现状。
 - 原始文件备份额度只有一份，**任何脚本的英文源都必须指向 `backup-name/`**。指向 `public/assets/tts/name/` 会把自己上一轮的成品当英文源，形成自我污染（踩过）。
 
@@ -118,10 +118,32 @@ git checkout -- web/public/assets/tts/name
 
 单条回滚同理，只拷对应 `<id>.mp3`。
 
-## 九、变更记录
+## 九、新增物种（没有替换前的原素材）
+
+新增物种时没有 `backup-name/<id>.mp3` 可切英文，也没有旧版中文可参考，按下面三步走（金雕 `eagle`，2026-12-09 即此流程）：
+
+1. **中文**：用豆包 `text_to_audio_plus`，prompt 直接套 `spec.json → zh_generation.prompt_template`（把 `{zh}` 换成中文名并带句号）。返回的 wav 已是 44.1kHz 立体声 s16，原样落 `_raw-zh/<id>.wav`。
+   - 至少生成两条候选再挑：同一条 prompt 两次的中文段长度可能差 30% 以上（金雕一次 0.46s、一次 0.72s），取 **0.6–0.8s** 且 f0 落在 227–250Hz 的那条。
+2. **英文**：没有原素材可切，用 `name.enPresetVoice`（Dean）单独合成英文名（如 `Golden Eagle.`），存 `en-overrides/<id>.mp3`。这是「英文必须从原文件切」的唯一例外，性质与 gibbon / peacock 相同——不补就没有英文。
+3. **构建与验收**：
+   ```powershell
+   cd F:\AI\Zoo-Guide\tts-test\rollout\scripts
+   python make_name_audio.py --id eagle --en ..\en-overrides\eagle.mp3 --install
+   cd F:\AI\Zoo-Guide\web
+   npm run check:tts -- --animal=eagle
+   ```
+   同时在 `spec.json → known_exceptions` 记一条（该条无备份、必须 `--en`），否则 `--all` 会当成「缺英文源」直接跳过。
+
+### 名称轨唯一入口（不要再走 gen-tts）
+
+`web/scripts/gen-tts.mjs` 自 2026-12-09 起对 `--roles=name` 直接报错，它只生成 `curious` / `scout`。原因：脚本里内置的是「中文苏打 + 220ms 间隔」的旧格式，与本文口径冲突，放行必然又产出一批旧音色。`lib/audio/mimo-voices.json` 的 name 角色也只保留 `enPresetVoice`（Dean）供补英文，`zhPresetVoice` / `gapMs` 已删除。
+
+## 十、变更记录
 
 | 日期 | 变更 |
 | --- | --- |
 | 2026-12-08 | 定稿。中文改为自生成（弃用 MiMo「苏打」），中英间隔 220→320ms，分界规则改为「最后一个候选停顿」，全量替换 61 条（gibbon 暂保留） |
 | 2026-12-08 | `gibbon` 补齐：原英文被截断，用 Dean 重补一条（`--en`），62 条全部换成新中文。补记「孤立单词 ASR 不可用」的验收口径 |
 | 2026-12-08 | `peacock` 英文重做：原素材英文念糊（非缺失），用 Dean 重合成 `Indian Peafowl.` 存 `en-overrides/peacock.mp3`，`--en` 重建；成品 2.26s，`check:tts` 0 失败 1 警告（两条 ZH_TONE） |
+| 2026-12-09 | 新增物种 `eagle`（金雕）：中文豆包生成、英文 Dean 合成至 `en-overrides/eagle.mp3`，`--en` 构建，成品 2.05s（中文 0.72s / 间隔 0.32s / 英文 1.03s），`check:tts` 0 失败 0 警告 |
+| 2026-12-09 | 补齐「新增物种」流程并收紧入口：`gen-tts.mjs` 对 `--roles=name` 直接报错，删除「中文苏打 + 220ms」拼接分支；`mimo-voices.json` 的 name 角色只保留 `enPresetVoice` |

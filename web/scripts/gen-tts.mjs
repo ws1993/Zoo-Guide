@@ -1,6 +1,17 @@
 /**
  * 小米 MiMo-V2.5-TTS 离线批量语音生成脚本。
  *
+ * ⚠ 2026-12-09 起，本脚本不再是童声讲解轨（curious / scout）的落盘入口。
+ * 童声已定标为「豆包克隆 + 基准音频（tts/<role>/tiger.mp3）锁定 + 固定后处理链」，
+ * 口径见 web/docs/external-tts-gen-guide.md 第五节。本脚本产出的音色与站内基准
+ * 不是同一套，只保留作音色/平台对比试验；用它给新物种补音会在长列表里听出「换了个人」。
+ * 名称轨（name）也另有入口，见下方说明。
+ *
+ * 名称轨（name）不归本脚本：自 2026-12-08 起，名称语音的中文段改为豆包自生成、
+ * 英文沿用 Dean 补音，由 tts-test/rollout/scripts/make_name_audio.py 产出，
+ * 口径见 web/docs/tts-name-audio-spec.md。传 --roles=name 会直接报错，避免又生成
+ * 一条「中文苏打 + 220ms 间隔」的旧格式。
+ *
  * 产物落盘到 public/assets/tts/<role>/<animalId>.mp3，随后自动运行 sync-assets.mjs
  * 生成 lib/zoo/assets.generated.ts，实现「丢文件即生效、缺文件自动降级 Web Speech」。
  *
@@ -8,20 +19,16 @@
  *   1) 预演清单（不发请求、不花钱）：
  *      npm run gen:tts -- --dry-run
  *   2) 先挑 2 只动物试听（默认直出模式 mimo-v2.5-tts-voicedesign）：
- *      npm run gen:tts -- --animals=panda,redpanda --roles=curious,name
- *   3) 锁音色两步法（推荐全量 57 只动物，避免同一角色音色漂移）：
+ *      npm run gen:tts -- --animals=panda,redpanda --roles=curious
+ *   3) 锁音色两步法（推荐，避免同一角色音色漂移）：
  *      npm run gen:tts -- --init-voices
- *      npm run gen:tts -- --mode=clone --roles=curious,name
+ *      npm run gen:tts -- --mode=clone --roles=curious,scout
  *   4) 全量生成童声角色（curious + scout）：
  *      npm run gen:tts -- --mode=clone --roles=curious,scout
- *   5) 个别物种读音不对（生僻字 / 多音字）：在 scripts/tts-pronunciation.json 里
- *      覆盖该物种的中文朗读文本后，强制重跑 name 角色：
- *      npm run gen:tts -- --mode=preset --roles=name --animals=otter --force
  */
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { execFileSync } from 'node:child_process';
 import vm from 'node:vm';
 
 const root = resolve(import.meta.dirname, '..');
@@ -31,10 +38,9 @@ const CURATED_SCRIPTS_PATH = resolve(root, 'lib/audio/kid-scripts.json');
 const VOICE_SAMPLE_DIR = resolve(root, 'scripts/tts-voices');
 const PRESET_AUDITION_DIR = resolve(root, 'scripts/tts-voices/presets');
 const TTS_OUT_DIR = resolve(root, 'public/assets/tts');
-const PRONUNCIATION_PATH = resolve(root, 'scripts/tts-pronunciation.json');
 
 const ALL_ROLES = ['curious', 'scout', 'name'];
-const DEFAULT_ROLES = ['curious', 'name'];
+const DEFAULT_ROLES = ['curious'];
 const PRESET_VOICES = ['mimo_default', '冰糖', '茉莉', '苏打', '白桦', 'Mia', 'Chloe', 'Milo', 'Dean'];
 
 /** 与 lib/audio/kidVoice.ts 共用唯一真源 kid-scripts.json，避免字幕与配音漂移。 */
@@ -113,6 +119,15 @@ function parseArgs(argv) {
       throw new Error(`未知角色 "${r}"，可选值：${ALL_ROLES.join(', ')}`);
     }
   }
+  // 名称轨已迁出：本脚本若继续生成 name，只会得到「中文苏打 + 220ms 间隔」的旧格式，
+  // 与现行规范（豆包自生成中文 + 320ms + -20 LUFS）不一致，因此这里硬性拒绝。
+  if (opts.roles.includes('name')) {
+    throw new Error(
+      '名称语音（name）已迁出本脚本：中文由豆包 text_to_audio_plus 自生成、英文沿用 Dean 补音。\n' +
+      '请改用 tts-test/rollout/scripts/make_name_audio.py（口径见 web/docs/tts-name-audio-spec.md）。\n' +
+      '本脚本现在只生成童声讲解轨：--roles=curious,scout。',
+    );
+  }
   return opts;
 }
 
@@ -141,67 +156,6 @@ function getKidScript(animal, tone) {
     return `小观察家来播报啦！${animal.name}有个好听的外号叫“${animal.tag}”。${fact}！下次来${animal.name}这边，记得仔细找找看！`;
   }
   return `哇！快来看${animal.name}，大家都叫它“${animal.tag}”！${intro}！更厉害的是，${fact}！`;
-}
-
-function buildNameText(animal) {
-  const name = animal.name.trim();
-  const en = animal.en.trim();
-  if (name && en) return `${name}。${en}。`;
-  return name || en;
-}
-
-/**
- * 逐物种朗读覆盖表（可选文件 scripts/tts-pronunciation.json）。
- *
- * 三项能力，都按物种 opt-in，不设全局默认：
- *  - text：改写中文朗读文本，用于修正生僻字 / 多音字（如「水獭 tǎ」「猞猁 shē lì」）；
- *  - instruction：附加不发声的读音指令（role=user，不出现在音频里）。
- *    实测它对「逐字顿读」有效（泽巨蜥），但对某些物种会让时长结构劣化（白鹈鹕），
- *    所以必须逐物种验证后再加，不能全局开；
- *  - voice：只覆盖该物种的中文预置音色，英文仍用 name.enPresetVoice。
- *    用于「整体调型走偏」的情况：换音色不改文本，连读语感得以保留，
- *    而改写文本（插逗号断字）会破坏连读，因此这是修调型的首选手段。
- *
- * 值可以是字符串（只改写文本），也可以是 { text, instruction, voice } 对象。
- * 改写文本同样自动补句末标点。
- */
-function loadPronunciationOverrides() {
-  if (!existsSync(PRONUNCIATION_PATH)) return {};
-  try {
-    // 去掉可能的 UTF-8 BOM：Windows 记事本 / PowerShell 5 默认会写入，JSON.parse 不接受。
-    const raw = readFileSync(PRONUNCIATION_PATH, 'utf8').replace(/^\uFEFF/, '');
-    return JSON.parse(raw);
-  } catch (err) {
-    throw new Error(`解析 ${PRONUNCIATION_PATH} 失败：${err.message}`);
-  }
-}
-
-/** 归一化覆盖项：既支持纯字符串，也支持 { text, instruction, voice } 对象。 */
-function resolveOverride(overrides, animalId) {
-  const entry = overrides[animalId];
-  if (typeof entry === 'string') return { text: entry };
-  if (entry && typeof entry === 'object') {
-    return { text: entry.text, instruction: entry.instruction, voice: entry.voice };
-  }
-  return {};
-}
-
-/** 给朗读文本补句末标点：引擎靠它确定句调与断句，裸短词会被读得过快、两个音节黏成一个。 */
-function withTerminalPunctuation(text, mark) {
-  const clean = text.trim();
-  if (!clean) return '';
-  return /[。！？.!?]$/.test(clean) ? clean : `${clean}${mark}`;
-}
-
-/** 中文名朗读文本：优先取覆盖表，其次取物种中文名，统一带句末「。」。 */
-function buildZhNameText(animal, overrides) {
-  const { text } = resolveOverride(overrides, animal.id);
-  return withTerminalPunctuation(text ?? animal.name, '。');
-}
-
-/** 英文名朗读文本：统一带句末「.」。 */
-function buildEnNameText(animal) {
-  return withTerminalPunctuation(animal.en, '.');
 }
 
 function buildPayload({ spec, mode, role, text, format, voiceSampleBase64, presetVoice, instruction }) {
@@ -288,78 +242,7 @@ async function synthesize({ baseUrl, apiKey, payload }) {
   return Buffer.from(base64, 'base64');
 }
 
-function stitchTwoClips(zhBuf, enBuf, format, gapMs = 220) {
-  const dir = mkdtempSync(join(tmpdir(), 'lucky-tts-'));
-  try {
-    const ext = format === 'wav' ? 'wav' : 'mp3';
-    const zhPath = join(dir, `zh.${ext}`);
-    const enPath = join(dir, `en.${ext}`);
-    const outPath = join(dir, `out.${ext}`);
-    writeFileSync(zhPath, zhBuf);
-    writeFileSync(enPath, enBuf);
-
-    const gapSec = (Math.max(50, gapMs) / 1000).toFixed(3);
-    const filter = [
-      // 去首尾纯静音（保留 40~50ms 气口防止切掉辅音），统一 24kHz 单声道后按固定间隔拼接
-      '[0:a]aformat=sample_rates=24000:channel_layouts=mono,areverse,silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.05,areverse[a0]',
-      `aevalsrc=0:d=${gapSec}:s=24000,aformat=sample_rates=24000:channel_layouts=mono[gap]`,
-      '[1:a]aformat=sample_rates=24000:channel_layouts=mono,silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.03[a1]',
-      '[a0][gap][a1]concat=n=3:v=0:a=1[out]',
-    ].join(';');
-
-    const codecArgs =
-      format === 'wav'
-        ? ['-c:a', 'pcm_s16le']
-        : ['-c:a', 'libmp3lame', '-b:a', '96k'];
-
-    execFileSync(
-      'ffmpeg',
-      ['-y', '-loglevel', 'error', '-i', zhPath, '-i', enPath, '-filter_complex', filter, '-map', '[out]', ...codecArgs, outPath],
-      { stdio: 'pipe' },
-    );
-    return readFileSync(outPath);
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-}
-
 async function synthesizeJob({ baseUrl, apiKey, spec, opts, job, voiceSamples }) {
-  const profile = spec.voices[job.role];
-  const useDualNamePreset =
-    opts.mode === 'preset' &&
-    job.role === 'name' &&
-    !opts.voice &&
-    profile?.zhPresetVoice &&
-    profile?.enPresetVoice &&
-    job.animalName &&
-    job.animalEn;
-
-  if (useDualNamePreset) {
-    const zhPayload = buildPayload({
-      spec,
-      mode: 'preset',
-      role: 'name',
-      text: job.zhNameText,
-      format: opts.format,
-      // 逐物种音色覆盖优先：换中文音色不改文本，连读语感得以保留。
-      presetVoice: job.zhVoice || profile.zhPresetVoice,
-      instruction: job.zhInstruction,
-    });
-    const enPayload = buildPayload({
-      spec,
-      mode: 'preset',
-      role: 'name',
-      text: job.enNameText,
-      format: opts.format,
-      presetVoice: profile.enPresetVoice,
-    });
-    const [zhBuf, enBuf] = await Promise.all([
-      synthesize({ baseUrl, apiKey, payload: zhPayload }),
-      synthesize({ baseUrl, apiKey, payload: enPayload }),
-    ]);
-    return stitchTwoClips(zhBuf, enBuf, opts.format, profile.gapMs ?? 220);
-  }
-
   const payload = buildPayload({
     spec,
     mode: opts.mode,
@@ -487,22 +370,15 @@ async function main() {
     }
   }
 
-  const pronOverrides = loadPronunciationOverrides();
   const jobs = [];
   for (const role of opts.roles) {
     for (const animal of animals) {
-      const text = role === 'name' ? buildNameText(animal) : getKidScript(animal, role);
       const outFile = resolve(TTS_OUT_DIR, role, `${animal.id}.${opts.format}`);
       jobs.push({
         role,
         animalId: animal.id,
         animalName: animal.name.trim(),
-        animalEn: animal.en.trim(),
-        zhNameText: buildZhNameText(animal, pronOverrides),
-        zhInstruction: resolveOverride(pronOverrides, animal.id).instruction,
-        zhVoice: resolveOverride(pronOverrides, animal.id).voice,
-        enNameText: buildEnNameText(animal),
-        text,
+        text: getKidScript(animal, role),
         outFile,
       });
     }
@@ -525,15 +401,7 @@ async function main() {
 
   if (opts.dryRun) {
     for (const sample of pending.slice(0, 4)) {
-      // 名称角色在 preset 模式下会走「中英双音色分段合成」，这里按实际送入引擎的分段文本打印，
-      // 避免只看拼接后的整句而漏掉分段文本的问题（如裸短词、缺标点）。
-      const dualName = opts.mode === 'preset' && sample.role === 'name' && !opts.voice;
-      const detail = dualName
-        ? `中文「${sample.zhNameText}」+ 英文「${sample.enNameText}」` +
-          (sample.zhInstruction ? '（含读音指令）' : '') +
-          (sample.zhVoice ? `（中文音色覆盖=${sample.zhVoice}）` : '')
-        : `(${sample.text.length}字): ${sample.text}`;
-      console.log(`  [dry-run] ${sample.role}/${sample.animalId} ${detail}`);
+      console.log(`  [dry-run] ${sample.role}/${sample.animalId} (${sample.text.length}字): ${sample.text}`);
     }
     if (pending.length > 4) {
       console.log(`  ... 其余 ${pending.length - 4} 条省略`);
@@ -591,32 +459,7 @@ async function main() {
   if (written > 0) {
     console.log(`\n✓ 本次新生成 ${written} 条语音（失败 ${failed} 条），正在同步资产清单...`);
     execFileSync(process.execPath, [resolve(root, 'scripts/sync-assets.mjs')], { stdio: 'inherit' });
-
-    // 生成后立刻质检：读音是否正确、音频是否完整；不合格时打印替代方案。
-    // 只检查本次涉及 name 角色的物种，避免每次都全量扫描。
-    if (opts.roles.includes('name')) {
-      const ids = [...new Set(jobs.filter((j) => j.role === 'name').map((j) => j.animalId))];
-      console.log('');
-      console.log(`▶ 生成后自检（${ids.length} 个物种的名称语音）`);
-      let checkFailed = false;
-      for (const id of ids) {
-        const out = spawnSync(
-          process.execPath,
-          [resolve(root, 'scripts/check-tts.mjs'), `--animal=${id}`, '--verbose'],
-          { encoding: 'utf8' },
-        );
-        process.stdout.write(out.stdout ?? '');
-        process.stderr.write(out.stderr ?? '');
-        if (out.status !== 0) checkFailed = true;
-      }
-      if (checkFailed) {
-        console.log('');
-        console.log('⚠ 部分语音未通过质检。请按上面的「替代方案」处理后重跑，或人工试听确认。');
-        console.log('  单独复检：npm run check:tts -- --animal=<id> --verbose');
-      } else {
-        console.log('✓ 生成后自检通过。');
-      }
-    }
+    console.log('童声讲解轨不需要 check:tts（那是名称轨的门禁），建议人工抽听 1–2 条确认语气与停顿。');
   }
 }
 

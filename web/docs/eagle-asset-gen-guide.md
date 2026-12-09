@@ -79,7 +79,7 @@
 
 ### 2. 三条拟人语音（TTS）通用技术规格
 
-依据 [external-tts-gen-guide.md](./external-tts-gen-guide.md) 与 [mimo-voices.json](../lib/audio/mimo-voices.json)：
+依据 [external-tts-gen-guide.md](./external-tts-gen-guide.md)（童声讲解轨）与 [tts-name-audio-spec.md](./tts-name-audio-spec.md)（名称轨，英文音色见 [mimo-voices.json](../lib/audio/mimo-voices.json)）：
 
 | 参数项 | 要求 | 说明 |
 | --- | --- | --- |
@@ -97,7 +97,7 @@
   ```text
   金雕。Golden Eagle。
   ```
-- **音色与节奏**：站内默认采用「中文女声（苏打）+ 英文男声（Dean）」拼接，中英文之间停顿约 `220ms`；若在外部平台单音色直出，选亲切明快的双语儿童绘本老师音色，中英文自然换气即可。
+- **音色与节奏**：中文段由豆包自生成（普通年轻女声）、英文段沿用 **Dean**，中间固定 `320ms`；成品 `24 kHz / 单声道 / 96 kbps`，两段各对齐 `-20 LUFS`，口径见 [tts-name-audio-spec.md](./tts-name-audio-spec.md)。**不要用 `gen-tts.mjs --roles=name`**（已硬性报错）：那是「中文苏打 + 220ms」的旧格式。
 - **读音核对**：「金雕」读 **`jīn diāo`**（第一声 + 第一声）；英文 **`Golden Eagle`** 流畅连读。
 
 #### ② Lucky 小导游（6岁）：`web\public\assets\tts\curious\eagle.mp3`
