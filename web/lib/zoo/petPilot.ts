@@ -801,6 +801,87 @@ export const CRANE_PET_SPEC: InteractivePetSpec = Object.freeze({
   resolveHitZone: resolveCraneHitZone,
 });
 
+const EAGLE_REACTIONS: Readonly<Record<TigerHitZoneId, TigerReaction>> = {
+  head: {
+    zone: 'head',
+    label: '摸金羽顶',
+    expression: 'happy',
+    bubble: '嘿嘿～头顶和后颈这一抹阳光般的金棕色羽毛，就是我叫“金雕”的秘密勋章哦！',
+    particles: ['💛', '✨', '🦅'],
+    holdMs: 2600,
+  },
+  snout: {
+    zone: 'snout',
+    label: '点小弯喙',
+    expression: 'roar',
+    bubble: '嘹亮长鸣——！我可是彩羽天空林的小小天空王者，视力比人类还要强四到八倍呢！',
+    particles: ['🎵', '✨', '⚡'],
+    playCall: true,
+    holdMs: 2500,
+  },
+  belly: {
+    zone: 'belly',
+    label: '挠圆肚皮',
+    expression: 'happy',
+    bubble: '好痒呀～别看我现在团子一样圆滚滚的，长大后展开翅膀足足有两米多宽！',
+    particles: ['🦅', '💛', '✨'],
+    holdMs: 2700,
+  },
+  tail: {
+    zone: 'tail',
+    label: '拍小翅膀',
+    expression: 'happy',
+    bubble: '呼呼～借着山风我就能在云朵底下帅气滑翔，不用一直拍翅膀也能飞得又高又稳！',
+    particles: ['🌬️', '✨', '🦅'],
+    holdMs: 2600,
+  },
+  paw: {
+    zone: 'paw',
+    label: '挠小黄爪',
+    expression: 'cozy',
+    bubble: '嘻嘻挠脚丫好舒服～收起小爪子晒会儿太阳，我要合眼打个小盹啦……',
+    particles: ['💤', '✨', '💛'],
+    holdMs: 2500,
+  },
+};
+
+function resolveEagleHitZone(nx: number, ny: number): TigerHitZoneId {
+  // 底部两只圆润小黄脚
+  if (ny > 0.78) return 'paw';
+  // 两侧收拢的小翅膀
+  if (ny > 0.52 && ny <= 0.78 && (nx < 0.34 || nx > 0.66)) return 'tail';
+  // 居中暖黄色小弯喙
+  if (nx > 0.42 && nx < 0.58 && ny > 0.4 && ny <= 0.54) return 'snout';
+  // 棕色圆滚滚小肚皮
+  if (ny > 0.54) return 'belly';
+  // 金棕羽冠与圆脑袋
+  return 'head';
+}
+
+export const EAGLE_PET_SPEC: InteractivePetSpec = Object.freeze({
+  animalId: 'eagle',
+  name: '金雕',
+  bgColor: '#FDF0EA',
+  callStatusLabel: '雕鸣发声中',
+  moodLabels: {
+    idle: '神气栖息',
+    happy: '眯眼欢笑',
+    roar: '清亮雕鸣',
+    cozy: '暖阳打盹',
+  },
+  shortMoodLabels: {
+    idle: '神气',
+    happy: '眯笑',
+    roar: '雕鸣',
+    cozy: '打盹',
+  },
+  assets: resolvePetAssets('eagle'),
+  defaultBubble: '摸摸金羽顶、点点小弯喙、拍拍小翅膀或挠挠小黄爪试试～',
+  modalDefaultBubble: '摸摸金羽顶、点点小弯喙或拍拍小翅膀，点右边语音我还会跟着开口哦！',
+  reactions: EAGLE_REACTIONS,
+  resolveHitZone: resolveEagleHitZone,
+});
+
 /**
  * 全站 2.5D 互动萌宠注册表（按 animalId 归一化索引）。
  * 后续每补齐一只动物的四态图 + 深度图，只需在此注册一条即可在详情卡与卡片徽标自动生效。
@@ -815,6 +896,7 @@ const INTERACTIVE_PET_REGISTRY: ReadonlyMap<string, InteractivePetSpec> = new Ma
   [normalizeAssetKey(KOALA_PET_SPEC.animalId), KOALA_PET_SPEC],
   [normalizeAssetKey(GOLDENMONKEY_PET_SPEC.animalId), GOLDENMONKEY_PET_SPEC],
   [normalizeAssetKey(CRANE_PET_SPEC.animalId), CRANE_PET_SPEC],
+  [normalizeAssetKey(EAGLE_PET_SPEC.animalId), EAGLE_PET_SPEC],
 ]);
 
 export const INTERACTIVE_PETS: readonly InteractivePetSpec[] = Object.freeze([

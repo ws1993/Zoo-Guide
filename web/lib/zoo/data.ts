@@ -142,7 +142,7 @@ export const ZONES = [
   },
 ] as const satisfies readonly Zone[];
 
-/** 62 条物种档案的基础字段（派生字段在 lib/zoo/model.ts 计算）。 */
+/** 63 条物种档案的基础字段（派生字段在 lib/zoo/model.ts 计算）。 */
 export const ANIMALS = [
   {
     id: "panda", name: "大熊猫", en: "Giant Panda", zone: "panda", zoneName: "大熊猫竹谷",
@@ -341,6 +341,17 @@ export const ANIMALS = [
     intro: "一身浪漫珊瑚粉，总爱把一条长腿收进羽毛里单腿稳稳站着。",
     fact: "刚出生的火烈鸟宝宝是灰白色的，长大后因为爱吃小虾和藻类才慢慢变粉！",
     luckyTip: "火烈鸟站着睡觉也不容易倒，是因为单腿站立反而更省力更保暖哦！",
+  },
+  {
+    id: "eagle", name: "金雕", en: "Golden Eagle", zone: "birds", zoneName: "彩羽天空林",
+    cls: "鸟纲", order: "鹰形目", family: "鹰科",
+    habitat: "高山峭壁与开阔原野", status: "国家一级", dietType: "肉食",
+    food: "野兔、小型鸟兽", active: "昼行", heightCm: 85, sizeLabel: "体长约 85 厘米（翼展超 2 米）",
+    pattern: "feather", palette: ["#5A4331", "#C8923A", "#2E2B26"], traits: ["展翅滑翔", "千里眼"],
+    tag: "老鹰天空王者",
+    intro: "身披深棕羽衣、后颈闪着金色光泽的大老鹰，展开超两米的宽大翅膀能在高空乘风滑翔。",
+    fact: "金雕的视力大约是人类的四到八倍，飞在几百米高空也能一眼发现草丛里的小兔子！",
+    luckyTip: "抬头看天空！金雕不用一直拍翅膀，会借着暖气流像风筝一样在云下盘旋呢！",
   },
   {
     id: "koala", name: "考拉", en: "Koala", zone: "koala", zoneName: "桉树考拉屋",

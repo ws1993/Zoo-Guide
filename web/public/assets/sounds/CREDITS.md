@@ -16,6 +16,7 @@
 | `cockatoo.mp3` | 葵花凤头鹦鹉 | CC0 | insiderelic | iNaturalist #262490208 | [链接](https://www.inaturalist.org/observations/262490208) |
 | `crane.mp3` | 丹顶鹤（近似种） | CC BY-SA 3.0 | Sudipto Roy | Grus virgo - Demoiselle Crane XC156368.mp3 | [链接](https://commons.wikimedia.org/wiki/File%3AGrus_virgo_-_Demoiselle_Crane_XC156368.mp3) |
 | `dhole.mp3` | 豺（近似种） | CC BY-SA 4.0 | Elsa Sandoval, Stichting Painted Dog Conservation | Lycaon pictus hoo-sound.wav | [链接](https://commons.wikimedia.org/wiki/File%3ALycaon_pictus_hoo-sound.wav) |
+| `eagle.mp3` | 金雕 | CC BY-SA 4.0 | British Library（数字馆藏，作者未署名） | Golden Eagle (Aquila chrysaetos) (W1CDR0001387 BD6).ogg | [链接](https://commons.wikimedia.org/wiki/File:Golden_Eagle_(Aquila_chrysaetos)_(W1CDR0001387_BD6).ogg) |
 | `elephant.mp3` | 亚洲象 | CC0 | தகவலுழவன் | Elephant voice - trumpeting.ogg | [链接](https://commons.wikimedia.org/wiki/File%3AElephant_voice_-_trumpeting.ogg) |
 | `emu.mp3` | 鸸鹋 | CC BY-SA 3.0 | Lütgens, Hans | Dromaius novaehollandiae Lue0043 03.wav | [链接](https://commons.wikimedia.org/wiki/File%3ADromaius_novaehollandiae_Lue0043_03.wav) |
 | `flamingo.mp3` | 火烈鸟 | CC BY-SA 4.0 | Joost van Bruggen | Phoenicopterus roseus - Greater Flamingo XC432217.mp3 | [链接](https://commons.wikimedia.org/wiki/File%3APhoenicopterus_roseus_-_Greater_Flamingo_XC432217.mp3) |
@@ -73,6 +74,7 @@
   - `squirrel.mp3`：源为 iNaturalist 观测 334825241 的原始录音（M4A 单声道 48 kHz，33.44 s，法国 Rocles 红松鼠），取 19.45–24.45 s 片段（该段为主要呼叫串，峰值窗口 -19.9 dB，比全段中位 -57.1 dB 高约 35 dB，是整条录音信噪比最好的区间），350 Hz 高通 / 7 kHz 低通、两级增益后限峰；成品 5.00 s、-17.1 LUFS。
   - `hedgehog.mp3`：源为 iNaturalist 观测 125755330 的原始录音（MP3 单声道，69.02 s，英国 Wellington 西欧刺猬），取 2.00–4.50 s 片段（2.1–3.0 s 为最集中的一次发声），180 Hz 高通 / 8 kHz 低通、增益后限峰；成品 2.50 s、-16.4 LUFS。
 - 三条的 `manifest.json` 登记（含 `substitute` 字段）均尚未回填 studio 管线；下次管线重跑时需按本条来源补入，避免被覆盖丢失。
+- `eagle.mp3`（金雕）同为工作区内直接补录（未经 `studio/assets/sounds/` 管线）：源为 Wikimedia Commons `File:Golden Eagle (Aquila chrysaetos) (W1CDR0001387 BD6).ogg`（British Library 数字馆藏，CC BY-SA 4.0，25.14 s、单声道 44.1 kHz Vorbis 197 kbps）。整段为周期性鸣叫，取 6.00–10.60 s 片段（含 7 次连续哨音），200 Hz 高通 / 11 kHz 低通、afftdn 轻度降噪（nr=14）、首尾 0.12 s / 0.15 s 淡入淡出，转单声道 44.1 kHz、192 kbps MP3；成品 4.62 s、-15.8 LUFS、真峰 -2.0 dBFS。
 
 ## 近似种说明
 

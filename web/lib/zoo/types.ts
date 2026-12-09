@@ -109,7 +109,7 @@ export interface Animal extends AnimalBase {
   readonly zoneAccent: string;
   /** 展区柔和底色，用于票根纸染与食谱签。 */
   readonly zoneTint: string;
-  /** 两位博物标本编号（01~62）。 */
+  /** 两位博物标本编号（01~63）。 */
   readonly specimenNo: string;
   /** 保护等级印章样式档位。 */
   readonly statusTier: StatusTier;

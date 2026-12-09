@@ -125,7 +125,7 @@
   min-width: 0;
 }
 
-.acard-content > *:not(.card-motif) {
+.acard-content>*:not(.card-motif) {
   position: relative;
   z-index: 1;
 }
@@ -198,16 +198,14 @@
 
 .acard-art-slot.cls-reptile .animal-art-frame {
   border-radius: 2px;
-  clip-path: polygon(
-    9px 0,
-    calc(100% - 9px) 0,
-    100% 9px,
-    100% calc(100% - 9px),
-    calc(100% - 9px) 100%,
-    9px 100%,
-    0 calc(100% - 9px),
-    0 9px
-  );
+  clip-path: polygon(9px 0,
+      calc(100% - 9px) 0,
+      100% 9px,
+      100% calc(100% - 9px),
+      calc(100% - 9px) 100%,
+      9px 100%,
+      0 calc(100% - 9px),
+      0 9px);
 }
 
 @media (hover: hover) {

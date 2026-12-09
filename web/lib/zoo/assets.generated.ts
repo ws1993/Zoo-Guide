@@ -21,6 +21,7 @@ export const ANIMAL_ART: Readonly<Record<string, string>> = {
   "crane": "/assets/animals/crane.jpg?v=19c7894d",
   "crocmonitor": "/assets/animals/crocmonitor.jpg?v=1d0f7ffa",
   "dhole": "/assets/animals/dhole.jpg?v=15c0a8b4",
+  "eagle": "/assets/animals/eagle.jpg?v=1ba55585",
   "elephant": "/assets/animals/elephant.jpg?v=5bc9a5d3",
   "emu": "/assets/animals/emu.jpg?v=168763c8",
   "flamingo": "/assets/animals/flamingo.jpg?v=0e761ba9",
@@ -87,6 +88,7 @@ export const ANIMAL_ART_THUMBS: Readonly<Record<string, string>> = {
   "crane": "/assets/animals/thumb/crane-258.webp?v=2e622826",
   "crocmonitor": "/assets/animals/thumb/crocmonitor-258.webp?v=24474520",
   "dhole": "/assets/animals/thumb/dhole-258.webp?v=d257d040",
+  "eagle": "/assets/animals/thumb/eagle-258.webp?v=3f633074",
   "elephant": "/assets/animals/thumb/elephant-258.webp?v=272fb890",
   "emu": "/assets/animals/thumb/emu-258.webp?v=31a30709",
   "flamingo": "/assets/animals/thumb/flamingo-258.webp?v=399548f6",
@@ -150,6 +152,7 @@ export const ANIMAL_CALLS: Readonly<Record<string, string>> = {
   "cockatoo": "/assets/sounds/cockatoo.mp3?v=4dee1dea",
   "crane": "/assets/sounds/crane.mp3?v=2f0610c4",
   "dhole": "/assets/sounds/dhole.mp3?v=df056b18",
+  "eagle": "/assets/sounds/eagle.mp3?v=323f2a0a",
   "elephant": "/assets/sounds/elephant.mp3?v=6ef0dfba",
   "emu": "/assets/sounds/emu.mp3?v=70c4d710",
   "flamingo": "/assets/sounds/flamingo.mp3?v=904e17d8",
@@ -248,6 +251,13 @@ export const ANIMAL_PETS: Readonly<Record<string, Readonly<Partial<Record<'idle'
     "cozy": "/assets/pets/crane/cozy.jpg?v=6c35178c",
     "depth": "/assets/pets/crane/depth.png?v=136bd007"
   },
+  "eagle": {
+    "idle": "/assets/pets/eagle/idle.jpg?v=3a38ffe6",
+    "happy": "/assets/pets/eagle/happy.jpg?v=40a68b99",
+    "roar": "/assets/pets/eagle/roar.jpg?v=41084c9c",
+    "cozy": "/assets/pets/eagle/cozy.jpg?v=3b1d0d6a",
+    "depth": "/assets/pets/eagle/depth.png?v=90172af2"
+  },
   "elephant": {
     "idle": "/assets/pets/elephant/idle.jpg?v=e92ca21b",
     "happy": "/assets/pets/elephant/happy.jpg?v=7823e121",
@@ -326,6 +336,7 @@ export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<
     "crane": "/assets/tts/name/crane.mp3?v=63ae11f7",
     "crocmonitor": "/assets/tts/name/crocmonitor.mp3?v=cafa0d9f",
     "dhole": "/assets/tts/name/dhole.mp3?v=a3cb38cd",
+    "eagle": "/assets/tts/name/eagle.mp3?v=7bf62b1f",
     "elephant": "/assets/tts/name/elephant.mp3?v=d84cb70e",
     "emu": "/assets/tts/name/emu.mp3?v=c519fa1e",
     "flamingo": "/assets/tts/name/flamingo.mp3?v=18165998",
@@ -390,6 +401,7 @@ export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<
     "crane": "/assets/tts/curious/crane.mp3?v=b7ea9ef1",
     "crocmonitor": "/assets/tts/curious/crocmonitor.mp3?v=6d939844",
     "dhole": "/assets/tts/curious/dhole.mp3?v=0fa77c65",
+    "eagle": "/assets/tts/curious/eagle.mp3?v=2e9b104b",
     "elephant": "/assets/tts/curious/elephant.mp3?v=9319ceeb",
     "emu": "/assets/tts/curious/emu.mp3?v=952c70b6",
     "flamingo": "/assets/tts/curious/flamingo.mp3?v=1fe8e965",
@@ -432,7 +444,7 @@ export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<
     "sloth": "/assets/tts/curious/sloth.mp3?v=48d6e4aa",
     "southtiger": "/assets/tts/curious/southtiger.mp3?v=14a41c04",
     "squirrel": "/assets/tts/curious/squirrel.mp3?v=9d7e7b56",
-    "squirrelmonkey": "/assets/tts/curious/squirrelmonkey.mp3?v=4bd2a309",
+    "squirrelmonkey": "/assets/tts/curious/squirrelmonkey.mp3?v=e5fb4afd",
     "swan": "/assets/tts/curious/swan.mp3?v=6ce0c79c",
     "tiger": "/assets/tts/curious/tiger.mp3?v=b95911ea",
     "tortoise": "/assets/tts/curious/tortoise.mp3?v=688d8e5d",
@@ -454,6 +466,7 @@ export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<
     "crane": "/assets/tts/scout/crane.mp3?v=13d4a242",
     "crocmonitor": "/assets/tts/scout/crocmonitor.mp3?v=0ac15a16",
     "dhole": "/assets/tts/scout/dhole.mp3?v=345f9234",
+    "eagle": "/assets/tts/scout/eagle.mp3?v=7307acb6",
     "elephant": "/assets/tts/scout/elephant.mp3?v=bb6d341e",
     "emu": "/assets/tts/scout/emu.mp3?v=a075fa11",
     "flamingo": "/assets/tts/scout/flamingo.mp3?v=701ef17d",
@@ -508,11 +521,11 @@ export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<
 
 /** 资源统计，用于构建日志与测试断言。 */
 export const ASSET_STATS = {
-  art: 62,
-  calls: 56,
+  art: 63,
+  calls: 57,
   mascot: 13,
-  pets: 9,
-  tts: 186,
-  thumbs: 62,
+  pets: 10,
+  tts: 189,
+  thumbs: 63,
   mascotThumbs: 13,
 } as const;
