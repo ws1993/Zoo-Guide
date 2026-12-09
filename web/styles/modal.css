@@ -36,47 +36,159 @@
 
 .spread-left {
   position: relative;
-  padding: 24px;
+  overflow: hidden;
+  padding: 20px 24px 22px;
   background: linear-gradient(165deg, var(--sp-tint, #e6f3ea) 0%, var(--paper-card) 100%);
-  border-right: 1px solid var(--line);
+  border-right: 1.5px dashed color-mix(in srgb, var(--sp-accent, var(--forest)) 28%, rgba(42, 37, 32, 0.14));
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   gap: 14px;
 }
 
+.spread-left > *:not(.spread-left-motif) {
+  position: relative;
+  z-index: 1;
+}
+
+.spread-left-motif {
+  position: absolute;
+  right: -12px;
+  bottom: -10px;
+  width: 168px;
+  height: 168px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.9;
+}
+
+.spread-left-motif .card-motif {
+  position: static;
+  width: 100%;
+  height: 100%;
+}
+
+.spread-specimen-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed color-mix(in srgb, var(--sp-accent, var(--forest)) 26%, transparent);
+}
+
+.spread-specimen-no {
+  font-family: var(--f-serif);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--sp-accent, var(--forest));
+}
+
+.spread-active-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 99px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  background: rgba(255, 253, 247, 0.82);
+  border: 1px solid rgba(42, 37, 32, 0.1);
+}
+
 .spread-art {
-  width: 260px;
-  height: 260px;
-  border-radius: 20px;
-  overflow: hidden;
-  background: var(--paper-card);
-  border: 1.5px solid rgba(42, 37, 32, 0.12);
-  box-shadow: 0 10px 26px rgba(42, 37, 32, 0.09);
+  width: 258px;
+  height: 258px;
+  padding: 7px;
+  background: #fffdf7;
+  border: 1.5px solid rgba(120, 96, 62, 0.24);
+  box-shadow: 0 12px 28px rgba(42, 37, 32, 0.11);
+  transition: transform 0.24s ease-out;
+}
+
+/* 哺乳纲：微倾手账拍立得框 */
+.spread-art.cls-mammal {
+  border-radius: 18px;
+  padding-bottom: 14px;
+  transform: rotate(-1deg);
+}
+
+.spread-art.cls-mammal .animal-art-frame,
+.spread-art.cls-mammal .art-zoom {
+  border-radius: 11px;
+}
+
+/* 鸟纲：林冠拱门弧顶画框 */
+.spread-art.cls-bird {
+  border-radius: 129px 129px 18px 18px;
+  border-color: color-mix(in srgb, var(--sp-accent, var(--forest)) 42%, transparent);
+}
+
+.spread-art.cls-bird .animal-art-frame,
+.spread-art.cls-bird .art-zoom {
+  border-radius: 122px 122px 11px 11px;
+}
+
+/* 爬行/两栖纲：八角切角标本框 */
+.spread-art.cls-reptile {
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--sp-tint, #e6f3ea) 70%, #fff);
+}
+
+.spread-art.cls-reptile .animal-art-frame {
+  border-radius: 4px;
+  clip-path: polygon(
+    18px 0,
+    calc(100% - 18px) 0,
+    100% 18px,
+    100% calc(100% - 18px),
+    calc(100% - 18px) 100%,
+    18px 100%,
+    0 calc(100% - 18px),
+    0 18px
+  );
 }
 
 .spread-art .animal-art-frame {
   width: 100%;
   height: 100%;
-  border-radius: 0;
   border: none;
+}
+
+.spread-left-foot {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .spread-taxon {
   display: flex;
-  gap: 6px;
+  align-items: center;
+  gap: 5px;
   flex-wrap: wrap;
   justify-content: center;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--ink-soft);
 }
 
 .spread-taxon span {
-  padding: 4px 10px;
+  padding: 3px 9px;
   border-radius: 99px;
-  background: rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.8);
   border: 1px solid var(--line);
+  font-weight: 600;
+}
+
+.spread-taxon-sep {
+  font-style: normal;
+  color: var(--ink-muted);
+  font-size: 12px;
+  opacity: 0.7;
 }
 
 /* 详情弹卡左页：2.5D 互动萌宠 / 博物版画双形态切换 */
@@ -261,44 +373,103 @@
   transform: scale(0.96);
 }
 
+.spread-title-row {
+  padding-right: 46px;
+}
+
+.spread-heading-line {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 .spread-title-row h3 {
   font-size: 28px;
-  font-weight: 700;
-  line-height: 1.15;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+/* 逐字汉语拼音注音排版 */
+.spread-ruby-name {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 4px;
+}
+
+.spread-ruby-name ruby {
+  ruby-position: over;
+  ruby-align: center;
+}
+
+.spread-ruby-name rt {
+  font-family: var(--f-body);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  color: var(--sp-accent, var(--ink-muted));
+  padding-bottom: 2px;
+  user-select: none;
+}
+
+.spread-seal {
+  margin-bottom: 4px;
+  font-size: 11px;
+  padding: 2px 7px;
 }
 
 .spread-en {
   font-family: var(--f-serif);
   font-style: italic;
-  font-size: 14.5px;
+  font-size: 14px;
   color: var(--ink-muted);
-  margin: 3px 0 0;
+  margin: 5px 0 0;
+}
+
+.spread-tag-inline {
+  font-family: var(--f-body);
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sp-accent, var(--forest));
+  margin-left: 6px;
 }
 
 .spread-badges {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
   margin-top: 10px;
 }
 
 .spread-badge {
-  padding: 4px 12px;
+  padding: 3px 10px;
   border-radius: 99px;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
-  background: var(--forest-soft);
-  color: var(--forest-deep);
 }
 
-.spread-badge.warm {
-  background: var(--amber-soft);
-  color: #8d4610;
+.spread-badge.is-zone {
+  background: var(--sp-tint, var(--forest-soft));
+  color: color-mix(in srgb, var(--sp-accent, var(--forest)) 86%, #1a1612);
 }
 
-.spread-badge.lake {
-  background: var(--lake-soft);
-  color: #145668;
+.spread-badge.is-habitat {
+  background: rgba(42, 37, 32, 0.06);
+  color: var(--ink-soft);
+}
+
+.spread-trait-pill {
+  padding: 3px 9px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--sp-tint, #e6f3ea) 65%, #fff);
+  border: 1px solid color-mix(in srgb, var(--sp-accent, var(--forest)) 22%, transparent);
+  color: color-mix(in srgb, var(--sp-accent, var(--forest)) 88%, #1a1612);
 }
 
 .spread-intro {
@@ -356,7 +527,7 @@
 .hbar-fill {
   height: 100%;
   border-radius: 99px;
-  background: var(--forest);
+  background: var(--sp-accent, var(--forest));
 }
 
 .hbar-fill.kid {
@@ -418,6 +589,11 @@
   border-radius: var(--r-md);
   background: var(--paper);
   border: 1px solid var(--line);
+}
+
+.info-cell.is-accent {
+  background: color-mix(in srgb, var(--sp-tint, #e6f3ea) 72%, var(--paper));
+  border-color: color-mix(in srgb, var(--sp-accent, var(--forest)) 24%, transparent);
 }
 
 .info-cell span {

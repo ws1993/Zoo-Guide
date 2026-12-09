@@ -113,6 +113,8 @@ export interface Animal extends AnimalBase {
   readonly specimenNo: string;
   /** 保护等级印章样式档位。 */
   readonly statusTier: StatusTier;
+  /** 与物种中文名逐字一一对应的带声调汉语拼音（用于详情页 <ruby> 注音）。 */
+  readonly namePinyin: readonly string[];
   /** 是否有真实博物插图。 */
   readonly hasArt: boolean;
   /** 插图 URL（有则为真实资源，无则为占位印章，不请求网络）。 */

@@ -8,39 +8,9 @@ import {
   KidVoiceBar,
   KidVoiceBubble,
 } from '@/components/audio/KidVoiceControls';
-import { AnimalArt, CardMotif } from '@/components/zoo/art';
+import { ActiveTimeIcon, AnimalArt, CardMotif, frameClassForAnimal } from '@/components/zoo/art';
 import { hasInteractivePet } from '@/lib/zoo/petPilot';
-import type { ActivityType, Animal, AnimalClass } from '@/lib/zoo/types';
-
-function frameClassForAnimal(cls: AnimalClass): 'cls-mammal' | 'cls-bird' | 'cls-reptile' {
-  if (cls === '鸟纲') return 'cls-bird';
-  if (cls === '爬行纲' || cls === '两栖纲') return 'cls-reptile';
-  return 'cls-mammal';
-}
-
-/** 极简线性昼/夜/晨昏作息图标（替代系统彩色 emoji，贴合博物手账纸感）。 */
-function ActiveTimeIcon({ active }: { active: ActivityType }) {
-  if (active === '昼行') {
-    return (
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="4.5" />
-        <path d="M12 2.5v2.5M12 19v2.5M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2.5 12H5M19 12h2.5M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" />
-      </svg>
-    );
-  }
-  if (active === '夜行') {
-    return (
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5Z" />
-      </svg>
-    );
-  }
-  return (
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-      <path d="M3 17h18M7 17a5 5 0 0 1 10 0M12 6v3M5.6 10.6l2 2M18.4 10.6l-2 2" />
-    </svg>
-  );
-}
+import type { Animal } from '@/lib/zoo/types';
 
 /**
  * 物种特征卡片（方案 A · 田野标本票据）。

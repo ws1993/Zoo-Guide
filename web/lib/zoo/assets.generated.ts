@@ -355,7 +355,7 @@ export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<
     "otter": "/assets/tts/name/otter.mp3?v=a732dddf",
     "owl": "/assets/tts/name/owl.mp3?v=ea761f9f",
     "panda": "/assets/tts/name/panda.mp3?v=cc3e6377",
-    "peacock": "/assets/tts/name/peacock.mp3?v=aa96d822",
+    "peacock": "/assets/tts/name/peacock.mp3?v=a2b63bec",
     "pelican": "/assets/tts/name/pelican.mp3?v=6f6e8b82",
     "penguin": "/assets/tts/name/penguin.mp3?v=cf6d753c",
     "python": "/assets/tts/name/python.mp3?v=4b5fdb7d",

@@ -103,6 +103,7 @@ python make_name_audio.py --all --install
 | 条目 | 状态 | 处理 |
 | --- | --- | --- |
 | `gibbon` 长臂猿 | 原始 mp3 的英文被截成 0.27s（`Gibbon` 没说完整） | **已修**：用原音色 Dean 补一条英文，见 `tts-test/rollout/en-overrides/gibbon.mp3`，构建时用 `--en` 指定 |
+| `peacock` 蓝孔雀 | 原始 mp3 的英文不是缺失而是**念糊**：1.0s 挤完 `Indian Peafowl`，ASR 转成 “lizzie and p foul”，用户复听也听不出 indian 之后的词 | **已修**：用 Dean 重合成 `Indian Peafowl.`（自然语速 1.41s），见 `tts-test/rollout/en-overrides/peacock.mp3`，构建时用 `--en` 指定 |
 | `panda` 大熊猫 | 原英文段仅 0.17s，音高几乎无起伏 | 原素材缺陷，质检一直失败，不作为回归指标 |
 | `macaque` 猕猴 | 原英文段仅 0.09s | 同上 |
 | `sloth` / `hippo` | 成品内容完整（ASR 已确认），质检判「中文过短 / 英文扁」 | 分段口径误判，接受并记录 |
@@ -123,3 +124,4 @@ git checkout -- web/public/assets/tts/name
 | --- | --- |
 | 2026-12-08 | 定稿。中文改为自生成（弃用 MiMo「苏打」），中英间隔 220→320ms，分界规则改为「最后一个候选停顿」，全量替换 61 条（gibbon 暂保留） |
 | 2026-12-08 | `gibbon` 补齐：原英文被截断，用 Dean 重补一条（`--en`），62 条全部换成新中文。补记「孤立单词 ASR 不可用」的验收口径 |
+| 2026-12-08 | `peacock` 英文重做：原素材英文念糊（非缺失），用 Dean 重合成 `Indian Peafowl.` 存 `en-overrides/peacock.mp3`，`--en` 重建；成品 2.26s，`check:tts` 0 失败 1 警告（两条 ZH_TONE） |

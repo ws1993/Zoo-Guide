@@ -71,6 +71,12 @@ describe('内容数据不变量', () => {
       expect(animal.zoneShortName.length).toBeGreaterThanOrEqual(2);
       expect(animal.zoneTint).toMatch(/^#[0-9A-Fa-f]{6}$/);
       expect(['lvl-1', 'lvl-2', 'lvl-other']).toContain(animal.statusTier);
+      expect(animal.namePinyin, `${animal.id}（${animal.name}）拼音音节数与字数不一致`).toHaveLength(
+        Array.from(animal.name).length,
+      );
+      for (const syllable of animal.namePinyin) {
+        expect(syllable.trim().length, `${animal.id} 存在空拼音音节`).toBeGreaterThan(0);
+      }
       expect(animal.palette).toHaveLength(3);
       for (const color of animal.palette) expect(color).toMatch(/^#[0-9A-Fa-f]{6}$/);
     }
