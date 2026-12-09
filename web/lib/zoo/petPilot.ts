@@ -882,6 +882,334 @@ export const EAGLE_PET_SPEC: InteractivePetSpec = Object.freeze({
   resolveHitZone: resolveEagleHitZone,
 });
 
+const BLACKBEAR_REACTIONS: Readonly<Record<TigerHitZoneId, TigerReaction>> = {
+  head: {
+    zone: 'head',
+    label: '摸圆耳朵',
+    expression: 'happy',
+    bubble: '嘿嘿～我胸口这道 V 形白毛像一弯新月，所以科学家都亲切地叫我「月熊」！',
+    particles: ['💛', '✨', '🐾'],
+    holdMs: 2600,
+  },
+  snout: {
+    zone: 'snout',
+    label: '点黑鼻头',
+    expression: 'roar',
+    bubble: '嗷呜——我站起来差不多有 1.6 米高，比大班小朋友排成一队还要高哦！',
+    particles: ['🎵', '✨', '⚡'],
+    playCall: true,
+    holdMs: 2500,
+  },
+  belly: {
+    zone: 'belly',
+    label: '戳白月牙',
+    expression: 'happy',
+    bubble: '戳到啦～这道月牙白毛是我天生的记号，每只黑熊都挂着自己的一弯小月亮！',
+    particles: ['🤍', '✨', '💛'],
+    holdMs: 2600,
+  },
+  tail: {
+    zone: 'tail',
+    label: '摸蜂蜜罐',
+    expression: 'happy',
+    bubble: '这是我的小蜂蜜罐！别看我胖乎乎的，爬树找蜂蜜我可是一等一的高手～',
+    particles: ['🍯', '✨', '💛'],
+    holdMs: 2700,
+  },
+  paw: {
+    zone: 'paw',
+    label: '挠肉肉爪',
+    expression: 'cozy',
+    bubble: '嘻嘻好痒～我先抱着蜂蜜罐眯一会儿，等天黑再去树上找浆果吃……',
+    particles: ['💤', '✨', '🐾'],
+    holdMs: 2500,
+  },
+};
+
+function resolveBlackbearHitZone(nx: number, ny: number): TigerHitZoneId {
+  // 左下角那只小蜂蜜罐（标本物热区，拴在 tail 槽位）
+  if (nx < 0.32 && ny > 0.70) return 'tail';
+  // 底部两只毛茸茸的脚掌
+  if (ny > 0.78) return 'paw';
+  // 居中黑亮的鼻头与嘴吻
+  if (nx > 0.36 && nx < 0.64 && ny > 0.40 && ny <= 0.53) return 'snout';
+  // 圆耳朵与大脑袋
+  if (ny <= 0.52) return 'head';
+  // 胸口月牙白毛与小肚皮
+  return 'belly';
+}
+
+export const BLACKBEAR_PET_SPEC: InteractivePetSpec = Object.freeze({
+  animalId: 'blackbear',
+  name: '亚洲黑熊',
+  bgColor: '#FDF2E7',
+  callStatusLabel: '熊吼发声中',
+  moodLabels: {
+    idle: '乖巧抱罐',
+    happy: '摸头眯笑',
+    roar: '奶声熊吼',
+    cozy: '抱罐打盹',
+  },
+  shortMoodLabels: {
+    idle: '乖巧',
+    happy: '眯笑',
+    roar: '熊吼',
+    cozy: '打盹',
+  },
+  assets: resolvePetAssets('blackbear'),
+  defaultBubble: '摸摸圆耳朵、点点黑鼻头、戳戳胸前的月牙白毛，或摸摸那只小蜂蜜罐试试～',
+  modalDefaultBubble: '摸摸圆耳朵、点点黑鼻头或戳戳月牙白毛，点右边语音我还会跟着开口哦！',
+  reactions: BLACKBEAR_REACTIONS,
+  resolveHitZone: resolveBlackbearHitZone,
+});
+
+const MACAW_REACTIONS: Readonly<Record<TigerHitZoneId, TigerReaction>> = {
+  head: {
+    zone: 'head',
+    label: '摸红脑袋',
+    expression: 'happy',
+    bubble: '我这一身红黄蓝三色羽毛，是不是像把彩虹穿在身上啦？',
+    particles: ['❤️', '💛', '✨'],
+    holdMs: 2600,
+  },
+  snout: {
+    zone: 'snout',
+    label: '点弯钩嘴',
+    expression: 'roar',
+    bubble: '嘎——！我这个强壮的弯钩嘴能轻松咬开最硬的坚果壳哦！',
+    particles: ['🎵', '✨', '💥'],
+    playCall: true,
+    holdMs: 2500,
+  },
+  belly: {
+    zone: 'belly',
+    label: '戳彩虹肚',
+    expression: 'happy',
+    bubble: '好痒呀～我住在热带雨林的树冠上，吵吵闹闹就是我们的日常啦！',
+    particles: ['🧡', '✨', '💙'],
+    holdMs: 2600,
+  },
+  tail: {
+    zone: 'tail',
+    label: '拍花翅膀',
+    expression: 'happy',
+    bubble: '呼呼～我这两只蓝黄色的小翅膀扇起来，飞过林间特别好看吧？',
+    particles: ['💙', '💛', '✨'],
+    holdMs: 2600,
+  },
+  paw: {
+    zone: 'paw',
+    label: '挠小灰爪',
+    expression: 'cozy',
+    bubble: '我会像小朋友拿苹果一样，用爪子抓起果子送到嘴边吃～现在先眯一会儿啦……',
+    particles: ['💤', '✨', '🐾'],
+    holdMs: 2500,
+  },
+};
+
+function resolveMacawHitZone(nx: number, ny: number): TigerHitZoneId {
+  // 底部一对灰色小爪
+  if (ny > 0.80) return 'paw';
+  // 两侧蓝黄色小翅膀
+  if (ny > 0.52 && (nx < 0.34 || nx > 0.66)) return 'tail';
+  // 居中奶油色弯钩嘴
+  if (nx > 0.40 && nx < 0.60 && ny > 0.32 && ny <= 0.50) return 'snout';
+  // 红脑袋与大眼睛
+  if (ny <= 0.50) return 'head';
+  // 红肚皮
+  return 'belly';
+}
+
+export const MACAW_PET_SPEC: InteractivePetSpec = Object.freeze({
+  animalId: 'macaw',
+  name: '金刚鹦鹉',
+  bgColor: '#FDF0EA',
+  callStatusLabel: '鹦嗓学话中',
+  moodLabels: {
+    idle: '乖巧站枝',
+    happy: '眯眼欢笑',
+    roar: '亮嗓学话',
+    cozy: '树冠打盹',
+  },
+  shortMoodLabels: {
+    idle: '乖巧',
+    happy: '眯笑',
+    roar: '学话',
+    cozy: '打盹',
+  },
+  assets: resolvePetAssets('macaw'),
+  defaultBubble: '摸摸红脑袋、点点弯钩嘴、拍拍花翅膀或挠挠小爪子试试～',
+  modalDefaultBubble: '摸摸红脑袋、点点弯钩嘴或拍拍花翅膀，点右边语音我还会跟着开口哦！',
+  reactions: MACAW_REACTIONS,
+  resolveHitZone: resolveMacawHitZone,
+});
+
+const REDPANDA_REACTIONS: Readonly<Record<TigerHitZoneId, TigerReaction>> = {
+  head: {
+    zone: 'head',
+    label: '摸圆耳朵',
+    expression: 'happy',
+    bubble: '嘿嘿～我披着火红栗色的外套，脸上一圈花纹像是戴了小面具！',
+    particles: ['🧡', '✨', '🐾'],
+    holdMs: 2600,
+  },
+  snout: {
+    zone: 'snout',
+    label: '点小鼻头',
+    expression: 'roar',
+    bubble: '哼哼～我最爱吃嫩竹叶，苹果也是我的心头好哦！',
+    particles: ['🎵', '✨', '🌿'],
+    playCall: true,
+    holdMs: 2500,
+  },
+  belly: {
+    zone: 'belly',
+    label: '戳软肚皮',
+    expression: 'happy',
+    bubble: '好痒呀～我体长还不到 60 厘米，比小朋友的课桌还矮一点点呢！',
+    particles: ['💛', '✨', '🌿'],
+    holdMs: 2600,
+  },
+  tail: {
+    zone: 'tail',
+    label: '捏九节尾巴',
+    expression: 'happy',
+    bubble: '我这九节环纹的大尾巴像一把蓬松的大刷子，天冷时还能卷成围巾盖住脸蛋！',
+    particles: ['🧣', '✨', '🧡'],
+    holdMs: 2700,
+  },
+  paw: {
+    zone: 'paw',
+    label: '挠小爪',
+    expression: 'cozy',
+    bubble: '嘻嘻～爬树我最拿手了，先抱紧大尾巴打个盹……',
+    particles: ['💤', '✨', '🐾'],
+    holdMs: 2500,
+  },
+};
+
+function resolveRedpandaHitZone(nx: number, ny: number): TigerHitZoneId {
+  // 底部两只小脚
+  if (ny > 0.85) return 'paw';
+  // 右下方蓬松的九节大尾巴
+  if (nx > 0.60 && ny > 0.62) return 'tail';
+  // 居中鼻头与嘴吻
+  if (nx > 0.40 && nx < 0.64 && ny > 0.36 && ny <= 0.52) return 'snout';
+  // 圆耳朵与小尖脸
+  if (ny <= 0.52) return 'head';
+  // 深棕色的软肚皮
+  return 'belly';
+}
+
+export const REDPANDA_PET_SPEC: InteractivePetSpec = Object.freeze({
+  animalId: 'redpanda',
+  name: '小熊猫',
+  bgColor: '#DEEBDB',
+  callStatusLabel: '小熊猫发声中',
+  moodLabels: {
+    idle: '乖巧坐好',
+    happy: '眯眼欢笑',
+    roar: '轻轻哼叫',
+    cozy: '卷尾打盹',
+  },
+  shortMoodLabels: {
+    idle: '乖巧',
+    happy: '眯笑',
+    roar: '哼叫',
+    cozy: '打盹',
+  },
+  assets: resolvePetAssets('redpanda'),
+  defaultBubble: '摸摸圆耳朵、点点小鼻头、捏捏九节大尾巴或挠挠小爪子试试～',
+  modalDefaultBubble: '摸摸圆耳朵、点点小鼻头或捏捏大尾巴，点右边语音我还会跟着开口哦！',
+  reactions: REDPANDA_REACTIONS,
+  resolveHitZone: resolveRedpandaHitZone,
+});
+
+const GOLDENPHEASANT_REACTIONS: Readonly<Record<TigerHitZoneId, TigerReaction>> = {
+  head: {
+    zone: 'head',
+    label: '摸金冠',
+    expression: 'happy',
+    bubble: '看我头顶这撮金色小冠！脖子后面还有一圈金色披肩，像不像穿了小斗篷？',
+    particles: ['💛', '✨', '🧡'],
+    holdMs: 2600,
+  },
+  snout: {
+    zone: 'snout',
+    label: '点小尖喙',
+    expression: 'roar',
+    bubble: '咯咯～我在竹林灌丛里啄种子和浆果，小虫也是我的加餐哦！',
+    particles: ['🎵', '✨', '🌿'],
+    playCall: true,
+    holdMs: 2500,
+  },
+  belly: {
+    zone: 'belly',
+    label: '戳红肚皮',
+    expression: 'happy',
+    bubble: '我这身金红锦缎礼服可漂亮啦，古代传说中的「凤凰」据说就是照着我画的！',
+    particles: ['❤️', '✨', '💛'],
+    holdMs: 2700,
+  },
+  tail: {
+    zone: 'tail',
+    label: '摸长尾羽',
+    expression: 'happy',
+    bubble: '连上这条长长的尾羽，我的全长差不多有 95 厘米呢！',
+    particles: ['🧡', '✨', '💫'],
+    holdMs: 2600,
+  },
+  paw: {
+    zone: 'paw',
+    label: '挠小黄爪',
+    expression: 'cozy',
+    bubble: '嘻嘻挠脚丫好舒服～我在竹林里慢慢走一走，晒着太阳眯一会儿……',
+    particles: ['💤', '✨', '🌿'],
+    holdMs: 2500,
+  },
+};
+
+function resolveGoldenpheasantHitZone(nx: number, ny: number): TigerHitZoneId {
+  // 底部两只小黄爪
+  if (ny > 0.78) return 'paw';
+  // 右侧拖出的长长尾羽
+  if (nx > 0.60 && ny > 0.30 && ny <= 0.68) return 'tail';
+  // 偏左的黄色小尖喙
+  if (nx > 0.34 && nx < 0.55 && ny > 0.32 && ny <= 0.48) return 'snout';
+  // 金色羽冠与圆脑袋
+  if (ny <= 0.48) return 'head';
+  // 蓬松的红肚皮
+  return 'belly';
+}
+
+/**
+ * 红腹锦鸡与 birds 展区徽章是同一只软陶形象（同一底色），因此 `idle` 直接复用
+ * `badge-birds.jpg`（见 interactive-pet-guide.md §1 速查表），无需重复生成 idle 图。
+ */
+export const GOLDENPHEASANT_PET_SPEC: InteractivePetSpec = Object.freeze({
+  animalId: 'goldenpheasant',
+  name: '红腹锦鸡',
+  bgColor: '#FCEBE3',
+  callStatusLabel: '锦鸡鸣叫中',
+  moodLabels: {
+    idle: '优雅伫立',
+    happy: '眯眼欢笑',
+    roar: '咯咯鸣叫',
+    cozy: '晒太阳打盹',
+  },
+  shortMoodLabels: {
+    idle: '优雅',
+    happy: '眯笑',
+    roar: '鸣叫',
+    cozy: '打盹',
+  },
+  assets: resolvePetAssets('goldenpheasant', zoneBadgeUrl('birds')),
+  defaultBubble: '摸摸金色小冠、点点小尖喙、拍拍长尾羽或挠挠小黄爪试试～',
+  modalDefaultBubble: '摸摸金色小冠、点点小尖喙或摸摸长尾羽，点右边语音我还会跟着开口哦！',
+  reactions: GOLDENPHEASANT_REACTIONS,
+  resolveHitZone: resolveGoldenpheasantHitZone,
+});
+
 /**
  * 全站 2.5D 互动萌宠注册表（按 animalId 归一化索引）。
  * 后续每补齐一只动物的四态图 + 深度图，只需在此注册一条即可在详情卡与卡片徽标自动生效。
@@ -897,6 +1225,10 @@ const INTERACTIVE_PET_REGISTRY: ReadonlyMap<string, InteractivePetSpec> = new Ma
   [normalizeAssetKey(GOLDENMONKEY_PET_SPEC.animalId), GOLDENMONKEY_PET_SPEC],
   [normalizeAssetKey(CRANE_PET_SPEC.animalId), CRANE_PET_SPEC],
   [normalizeAssetKey(EAGLE_PET_SPEC.animalId), EAGLE_PET_SPEC],
+  [normalizeAssetKey(BLACKBEAR_PET_SPEC.animalId), BLACKBEAR_PET_SPEC],
+  [normalizeAssetKey(MACAW_PET_SPEC.animalId), MACAW_PET_SPEC],
+  [normalizeAssetKey(REDPANDA_PET_SPEC.animalId), REDPANDA_PET_SPEC],
+  [normalizeAssetKey(GOLDENPHEASANT_PET_SPEC.animalId), GOLDENPHEASANT_PET_SPEC],
 ]);
 
 export const INTERACTIVE_PETS: readonly InteractivePetSpec[] = Object.freeze([

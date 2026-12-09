@@ -237,6 +237,13 @@ export const MASCOT_THUMBS: Readonly<Record<string, string>> = {
 
 /** 2.5D 互动萌宠资产（目录 public/assets/pets/<animalId>/，含内容指纹版本戳）。 */
 export const ANIMAL_PETS: Readonly<Record<string, Readonly<Partial<Record<'idle' | 'happy' | 'roar' | 'cozy' | 'depth', string>>>>> = {
+  "blackbear": {
+    "idle": "/assets/pets/blackbear/idle.jpg?v=61929f93",
+    "happy": "/assets/pets/blackbear/happy.jpg?v=0b7474cc",
+    "roar": "/assets/pets/blackbear/roar.jpg?v=f5b00ff0",
+    "cozy": "/assets/pets/blackbear/cozy.jpg?v=b05182d9",
+    "depth": "/assets/pets/blackbear/depth.png?v=b0171825"
+  },
   "capybara": {
     "idle": "/assets/pets/capybara/idle.jpg?v=251b8f07",
     "happy": "/assets/pets/capybara/happy.jpg?v=6211255b",
@@ -278,11 +285,24 @@ export const ANIMAL_PETS: Readonly<Record<string, Readonly<Partial<Record<'idle'
     "cozy": "/assets/pets/goldenmonkey/cozy.jpg?v=9e219090",
     "depth": "/assets/pets/goldenmonkey/depth.png?v=dab426f7"
   },
+  "goldenpheasant": {
+    "happy": "/assets/pets/goldenpheasant/happy.jpg?v=66363a07",
+    "roar": "/assets/pets/goldenpheasant/roar.jpg?v=8ba8bc47",
+    "cozy": "/assets/pets/goldenpheasant/cozy.jpg?v=e8e104d2",
+    "depth": "/assets/pets/goldenpheasant/depth.png?v=a55ded70"
+  },
   "koala": {
     "happy": "/assets/pets/koala/happy.jpg?v=c7200494",
     "roar": "/assets/pets/koala/roar.jpg?v=33451a28",
     "cozy": "/assets/pets/koala/cozy.jpg?v=ddfb56d9",
     "depth": "/assets/pets/koala/depth.png?v=1ff8873d"
+  },
+  "macaw": {
+    "idle": "/assets/pets/macaw/idle.jpg?v=68098c45",
+    "happy": "/assets/pets/macaw/happy.jpg?v=1b7fa7a1",
+    "roar": "/assets/pets/macaw/roar.jpg?v=a46312fd",
+    "cozy": "/assets/pets/macaw/cozy.jpg?v=6ff164c8",
+    "depth": "/assets/pets/macaw/depth.png?v=639befaa"
   },
   "panda": {
     "happy": "/assets/pets/panda/happy.jpg?v=1ab05089",
@@ -296,6 +316,13 @@ export const ANIMAL_PETS: Readonly<Record<string, Readonly<Partial<Record<'idle'
     "roar": "/assets/pets/peacock/roar.jpg?v=6e2f5295",
     "cozy": "/assets/pets/peacock/cozy.jpg?v=b0672d44",
     "depth": "/assets/pets/peacock/depth.png?v=85c00b5f"
+  },
+  "redpanda": {
+    "idle": "/assets/pets/redpanda/idle.jpg?v=17c1eabf",
+    "happy": "/assets/pets/redpanda/happy.jpg?v=289eb6de",
+    "roar": "/assets/pets/redpanda/roar.jpg?v=1e0914f9",
+    "cozy": "/assets/pets/redpanda/cozy.jpg?v=2691d28e",
+    "depth": "/assets/pets/redpanda/depth.png?v=af8f2236"
   },
   "tiger": {
     "happy": "/assets/pets/tiger/happy.jpg?v=08707143",
@@ -524,7 +551,7 @@ export const ASSET_STATS = {
   art: 63,
   calls: 57,
   mascot: 13,
-  pets: 10,
+  pets: 14,
   tts: 189,
   thumbs: 63,
   mascotThumbs: 13,
