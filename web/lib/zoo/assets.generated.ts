@@ -286,10 +286,11 @@ export const ANIMAL_PETS: Readonly<Record<string, Readonly<Partial<Record<'idle'
     "depth": "/assets/pets/goldenmonkey/depth.png?v=dab426f7"
   },
   "goldenpheasant": {
+    "idle": "/assets/pets/goldenpheasant/idle.jpg?v=024aa3a8",
     "happy": "/assets/pets/goldenpheasant/happy.jpg?v=66363a07",
     "roar": "/assets/pets/goldenpheasant/roar.jpg?v=8ba8bc47",
     "cozy": "/assets/pets/goldenpheasant/cozy.jpg?v=e8e104d2",
-    "depth": "/assets/pets/goldenpheasant/depth.png?v=a55ded70"
+    "depth": "/assets/pets/goldenpheasant/depth.png?v=994c5526"
   },
   "koala": {
     "happy": "/assets/pets/koala/happy.jpg?v=c7200494",

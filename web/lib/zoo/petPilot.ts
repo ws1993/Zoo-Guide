@@ -1183,8 +1183,8 @@ function resolveGoldenpheasantHitZone(nx: number, ny: number): TigerHitZoneId {
 }
 
 /**
- * 红腹锦鸡与 birds 展区徽章是同一只软陶形象（同一底色），因此 `idle` 直接复用
- * `badge-birds.jpg`（见 interactive-pet-guide.md §1 速查表），无需重复生成 idle 图。
+ * 红腹锦鸡的 `idle` 已自建（`pets/goldenpheasant/idle.jpg`，与三态同一套出图、前景质心与底色像素对齐），
+ * 因此不再复用 `badge-birds.jpg` 徽章；`depth.png` 也由该 idle 生成。
  */
 export const GOLDENPHEASANT_PET_SPEC: InteractivePetSpec = Object.freeze({
   animalId: 'goldenpheasant',
@@ -1203,7 +1203,7 @@ export const GOLDENPHEASANT_PET_SPEC: InteractivePetSpec = Object.freeze({
     roar: '鸣叫',
     cozy: '打盹',
   },
-  assets: resolvePetAssets('goldenpheasant', zoneBadgeUrl('birds')),
+  assets: resolvePetAssets('goldenpheasant'),
   defaultBubble: '摸摸金色小冠、点点小尖喙、拍拍长尾羽或挠挠小黄爪试试～',
   modalDefaultBubble: '摸摸金色小冠、点点小尖喙或摸摸长尾羽，点右边语音我还会跟着开口哦！',
   reactions: GOLDENPHEASANT_REACTIONS,
