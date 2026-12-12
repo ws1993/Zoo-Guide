@@ -76,7 +76,7 @@ const ZONE_SHORT_NAMES: Readonly<Record<string, string>> = Object.freeze({
   reptile: '两爬馆',
 });
 
-/** 63 个物种中文名的逐字带声调汉语拼音（人工审校多音字与生僻字，如 貉 hé、小爪 zhǎo、高冠 guān）。 */
+/** 68 个物种中文名的逐字带声调汉语拼音（人工审校多音字与生僻字，如 貉 hé、小爪 zhǎo、高冠 guān）。 */
 const ANIMAL_NAME_PINYIN: Readonly<Record<string, readonly string[]>> = Object.freeze({
   panda: ['dà', 'xióng', 'māo'],
   redpanda: ['xiǎo', 'xióng', 'māo'],
@@ -141,6 +141,11 @@ const ANIMAL_NAME_PINYIN: Readonly<Record<string, readonly string[]>> = Object.f
   chameleon: ['gāo', 'guān', 'biàn', 'sè', 'lóng'],
   treefrog: ['hóng', 'yǎn', 'shù', 'wā'],
   kingsnake: ['yǎn', 'jìng', 'wáng', 'shé'],
+  takin: ['líng', 'niú'],
+  snowleopard: ['xuě', 'bào'],
+  cloudedleopard: ['yún', 'bào'],
+  brownbear: ['zōng', 'xióng'],
+  jaguar: ['měi', 'zhōu', 'bào'],
 });
 
 function deriveStatusTier(status: string): StatusTier {

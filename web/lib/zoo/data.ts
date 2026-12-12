@@ -142,7 +142,7 @@ export const ZONES = [
   },
 ] as const satisfies readonly Zone[];
 
-/** 63 条物种档案的基础字段（派生字段在 lib/zoo/model.ts 计算）。 */
+/** 68 条物种档案的基础字段（派生字段在 lib/zoo/model.ts 计算）。 */
 export const ANIMALS = [
   {
     id: "panda", name: "大熊猫", en: "Giant Panda", zone: "panda", zoneName: "大熊猫竹谷",
@@ -836,5 +836,60 @@ export const ANIMALS = [
     intro: "竖起前半身撑开颈部鳞片时格外威严，是玻璃展窗里最受尊敬的神秘邻居。",
     fact: "眼镜王蛇妈妈非常特别，它会用落叶堆起一座小巢并守护蛇蛋直到宝宝孵化！",
     luckyTip: "眼镜王蛇隔着厚厚的安全玻璃观察最放心，它是唯一会自己筑巢孵蛋的蛇！",
+  },
+  {
+    id: "takin", name: "羚牛", en: "Sichuan Takin", zone: "panda", zoneName: "大熊猫竹谷",
+    cls: "哺乳纲", order: "偶蹄目", family: "牛科",
+    habitat: "亚洲高山岩壁", status: "国家一级", dietType: "草食",
+    food: "树叶、青草、竹叶", active: "晨昏", heightCm: 170, sizeLabel: "体长约 1.7 米",
+    pattern: "mane", palette: ["#B8862F", "#2E2B26", "#6F8245"], traits: ["金毛披风", "爱爬岩壁", "群居"],
+    tag: "六不像金毛",
+    intro: "一身金黄色长毛，脸像牛、角像羚、背像熊，站在岩壁上远看像挂了件披风。",
+    fact: "它爬陡坡时前腿比后腿更发达，走在几乎垂直的岩壁上也不打滑！",
+    luckyTip: "猜猜它为什么被叫作「六不像」？点开卡片看看它到底像哪六种动物！",
+  },
+  {
+    id: "snowleopard", name: "雪豹", en: "Snow Leopard", zone: "beast", zoneName: "青岩虎豹岭",
+    cls: "哺乳纲", order: "食肉目", family: "猫科",
+    habitat: "高山雪线与裸岩", status: "国家一级", dietType: "肉食",
+    food: "岩羊、高原兔", active: "晨昏", heightCm: 115, sizeLabel: "体长约 1.15 米（尾长近 1 米）",
+    pattern: "spot", palette: ["#8B99A6", "#2E2B26", "#C8A96A"], traits: ["大尾巴", "花纹高手", "雪山健将"],
+    tag: "雪山大尾幽灵",
+    intro: "灰白厚毛上撒满黑色梅花斑，拖着一条又粗又长的毛绒大尾巴，在雪峰岩崖间悄悄穿行。",
+    fact: "它天冷睡觉时会把长尾巴当围巾盖住鼻子，一跃还能轻松跳出十几米远！",
+    luckyTip: "雪豹这么霸气的大猫其实不会像狮子一样大吼，点开卡片听听它怎么打招呼！",
+  },
+  {
+    id: "cloudedleopard", name: "云豹", en: "Clouded Leopard", zone: "beast", zoneName: "青岩虎豹岭",
+    cls: "哺乳纲", order: "食肉目", family: "猫科",
+    habitat: "亚热带密林树冠", status: "国家一级", dietType: "肉食",
+    food: "松鼠、鸟类、小型哺乳动物", active: "夜行", heightCm: 90, sizeLabel: "体长约 90 厘米",
+    pattern: "spot", palette: ["#B87846", "#2E2B26", "#D4A54C"], traits: ["爱爬树", "花纹高手", "夜行侠"],
+    tag: "云朵斑爬树侠",
+    intro: "金褐毛皮上铺满大片云朵般的深色斑纹，长尾巴一摆就能在树枝间轻巧飞跃。",
+    fact: "它的后脚踝能翻转几乎一百八十度，不仅会倒挂在树枝上，还能头朝下直接冲下大树！",
+    luckyTip: "你知道哪种猫科动物按体型比例牙齿最长、还能头朝下跑下树吗？点开看看！",
+  },
+  {
+    id: "brownbear", name: "棕熊", en: "Brown Bear", zone: "beast", zoneName: "青岩虎豹岭",
+    cls: "哺乳纲", order: "食肉目", family: "熊科",
+    habitat: "寒温带森林与山地溪流", status: "国家二级", dietType: "杂食",
+    food: "浆果、坚果、鲜鱼、蜂蜜", active: "晨昏", heightCm: 220, sizeLabel: "站立身高可达 2.2 米",
+    pattern: "mane", palette: ["#7A4E32", "#2E2B26", "#C99652"], traits: ["会游泳", "奔跑健将"],
+    tag: "肩背大块头",
+    intro: "披着厚实棕褐长毛，肩背隆起一大块结实肌肉，站起来比大人还要高出一截。",
+    fact: "别看它圆滚滚的，短跑冲刺比奥运短跑冠军还快，秋天还会拼命吃浆果和鱼囤脂肪过冬！",
+    luckyTip: "冬天来临前棕熊为什么每天都在不停吃东西？点开卡片找找冬眠的小秘密！",
+  },
+  {
+    id: "jaguar", name: "美洲豹", en: "Jaguar", zone: "beast", zoneName: "青岩虎豹岭",
+    cls: "哺乳纲", order: "食肉目", family: "猫科",
+    habitat: "热带雨林与河岸湿地", status: "珍稀保护", dietType: "肉食",
+    food: "鲜肉、鱼类、龟类", active: "晨昏", heightCm: 160, sizeLabel: "体长约 1.6 米",
+    pattern: "spot", palette: ["#C98A36", "#2E2B26", "#B35B2E"], traits: ["会游泳", "花纹高手", "爱爬树"],
+    tag: "雨林游泳大猫",
+    intro: "脑袋宽大、身躯格外结实，金黄皮毛上的大圆斑中间还点缀着一两颗小黑点。",
+    fact: "它是猫科里咬合力最强的猛将，而且一点也不怕水，最爱潜进雨林河里抓鱼和游泳！",
+    luckyTip: "美洲豹和金钱豹长得像双胞胎，怎样一眼分清它们？点开看看圆斑里的小黑点！",
   },
 ] as const satisfies readonly AnimalRecord[];
