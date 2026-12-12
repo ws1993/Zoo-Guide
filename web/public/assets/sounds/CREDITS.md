@@ -12,7 +12,9 @@
 | `badger.mp3` | 狗獾 | CC BY-SA 4.0 | 未署名 | European Badger (Meles meles) (W1CDR0001490 BD4).ogg | [链接](https://commons.wikimedia.org/wiki/File%3AEuropean_Badger_(Meles_meles)_(W1CDR0001490_BD4).ogg) |
 | `blackbear.mp3` | 亚洲黑熊（近似种） | CC BY | Jared Shorma | iNaturalist #165140438 | [链接](https://www.inaturalist.org/observations/165140438) |
 | `blackswan.mp3` | 黑天鹅 | CC BY 4.0 | Marc Anderson | Black Swan call (Cygnus atratus).ogg | [链接](https://commons.wikimedia.org/wiki/File%3ABlack_Swan_call_(Cygnus_atratus).ogg) |
+| `brownbear.mp3` | 棕熊（北美亚种） | Public domain | NPS & MSU Acoustic Atlas / Jennifer Jerrett（录音 Dan Bergum） | Yellowstone sound library - Grizzly Bears Roar - 001.mp3 | [链接](https://commons.wikimedia.org/wiki/File:Yellowstone_sound_library_-_Grizzly_Bears_Roar_-_001.mp3) |
 | `chimp.mp3` | 黑猩猩 | CC BY 4.0 | Pawel Fedurek et al. | Pant-hoot call made by a male chimpanzee.ogg | [链接](https://commons.wikimedia.org/wiki/File%3APant-hoot_call_made_by_a_male_chimpanzee.ogg) |
+| `cloudedleopard.mp3` | 云豹（近似种） | CC BY | P Jeganathan | iNaturalist #387570836 | [链接](https://www.inaturalist.org/observations/387570836) |
 | `cockatoo.mp3` | 葵花凤头鹦鹉 | CC0 | insiderelic | iNaturalist #262490208 | [链接](https://www.inaturalist.org/observations/262490208) |
 | `crane.mp3` | 丹顶鹤（近似种） | CC BY-SA 3.0 | Sudipto Roy | Grus virgo - Demoiselle Crane XC156368.mp3 | [链接](https://commons.wikimedia.org/wiki/File%3AGrus_virgo_-_Demoiselle_Crane_XC156368.mp3) |
 | `dhole.mp3` | 豺（近似种） | CC BY-SA 4.0 | Elsa Sandoval, Stichting Painted Dog Conservation | Lycaon pictus hoo-sound.wav | [链接](https://commons.wikimedia.org/wiki/File%3ALycaon_pictus_hoo-sound.wav) |
@@ -29,6 +31,7 @@
 | `guineapig.mp3` | 豚鼠 | Public domain | myself | Guinea Pig Feeding Wheek.ogg | [链接](https://commons.wikimedia.org/wiki/File%3AGuinea_Pig_Feeding_Wheek.ogg) |
 | `hedgehog.mp3` | 刺猬 | CC0 | Tony L. Price | iNaturalist #125755330 | [链接](https://www.inaturalist.org/observations/125755330) |
 | `hippo.mp3` | 河马 | CC0 | Zagzav12 | Hippopotamus sound effect.wav | [链接](https://commons.wikimedia.org/wiki/File%3AHippopotamus_sound_effect.wav) |
+| `jaguar.mp3` | 美洲豹 | CC BY-NC | sea-kangaroo | iNaturalist #229182043 | [链接](https://www.inaturalist.org/observations/229182043) |
 | `kangaroo.mp3` | 红大袋鼠（近似种） | CC BY-NC | lauren leviston | iNaturalist #90234031 | [链接](https://www.inaturalist.org/observations/90234031) |
 | `kingsnake.mp3` | 眼镜王蛇 | CC BY-SA 4.0 | Jason Quinn | King Cobra (Ophiophagus hannah) crossing a path in the afternoon in Singapore's Sungei Buloh Wetland Reserve (May 27, 2023).ogg | [链接](https://commons.wikimedia.org/wiki/File%3AKing_Cobra_(Ophiophagus_hannah)_crossing_a_path_in_the_afternoon_in_Singapore's_Sungei_Buloh_Wetland_Reserve_(May_27%2C_2023).ogg) |
 | `koala.mp3` | 考拉 | CC0 | James Ray | iNaturalist #19150134 | [链接](https://www.inaturalist.org/observations/19150134) |
@@ -53,10 +56,12 @@
 | `rhino.mp3` | 白犀 | CC0 | Zagzav12 | Rhinoceros sound effect.wav | [链接](https://commons.wikimedia.org/wiki/File:Rhinoceros_sound_effect.wav) |
 | `seal.mp3` | 斑海豹（近似种） | CC0 | Ben | iNaturalist #414909800 | [链接](https://www.inaturalist.org/observations/414909800) |
 | `sikadeer.mp3` | 梅花鹿 | CC BY-SA 4.0 | 未署名 | Sika Deer (Cervus nippon) (W1CDR0001426 BD2).ogg | [链接](https://commons.wikimedia.org/wiki/File%3ASika_Deer_(Cervus_nippon)_(W1CDR0001426_BD2).ogg) |
+| `snowleopard.mp3` | 雪豹 | CC BY-NC | baktybek | iNaturalist #200977135 | [链接](https://www.inaturalist.org/observations/200977135) |
 | `southtiger.mp3` | 华南虎 | CC0 | schots | 439280 schots angry-tiger.wav | [链接](https://commons.wikimedia.org/wiki/File%3A439280_schots_angry-tiger.wav) |
 | `squirrel.mp3` | 红松鼠 | CC BY | Slaven Kljucanin | iNaturalist #334825241 | [链接](https://www.inaturalist.org/observations/334825241) |
 | `squirrelmonkey.mp3` | 松鼠猴 | CC BY | B. Phalan | iNaturalist #391444368 | [链接](https://www.inaturalist.org/observations/391444368) |
 | `swan.mp3` | 疣鼻天鹅 | CC BY-SA 3.0 | Alexander Kürthy | Cygnus olor - Mute Swan XC307509.mp3 | [链接](https://commons.wikimedia.org/wiki/File%3ACygnus_olor_-_Mute_Swan_XC307509.mp3) |
+| `takin.mp3` | 羚牛 | CC BY-NC | pdfuenteb | iNaturalist #101156145 | [链接](https://www.inaturalist.org/observations/101156145) |
 | `tiger.mp3` | 东北虎 | CC BY-SA 4.0 | Bilberryerer | Tiger Mad.ogg | [链接](https://commons.wikimedia.org/wiki/File%3ATiger_Mad.ogg) |
 | `treefrog.mp3` | 红眼树蛙 | CC BY | Richard Littauer | iNaturalist #189422062 | [链接](https://www.inaturalist.org/observations/189422062) |
 | `wolf.mp3` | 灰狼 | Public domain | 未署名 | Wolf howls.ogg | [链接](https://commons.wikimedia.org/wiki/File%3AWolf_howls.ogg) |
@@ -67,7 +72,7 @@
 - `penguin.mp3` 为工作区内直接补录（未经过 `studio/assets/sounds/` 管线）：源文件为 iNaturalist 观测 378392423 的原始录音（WAV 48 kHz 立体声 20.5 s），取 12.2–16.4 s 片段，转单声道 44.1 kHz、192 kbps MP3，首尾淡入淡出，响度归一化至约 -16 LUFS（实测 -16.8 LUFS，真峰 -4.7 dBFS）。
 - 该条目的 `manifest.json` 登记（含 `substitute` 字段）尚未回填 studio 管线；下次管线重跑时需按本条来源补入，避免被覆盖丢失。
 - `kangaroo.mp3` 同为工作区内直接补录（未经 `studio/assets/sounds/` 管线）：源文件为 iNaturalist 观测 90234031 的原始录音（M4A 单声道 48 kHz，15.98 s；作者自述为成年雄性在雌性与幼体附近的咳嗽状鸣叫），取 8.90–12.90 s 片段（内含 9.50 s 与 12.25 s 两次发声），经 afftdn 轻度降噪、180 Hz 高通 / 2600 Hz 低通、首尾 0.12 s 淡入淡出，转单声道 44.1 kHz、192 kbps MP3，响度归一化至 -16.5 LUFS（真峰 -1.1 dBTP）。源文件为被动录音机远距采集，整体约 -35.7 LUFS，成品在 400–900 Hz 频段信噪比约 24.7 dB。
-- **许可例外（须留意）**：`kangaroo.mp3` 是本目录首条 CC BY-NC 素材，其余均为 CC0 / CC BY / CC BY-SA / Public domain。NC 条款禁止商业用途，署名须保留；若本项目后续涉及商业发布，须替换该条或另行取得授权。
+- **许可例外（须留意）**：本目录现有 4 条 CC BY-NC 素材——`kangaroo.mp3`、`takin.mp3`、`snowleopard.mp3`、`jaguar.mp3`，其余均为 CC0 / CC BY / CC BY-SA / Public domain。NC 条款禁止商业用途，署名须保留；若本项目后续涉及商业发布，须替换这 4 条或另行取得授权。
 - `kangaroo.mp3` 的 `manifest.json` 登记（含 `substitute` 字段）尚未回填 studio 管线；下次管线重跑时需按本条来源补入，避免被覆盖丢失。
 - `camel.mp3`、`squirrel.mp3`、`hedgehog.mp3` 三条同为工作区内直接补录（未经 `studio/assets/sounds/` 管线），均取单声道 44.1 kHz 源、转 192 kbps MP3，首尾各 0.12–0.15 s 淡入淡出，响度归一化至 -16 LUFS 区间：
   - `camel.mp3`：源为 Wikimedia Commons `File:Cri du chameau.ogg`（5.59 s，归入 `Category:Camelus bactrianus`，即双峰骆驼本体，非近缘替代），取 0.15–4.75 s 片段，70 Hz 高通 / 8 kHz 低通；成品 4.60 s、-16.1 LUFS。
@@ -75,6 +80,13 @@
   - `hedgehog.mp3`：源为 iNaturalist 观测 125755330 的原始录音（MP3 单声道，69.02 s，英国 Wellington 西欧刺猬），取 2.00–4.50 s 片段（2.1–3.0 s 为最集中的一次发声），180 Hz 高通 / 8 kHz 低通、增益后限峰；成品 2.50 s、-16.4 LUFS。
 - 三条的 `manifest.json` 登记（含 `substitute` 字段）均尚未回填 studio 管线；下次管线重跑时需按本条来源补入，避免被覆盖丢失。
 - `eagle.mp3`（金雕）同为工作区内直接补录（未经 `studio/assets/sounds/` 管线）：源为 Wikimedia Commons `File:Golden Eagle (Aquila chrysaetos) (W1CDR0001387 BD6).ogg`（British Library 数字馆藏，CC BY-SA 4.0，25.14 s、单声道 44.1 kHz Vorbis 197 kbps）。整段为周期性鸣叫，取 6.00–10.60 s 片段（含 7 次连续哨音），200 Hz 高通 / 11 kHz 低通、afftdn 轻度降噪（nr=14）、首尾 0.12 s / 0.15 s 淡入淡出，转单声道 44.1 kHz、192 kbps MP3；成品 4.62 s、-15.8 LUFS、真峰 -2.0 dBFS。
+- 第 1 批高地物种 5 条（`takin` / `snowleopard` / `cloudedleopard` / `brownbear` / `jaguar`）同为工作区内直接补录，统一成品形态为 4.80 s、单声道 44.1 kHz、192 kbps MP3，首尾 0.12 s / 0.15 s 淡入淡出；处理链为 `highpass` 去隆隆 →（可选）`afftdn` 轻度降噪 → `loudnorm` → `alimiter` → 淡入淡出，编码后再按实测响度做一次增益校正，真峰控制在 -1.3 dBFS 以内：
+  - `brownbear.mp3`：源为 Wikimedia Commons `File:Yellowstone sound library - Grizzly Bears Roar - 001.mp3`（NPS & MSU Acoustic Atlas，Public domain，10.57 s、48 kHz 立体声），取 2.60–7.40 s 片段（两只灰熊在野牛尸体旁相互低吼），60 Hz 高通、不做降噪；成品 -17.1 LUFS、真峰 -1.3 dBFS。
+  - `jaguar.mp3`：源为 iNaturalist 观测 229182043 的原始录音（M4A 48 kHz 立体声，11.52 s，作者记录为雄性美洲豹踱步并发出低沉咕哝），取 4.00–8.80 s 片段，60 Hz 高通、afftdn 轻度降噪（nr=10）；成品 -16.2 LUFS、真峰 -3.3 dBFS。同批 CC BY 素材（观测 213325578 / 146129830）实测 400 Hz 以下仅 -61 ~ -77 dBFS、被高频环境声淹没，故改用本条。
+  - `takin.mp3`：源为 iNaturalist 观测 101156145 的原始录音（M4A 单声道 8 kHz，16.58 s，属手机语音备忘录级带宽，可用频带上限 4 kHz），取 11.60–16.40 s 片段（该段低频与中频能量均高于全段均值，是整条录音最集中的发声区间），80 Hz 高通、afftdn 降噪（nr=10）；成品 -16.3 LUFS、真峰 -2.3 dBFS。该条是全目录带宽最窄的一条，音色偏「电话音」，属源素材限制。
+  - `snowleopard.mp3`：源为 iNaturalist 观测 200977135 的原始录音（M4A 44.1 kHz 立体声，38.43 s，作者记录为「愤怒的大型雄性」），取 0.00–4.80 s 片段，60 Hz 高通、afftdn 降噪（nr=10）；成品 -18.1 LUFS、真峰 -1.3 dBFS。**质量提示**：该录音整体为持续低频信号（400 Hz 以下在 30 s 内仅平滑上升约 4 dB，缺少离散事件结构），31.5–38.4 s 另有一个 -0.5 dBFS 的强瞬态（疑为风噪或触碰麦克风），故取起始段避开瞬态；响度低于全目录 -16 LUFS 目标，属源素材信噪比限制。
+  - `cloudedleopard.mp3`：源为 iNaturalist 观测 387570836 的原始录音（WAV 44.1 kHz 单声道 32 bit float，13.61 s，与 `leopard.mp3` 同一观察、取不同片段），取 0.30–5.10 s 片段（该段 400 Hz 以下峰值为 -39.5 dBFS，高出全段均值约 9 dB），70 Hz 高通、afftdn 降噪（nr=12）；成品 -16.3 LUFS、真峰 -2.4 dBFS。
+- 上述 5 条的 `manifest.json` 登记（含 `substitute` 字段）同样尚未回填 studio 管线；下次管线重跑时需按本条来源补入，避免被覆盖丢失。
 
 ## 近似种说明
 
@@ -88,6 +100,7 @@
 - **鸳鸯**：鸳鸯（Aix galericulata）无可用录音，改用同属近缘种；实际录音对象：Aix sponsa（林鸳鸯）。
 - **麋鹿**：麋鹿（Elaphurus davidianus）无可用公开叫声录音，改用同亚科近缘种；实际录音对象：Cervus elaphus（马鹿）。
 - **红大袋鼠**：红大袋鼠（Osphranter rufus）在 Commons 无任何叫声录音、iNaturalist 无任何带录音的观测，改用同亚科近缘种；实际录音对象：Macropus giganteus（东部灰袋鼠）。
+- **云豹**：云豹（Neofelis nebulosa）在 iNaturalist 全站 0 条带录音观测、Commons 无任何叫声录音，改用同亚科（豹亚科 Pantherinae）近缘种；实际录音对象：Panthera pardus（金钱豹，与 `leopard.mp3` 同一观察 387570836 的不同片段）。
 
 ## 尚未收录的物种
 
