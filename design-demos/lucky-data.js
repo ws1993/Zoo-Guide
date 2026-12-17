@@ -676,7 +676,43 @@
       pattern: 'spot', palette: ['#C98A36', '#2E2B26', '#B35B2E'], traits: ['会游泳', '花纹高手', '爱爬树'],
       tag: '雨林游泳大猫', intro: '脑袋宽大、身躯格外结实，金黄皮毛上的大圆斑中间还点缀着一两颗小黑点。',
       fact: '它是猫科里咬合力最强的猛将，而且一点也不怕水，最爱潜进雨林河里抓鱼和游泳！',
-      luckyTip: '美洲豹和金钱豹长得像双胞胎，怎样一眼分清它们？点开看看圆斑里的小黑点！' }
+      luckyTip: '美洲豹和金钱豹长得像双胞胎，怎样一眼分清它们？点开看看圆斑里的小黑点！' },
+
+    /* 扩充第 2 批：狼谷 + 灵长 */
+    { id: 'arcticfox', name: '北极狐', en: 'Arctic Fox', zone: 'wolf', cls: '哺乳纲', order: '食肉目', family: '犬科',
+      habitat: '北极苔原与雪地', status: '自然常见', dietType: '杂食', food: '旅鼠、海鸟、浆果', active: '晨昏', heightCm: 55, sizeLabel: '体长约 55 厘米（尾长约 30 厘米）',
+      pattern: 'mane', palette: ['#8B9EAE', '#2E2B26', '#A89684'], traits: ['大尾巴', '雪地变装', '奔跑健将'],
+      tag: '雪地毛球小狐', intro: '冬天披着一身雪白厚绒毛，夏天换成灰褐色短衣，拖着一条蓬松得像毛线团的大尾巴。',
+      fact: '它的脚底也长满厚厚的绒毛，就像自带防滑雪地靴，踩在零下几十度的冰面上也不会冻脚！',
+      luckyTip: '北极狐一年会换两套不同颜色的衣服来藏身，点开看看它冬天和夏天分别穿什么颜色！' },
+
+    { id: 'fennecfox', name: '耳廓狐', en: 'Fennec Fox', zone: 'wolf', cls: '哺乳纲', order: '食肉目', family: '犬科',
+      habitat: '北非沙漠与沙丘', status: '自然常见', dietType: '杂食', food: '昆虫、小型蜥蜴、沙漠果子', active: '夜行', heightCm: 35, sizeLabel: '体长约 35 厘米（耳长可达 15 厘米）',
+      pattern: 'paw', palette: ['#CFA363', '#2E2B26', '#9C8770'], traits: ['大耳朵', '夜行侠', '大尾巴'],
+      tag: '沙漠大耳精灵', intro: '世界上个头最小的狐狸，偏偏顶着一对快赶上身子一半长的大耳朵，像两把可爱小雷达。',
+      fact: '它的大耳朵不只能听见沙子底下小虫爬动的细微声音，还能像小扇子一样帮身体散掉沙漠的热气！',
+      luckyTip: '猜猜耳廓狐的大耳朵除了听声音还有什么妙用？点开卡片揭晓沙漠降温小秘密！' },
+
+    { id: 'porcupine', name: '豪猪', en: 'Crested Porcupine', zone: 'wolf', cls: '哺乳纲', order: '啮齿目', family: '豪猪科',
+      habitat: '干燥丘陵与灌木岩地', status: '自然常见', dietType: '草食', food: '树根、树皮、块茎、野果', active: '夜行', heightCm: 75, sizeLabel: '体长约 75 厘米',
+      pattern: 'stripe', palette: ['#8C7B6B', '#2E2B26', '#C9A35E'], traits: ['黑白花纹', '夜行侠', '自带棘刺'],
+      tag: '沙沙长刺卫士', intro: '背上披着一排排黑白相间的细长棘刺，走起路来尾巴上的空心刺还会发出沙沙响声。',
+      fact: '豪猪其实并不会把刺像飞镖一样发射出去，遇到危险时会把刺全部竖起并倒退着吓退对手！',
+      luckyTip: '很多人都以为豪猪会把长刺射出来，真相真的是这样吗？点开卡片找找答案！' },
+
+    { id: 'mandrill', name: '山魈', en: 'Mandrill', zone: 'primate', cls: '哺乳纲', order: '灵长目', family: '猴科',
+      habitat: '非洲热带雨林林下', status: '易危保护', dietType: '杂食', food: '水果、嫩叶、种子、昆虫', active: '昼行', heightCm: 80, sizeLabel: '体长约 80 厘米',
+      pattern: 'stripe', palette: ['#C25238', '#5E7A4B', '#2E2B26'], traits: ['彩色脸谱', '爱爬树', '群居'],
+      tag: '彩绘大脸猴王', intro: '脸上像画了鲜艳的蓝红两色彩绘，配着通红的长鼻子，是猴科家族里个头最大的一位。',
+      fact: '山魈脸上的颜色越鲜艳，往往说明它在猴群里越威风，开心或激动时颜色还会变得更亮呢！',
+      luckyTip: '山魈脸上天然自带蓝红彩绘面具，点开看看它为什么被叫做猴科里的大个子！' },
+
+    { id: 'baboon', name: '阿拉伯狒狒', en: 'Hamadryas Baboon', zone: 'primate', cls: '哺乳纲', order: '灵长目', family: '猴科',
+      habitat: '干旱高原与岩石峭壁', status: '自然常见', dietType: '杂食', food: '草籽、树根、野果、昆虫', active: '昼行', heightCm: 75, sizeLabel: '体长约 75 厘米',
+      pattern: 'mane', palette: ['#B86B58', '#C9A462', '#2E2B26'], traits: ['银白披风', '群居', '爱爬岩壁'],
+      tag: '银毛斗篷首领', intro: '公狒狒肩背披着一圈蓬松的银白色长毛，远看像穿着帅气斗篷，脸蛋却是粉红色的。',
+      fact: '晚上它们会成群结队爬上陡峭的悬崖岩壁睡觉，这样地上爱偷袭的大猛兽就爬不上来啦！',
+      luckyTip: '阿拉伯狒狒晚上不睡树上也不睡地上，猜猜它把卧室选在哪里？点开卡片看看！' }
   ];
 
   /* 计算卡片装帧主题（按动物纲与生态特征自动分化 4 种样式） */
