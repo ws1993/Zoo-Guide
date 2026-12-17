@@ -10,6 +10,8 @@
 export const ANIMAL_ART: Readonly<Record<string, string>> = {
   "alligator": "/assets/animals/alligator.jpg?v=d9130c4e",
   "alpaca": "/assets/animals/alpaca.jpg?v=85e1b040",
+  "arcticfox": "/assets/animals/arcticfox.jpg?v=5c4661d0",
+  "baboon": "/assets/animals/baboon.jpg?v=649e1ebd",
   "badger": "/assets/animals/badger.jpg?v=ea1b3f5c",
   "blackbear": "/assets/animals/blackbear.jpg?v=0ac71add",
   "blackswan": "/assets/animals/blackswan.jpg?v=77d5359b",
@@ -26,6 +28,7 @@ export const ANIMAL_ART: Readonly<Record<string, string>> = {
   "eagle": "/assets/animals/eagle.jpg?v=1ba55585",
   "elephant": "/assets/animals/elephant.jpg?v=5bc9a5d3",
   "emu": "/assets/animals/emu.jpg?v=168763c8",
+  "fennecfox": "/assets/animals/fennecfox.jpg?v=8c699ae2",
   "flamingo": "/assets/animals/flamingo.jpg?v=0e761ba9",
   "fox": "/assets/animals/fox.jpg?v=1525ca64",
   "gibbon": "/assets/animals/gibbon.jpg?v=b58846ba",
@@ -47,6 +50,7 @@ export const ANIMAL_ART: Readonly<Record<string, string>> = {
   "macaque": "/assets/animals/macaque.jpg?v=66e440f7",
   "macaw": "/assets/animals/macaw.jpg?v=77d0b848",
   "mandarinduck": "/assets/animals/mandarinduck.jpg?v=ceae14d5",
+  "mandrill": "/assets/animals/mandrill.jpg?v=51ee8a05",
   "meerkat": "/assets/animals/meerkat.jpg?v=9de346ca",
   "mildeer": "/assets/animals/mildeer.jpg?v=4de848ae",
   "orangutan": "/assets/animals/orangutan.jpg?v=109d815b",
@@ -57,6 +61,7 @@ export const ANIMAL_ART: Readonly<Record<string, string>> = {
   "peacock": "/assets/animals/peacock.jpg?v=38423ba3",
   "pelican": "/assets/animals/pelican.jpg?v=e36ad370",
   "penguin": "/assets/animals/penguin.jpg?v=4f17f5d3",
+  "porcupine": "/assets/animals/porcupine.jpg?v=d25f9a2c",
   "python": "/assets/animals/python.jpg?v=b9f17cc9",
   "rabbit": "/assets/animals/rabbit.jpg?v=57d997ca",
   "raccoondog": "/assets/animals/raccoondog.jpg?v=c5acc37f",
@@ -82,6 +87,8 @@ export const ANIMAL_ART: Readonly<Record<string, string>> = {
 export const ANIMAL_ART_THUMBS: Readonly<Record<string, string>> = {
   "alligator": "/assets/animals/thumb/alligator-258.webp?v=b7312baa",
   "alpaca": "/assets/animals/thumb/alpaca-258.webp?v=cd2a12b0",
+  "arcticfox": "/assets/animals/thumb/arcticfox-258.webp?v=d25076f2",
+  "baboon": "/assets/animals/thumb/baboon-258.webp?v=c6233d28",
   "badger": "/assets/animals/thumb/badger-258.webp?v=cd726057",
   "blackbear": "/assets/animals/thumb/blackbear-258.webp?v=72dfa660",
   "blackswan": "/assets/animals/thumb/blackswan-258.webp?v=57aaa075",
@@ -98,6 +105,7 @@ export const ANIMAL_ART_THUMBS: Readonly<Record<string, string>> = {
   "eagle": "/assets/animals/thumb/eagle-258.webp?v=3f633074",
   "elephant": "/assets/animals/thumb/elephant-258.webp?v=272fb890",
   "emu": "/assets/animals/thumb/emu-258.webp?v=31a30709",
+  "fennecfox": "/assets/animals/thumb/fennecfox-258.webp?v=8874914b",
   "flamingo": "/assets/animals/thumb/flamingo-258.webp?v=399548f6",
   "fox": "/assets/animals/thumb/fox-258.webp?v=bc1c44b3",
   "gibbon": "/assets/animals/thumb/gibbon-258.webp?v=d7d62f5b",
@@ -119,6 +127,7 @@ export const ANIMAL_ART_THUMBS: Readonly<Record<string, string>> = {
   "macaque": "/assets/animals/thumb/macaque-258.webp?v=68584e17",
   "macaw": "/assets/animals/thumb/macaw-258.webp?v=4b313681",
   "mandarinduck": "/assets/animals/thumb/mandarinduck-258.webp?v=49c0f73b",
+  "mandrill": "/assets/animals/thumb/mandrill-258.webp?v=e7a1204a",
   "meerkat": "/assets/animals/thumb/meerkat-258.webp?v=a213b2d0",
   "mildeer": "/assets/animals/thumb/mildeer-258.webp?v=c294a568",
   "orangutan": "/assets/animals/thumb/orangutan-258.webp?v=9b332065",
@@ -129,6 +138,7 @@ export const ANIMAL_ART_THUMBS: Readonly<Record<string, string>> = {
   "peacock": "/assets/animals/thumb/peacock-258.webp?v=5bc1cb7f",
   "pelican": "/assets/animals/thumb/pelican-258.webp?v=07a3ddc2",
   "penguin": "/assets/animals/thumb/penguin-258.webp?v=c3b1f2c8",
+  "porcupine": "/assets/animals/thumb/porcupine-258.webp?v=f8b4a53d",
   "python": "/assets/animals/thumb/python-258.webp?v=d51b4c76",
   "rabbit": "/assets/animals/thumb/rabbit-258.webp?v=045ec104",
   "raccoondog": "/assets/animals/thumb/raccoondog-258.webp?v=4290bac8",
@@ -153,6 +163,8 @@ export const ANIMAL_ART_THUMBS: Readonly<Record<string, string>> = {
 /** 有叫声录音的物种（键同上）。 */
 export const ANIMAL_CALLS: Readonly<Record<string, string>> = {
   "alligator": "/assets/sounds/alligator.mp3?v=da19c61f",
+  "arcticfox": "/assets/sounds/arcticfox.mp3?v=d4eb7eb3",
+  "baboon": "/assets/sounds/baboon.mp3?v=c98d67c8",
   "badger": "/assets/sounds/badger.mp3?v=0b53bca5",
   "blackbear": "/assets/sounds/blackbear.mp3?v=8eee9682",
   "blackswan": "/assets/sounds/blackswan.mp3?v=7bf64bf2",
@@ -167,6 +179,7 @@ export const ANIMAL_CALLS: Readonly<Record<string, string>> = {
   "eagle": "/assets/sounds/eagle.mp3?v=323f2a0a",
   "elephant": "/assets/sounds/elephant.mp3?v=6ef0dfba",
   "emu": "/assets/sounds/emu.mp3?v=70c4d710",
+  "fennecfox": "/assets/sounds/fennecfox.mp3?v=03ccd1b5",
   "flamingo": "/assets/sounds/flamingo.mp3?v=904e17d8",
   "fox": "/assets/sounds/fox.mp3?v=400e91bf",
   "gibbon": "/assets/sounds/gibbon.mp3?v=f68768ae",
@@ -188,6 +201,7 @@ export const ANIMAL_CALLS: Readonly<Record<string, string>> = {
   "macaque": "/assets/sounds/macaque.mp3?v=447a7bbc",
   "macaw": "/assets/sounds/macaw.mp3?v=7a4476d8",
   "mandarinduck": "/assets/sounds/mandarinduck.mp3?v=1ff3c951",
+  "mandrill": "/assets/sounds/mandrill.mp3?v=197e78fe",
   "meerkat": "/assets/sounds/meerkat.mp3?v=2fa2dfba",
   "mildeer": "/assets/sounds/mildeer.mp3?v=a9065b76",
   "orangutan": "/assets/sounds/orangutan.mp3?v=c0262147",
@@ -197,6 +211,7 @@ export const ANIMAL_CALLS: Readonly<Record<string, string>> = {
   "peacock": "/assets/sounds/peacock.mp3?v=e78423f9",
   "pelican": "/assets/sounds/pelican.mp3?v=b142274a",
   "penguin": "/assets/sounds/penguin.mp3?v=4eeac8b8",
+  "porcupine": "/assets/sounds/porcupine.mp3?v=6e4c66c0",
   "python": "/assets/sounds/python.mp3?v=b4bec8e5",
   "rabbit": "/assets/sounds/rabbit.mp3?v=1d2cda06",
   "raccoondog": "/assets/sounds/raccoondog.mp3?v=a9c9d873",
@@ -252,6 +267,20 @@ export const MASCOT_THUMBS: Readonly<Record<string, string>> = {
 
 /** 2.5D 互动萌宠资产（目录 public/assets/pets/<animalId>/，含内容指纹版本戳）。 */
 export const ANIMAL_PETS: Readonly<Record<string, Readonly<Partial<Record<'idle' | 'happy' | 'roar' | 'cozy' | 'depth', string>>>>> = {
+  "arcticfox": {
+    "idle": "/assets/pets/arcticfox/idle.jpg?v=124d5bd3",
+    "happy": "/assets/pets/arcticfox/happy.jpg?v=ea8f7bab",
+    "roar": "/assets/pets/arcticfox/roar.jpg?v=0907288d",
+    "cozy": "/assets/pets/arcticfox/cozy.jpg?v=a37d89f4",
+    "depth": "/assets/pets/arcticfox/depth.png?v=b0ac5737"
+  },
+  "baboon": {
+    "idle": "/assets/pets/baboon/idle.jpg?v=b89a49a9",
+    "happy": "/assets/pets/baboon/happy.jpg?v=e3ca4404",
+    "roar": "/assets/pets/baboon/roar.jpg?v=bc7dc88a",
+    "cozy": "/assets/pets/baboon/cozy.jpg?v=e1e9b082",
+    "depth": "/assets/pets/baboon/depth.png?v=c6a0ba75"
+  },
   "blackbear": {
     "idle": "/assets/pets/blackbear/idle.jpg?v=61929f93",
     "happy": "/assets/pets/blackbear/happy.jpg?v=0b7474cc",
@@ -301,6 +330,13 @@ export const ANIMAL_PETS: Readonly<Record<string, Readonly<Partial<Record<'idle'
     "cozy": "/assets/pets/elephant/cozy.jpg?v=0c01cf26",
     "depth": "/assets/pets/elephant/depth.png?v=ce35da1d"
   },
+  "fennecfox": {
+    "idle": "/assets/pets/fennecfox/idle.jpg?v=48654640",
+    "happy": "/assets/pets/fennecfox/happy.jpg?v=f0066119",
+    "roar": "/assets/pets/fennecfox/roar.jpg?v=0e1e01fd",
+    "cozy": "/assets/pets/fennecfox/cozy.jpg?v=f09beacb",
+    "depth": "/assets/pets/fennecfox/depth.png?v=95948fca"
+  },
   "giraffe": {
     "idle": "/assets/pets/giraffe/idle.jpg?v=688c6b41",
     "happy": "/assets/pets/giraffe/happy.jpg?v=9bc40f8f",
@@ -341,6 +377,13 @@ export const ANIMAL_PETS: Readonly<Record<string, Readonly<Partial<Record<'idle'
     "cozy": "/assets/pets/macaw/cozy.jpg?v=6ff164c8",
     "depth": "/assets/pets/macaw/depth.png?v=639befaa"
   },
+  "mandrill": {
+    "idle": "/assets/pets/mandrill/idle.jpg?v=33689407",
+    "happy": "/assets/pets/mandrill/happy.jpg?v=2679c6d2",
+    "roar": "/assets/pets/mandrill/roar.jpg?v=b7145575",
+    "cozy": "/assets/pets/mandrill/cozy.jpg?v=22b4b592",
+    "depth": "/assets/pets/mandrill/depth.png?v=9b0fe22a"
+  },
   "panda": {
     "happy": "/assets/pets/panda/happy.jpg?v=1ab05089",
     "roar": "/assets/pets/panda/roar.jpg?v=814039ec",
@@ -353,6 +396,13 @@ export const ANIMAL_PETS: Readonly<Record<string, Readonly<Partial<Record<'idle'
     "roar": "/assets/pets/peacock/roar.jpg?v=6e2f5295",
     "cozy": "/assets/pets/peacock/cozy.jpg?v=b0672d44",
     "depth": "/assets/pets/peacock/depth.png?v=85c00b5f"
+  },
+  "porcupine": {
+    "idle": "/assets/pets/porcupine/idle.jpg?v=f48e8784",
+    "happy": "/assets/pets/porcupine/happy.jpg?v=4a9bf9b1",
+    "roar": "/assets/pets/porcupine/roar.jpg?v=1cc53068",
+    "cozy": "/assets/pets/porcupine/cozy.jpg?v=2709b9f1",
+    "depth": "/assets/pets/porcupine/depth.png?v=de1e54a6"
   },
   "redpanda": {
     "idle": "/assets/pets/redpanda/idle.jpg?v=17c1eabf",
@@ -403,6 +453,8 @@ export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<
   "name": {
     "alligator": "/assets/tts/name/alligator.mp3?v=d12bcb9b",
     "alpaca": "/assets/tts/name/alpaca.mp3?v=4e20fc4d",
+    "arcticfox": "/assets/tts/name/arcticfox.mp3?v=130ab154",
+    "baboon": "/assets/tts/name/baboon.mp3?v=213c0bb8",
     "badger": "/assets/tts/name/badger.mp3?v=3e75764e",
     "blackbear": "/assets/tts/name/blackbear.mp3?v=6e6a2392",
     "blackswan": "/assets/tts/name/blackswan.mp3?v=597c6abd",
@@ -419,6 +471,7 @@ export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<
     "eagle": "/assets/tts/name/eagle.mp3?v=50202c80",
     "elephant": "/assets/tts/name/elephant.mp3?v=d84cb70e",
     "emu": "/assets/tts/name/emu.mp3?v=c519fa1e",
+    "fennecfox": "/assets/tts/name/fennecfox.mp3?v=0f7f99f1",
     "flamingo": "/assets/tts/name/flamingo.mp3?v=18165998",
     "fox": "/assets/tts/name/fox.mp3?v=e8b28723",
     "gibbon": "/assets/tts/name/gibbon.mp3?v=0fa8c7fa",
@@ -440,6 +493,7 @@ export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<
     "macaque": "/assets/tts/name/macaque.mp3?v=9b65b208",
     "macaw": "/assets/tts/name/macaw.mp3?v=510a524d",
     "mandarinduck": "/assets/tts/name/mandarinduck.mp3?v=95c19dc6",
+    "mandrill": "/assets/tts/name/mandrill.mp3?v=b36e3437",
     "meerkat": "/assets/tts/name/meerkat.mp3?v=14c7a53f",
     "mildeer": "/assets/tts/name/mildeer.mp3?v=7bb5b612",
     "orangutan": "/assets/tts/name/orangutan.mp3?v=184bb70b",
@@ -450,6 +504,7 @@ export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<
     "peacock": "/assets/tts/name/peacock.mp3?v=a2b63bec",
     "pelican": "/assets/tts/name/pelican.mp3?v=6f6e8b82",
     "penguin": "/assets/tts/name/penguin.mp3?v=cf6d753c",
+    "porcupine": "/assets/tts/name/porcupine.mp3?v=b12d3f18",
     "python": "/assets/tts/name/python.mp3?v=4b5fdb7d",
     "rabbit": "/assets/tts/name/rabbit.mp3?v=912a094e",
     "raccoondog": "/assets/tts/name/raccoondog.mp3?v=788923ea",
@@ -473,6 +528,8 @@ export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<
   "curious": {
     "alligator": "/assets/tts/curious/alligator.mp3?v=fb885903",
     "alpaca": "/assets/tts/curious/alpaca.mp3?v=6f6712f2",
+    "arcticfox": "/assets/tts/curious/arcticfox.mp3?v=0866426c",
+    "baboon": "/assets/tts/curious/baboon.mp3?v=20025075",
     "badger": "/assets/tts/curious/badger.mp3?v=b38a718c",
     "blackbear": "/assets/tts/curious/blackbear.mp3?v=65dc2fff",
     "blackswan": "/assets/tts/curious/blackswan.mp3?v=a38d91b0",
@@ -489,6 +546,7 @@ export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<
     "eagle": "/assets/tts/curious/eagle.mp3?v=1134ad55",
     "elephant": "/assets/tts/curious/elephant.mp3?v=9319ceeb",
     "emu": "/assets/tts/curious/emu.mp3?v=952c70b6",
+    "fennecfox": "/assets/tts/curious/fennecfox.mp3?v=75eee242",
     "flamingo": "/assets/tts/curious/flamingo.mp3?v=1fe8e965",
     "fox": "/assets/tts/curious/fox.mp3?v=269815ab",
     "gibbon": "/assets/tts/curious/gibbon.mp3?v=681cf7f3",
@@ -510,6 +568,7 @@ export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<
     "macaque": "/assets/tts/curious/macaque.mp3?v=5b29b3ef",
     "macaw": "/assets/tts/curious/macaw.mp3?v=c7073fda",
     "mandarinduck": "/assets/tts/curious/mandarinduck.mp3?v=35459313",
+    "mandrill": "/assets/tts/curious/mandrill.mp3?v=5f9a6888",
     "meerkat": "/assets/tts/curious/meerkat.mp3?v=a038da13",
     "mildeer": "/assets/tts/curious/mildeer.mp3?v=2060faba",
     "orangutan": "/assets/tts/curious/orangutan.mp3?v=755b34b9",
@@ -520,6 +579,7 @@ export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<
     "peacock": "/assets/tts/curious/peacock.mp3?v=5a73afbf",
     "pelican": "/assets/tts/curious/pelican.mp3?v=498c919a",
     "penguin": "/assets/tts/curious/penguin.mp3?v=4af2f182",
+    "porcupine": "/assets/tts/curious/porcupine.mp3?v=420d36c1",
     "python": "/assets/tts/curious/python.mp3?v=63952c23",
     "rabbit": "/assets/tts/curious/rabbit.mp3?v=5cb46efb",
     "raccoondog": "/assets/tts/curious/raccoondog.mp3?v=ae937e87",
@@ -543,6 +603,8 @@ export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<
   "scout": {
     "alligator": "/assets/tts/scout/alligator.mp3?v=5eb3ec43",
     "alpaca": "/assets/tts/scout/alpaca.mp3?v=47c0834b",
+    "arcticfox": "/assets/tts/scout/arcticfox.mp3?v=9b61f5c6",
+    "baboon": "/assets/tts/scout/baboon.mp3?v=f1f14d6c",
     "badger": "/assets/tts/scout/badger.mp3?v=2f2ae493",
     "blackbear": "/assets/tts/scout/blackbear.mp3?v=f0211bd0",
     "blackswan": "/assets/tts/scout/blackswan.mp3?v=773ccddc",
@@ -559,6 +621,7 @@ export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<
     "eagle": "/assets/tts/scout/eagle.mp3?v=a8986405",
     "elephant": "/assets/tts/scout/elephant.mp3?v=bb6d341e",
     "emu": "/assets/tts/scout/emu.mp3?v=a075fa11",
+    "fennecfox": "/assets/tts/scout/fennecfox.mp3?v=08f0541e",
     "flamingo": "/assets/tts/scout/flamingo.mp3?v=701ef17d",
     "fox": "/assets/tts/scout/fox.mp3?v=5f3518f5",
     "gibbon": "/assets/tts/scout/gibbon.mp3?v=23ebd73c",
@@ -580,6 +643,7 @@ export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<
     "macaque": "/assets/tts/scout/macaque.mp3?v=0d49fd7f",
     "macaw": "/assets/tts/scout/macaw.mp3?v=d24c0be1",
     "mandarinduck": "/assets/tts/scout/mandarinduck.mp3?v=da4fd9de",
+    "mandrill": "/assets/tts/scout/mandrill.mp3?v=0bee03ee",
     "meerkat": "/assets/tts/scout/meerkat.mp3?v=cbf444ac",
     "mildeer": "/assets/tts/scout/mildeer.mp3?v=9c155388",
     "orangutan": "/assets/tts/scout/orangutan.mp3?v=bd70eef5",
@@ -590,6 +654,7 @@ export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<
     "peacock": "/assets/tts/scout/peacock.mp3?v=f0ea9c1c",
     "pelican": "/assets/tts/scout/pelican.mp3?v=73ace0e8",
     "penguin": "/assets/tts/scout/penguin.mp3?v=a7360f78",
+    "porcupine": "/assets/tts/scout/porcupine.mp3?v=2a4f8378",
     "python": "/assets/tts/scout/python.mp3?v=8220a62f",
     "rabbit": "/assets/tts/scout/rabbit.mp3?v=66fbbd92",
     "raccoondog": "/assets/tts/scout/raccoondog.mp3?v=3a493d81",
@@ -614,11 +679,11 @@ export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<
 
 /** 资源统计，用于构建日志与测试断言。 */
 export const ASSET_STATS = {
-  art: 68,
-  calls: 62,
+  art: 73,
+  calls: 67,
   mascot: 13,
-  pets: 19,
-  tts: 204,
-  thumbs: 68,
+  pets: 24,
+  tts: 219,
+  thumbs: 73,
   mascotThumbs: 13,
 } as const;

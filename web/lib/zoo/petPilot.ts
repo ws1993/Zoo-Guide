@@ -1590,6 +1590,386 @@ export const JAGUAR_PET_SPEC: InteractivePetSpec = Object.freeze({
   resolveHitZone: resolveJaguarHitZone,
 });
 
+const ARCTICFOX_REACTIONS: Readonly<Record<TigerHitZoneId, TigerReaction>> = {
+  head: {
+    zone: 'head',
+    label: '摸雪白圆头',
+    expression: 'happy',
+    bubble: '嘿嘿好暖和～我冬天穿雪白厚绒衣，夏天会换成灰褐色短外套哦！',
+    particles: ['❄️', '💛', '✨'],
+    holdMs: 2600,
+  },
+  snout: {
+    zone: 'snout',
+    label: '点小黑鼻',
+    expression: 'roar',
+    bubble: '嗷呜～别看我像团小雪球，我在北极苔原跑起来可灵活啦！',
+    particles: ['🎵', '❄️', '✨'],
+    playCall: true,
+    holdMs: 2400,
+  },
+  belly: {
+    zone: 'belly',
+    label: '揉毛绒肚皮',
+    expression: 'happy',
+    bubble: '嘻嘻好痒～我一身厚绒毛超级保暖，零下几十度也不怕发抖！',
+    particles: ['🤍', '✨', '❄️'],
+    holdMs: 2600,
+  },
+  tail: {
+    zone: 'tail',
+    label: '捏毛线大尾',
+    expression: 'cozy',
+    bubble: '这条像毛线团一样蓬松的大尾巴，天冷打盹时能盖住鼻子当小被子～',
+    particles: ['💤', '❄️', '✨'],
+    holdMs: 2600,
+  },
+  paw: {
+    zone: 'paw',
+    label: '拍雪地小爪',
+    expression: 'happy',
+    bubble: '啪！击个掌～我的脚底也长满厚绒毛，就像自带防滑雪地靴呢！',
+    particles: ['🐾', '❄️', '💛'],
+    holdMs: 2600,
+  },
+};
+
+function resolveArcticfoxHitZone(nx: number, ny: number): TigerHitZoneId {
+  if (nx > 0.56 && ny > 0.64 && ny <= 0.92) return 'tail';
+  if (ny > 0.76) return 'paw';
+  if (nx > 0.40 && nx < 0.60 && ny > 0.44 && ny <= 0.58) return 'snout';
+  if (ny > 0.58) return 'belly';
+  return 'head';
+}
+
+export const ARCTICFOX_PET_SPEC: InteractivePetSpec = Object.freeze({
+  animalId: 'arcticfox',
+  name: '北极狐',
+  bgColor: '#EEF2F4',
+  callStatusLabel: '北极狐发声中',
+  moodLabels: {
+    idle: '雪球待机',
+    happy: '摸头眯笑',
+    roar: '雪地轻唤',
+    cozy: '盖尾打盹',
+  },
+  shortMoodLabels: {
+    idle: '乖巧',
+    happy: '眯笑',
+    roar: '轻唤',
+    cozy: '打盹',
+  },
+  assets: resolvePetAssets('arcticfox'),
+  defaultBubble: '摸摸雪白圆头、点点小黑鼻、捏捏毛线大尾或拍拍雪地小爪试试～',
+  modalDefaultBubble: '摸摸圆头、捏捏蓬松大尾巴或拍拍雪地靴小爪，点右边语音我还会开口哦！',
+  reactions: ARCTICFOX_REACTIONS,
+  resolveHitZone: resolveArcticfoxHitZone,
+});
+
+const FENNECFOX_REACTIONS: Readonly<Record<TigerHitZoneId, TigerReaction>> = {
+  head: {
+    zone: 'head',
+    label: '摸超大雷达耳',
+    expression: 'happy',
+    bubble: '嘻嘻～我的大耳朵不只能听见沙子底下的小虫，还能当小扇子帮身体散热呢！',
+    particles: ['✨', '💛', '👂'],
+    holdMs: 2600,
+  },
+  snout: {
+    zone: 'snout',
+    label: '点娇小鼻头',
+    expression: 'roar',
+    bubble: '嘤嘤～我是世界上个头最小的狐狸，可是耳朵快赶上身子一半长啦！',
+    particles: ['🎵', '✨', '⭐'],
+    playCall: true,
+    holdMs: 2400,
+  },
+  belly: {
+    zone: 'belly',
+    label: '挠奶白胸毛',
+    expression: 'happy',
+    bubble: '好痒呀～白天沙漠太晒我会钻进凉快沙洞里，等太阳落山再出来玩！',
+    particles: ['🧡', '✨', '🌟'],
+    holdMs: 2600,
+  },
+  tail: {
+    zone: 'tail',
+    label: '逗沙漠蓬松尾',
+    expression: 'cozy',
+    bubble: '晚上沙漠变凉的时候，把毛茸茸的大尾巴卷过来暖呼呼地打个盹～',
+    particles: ['💤', '⭐', '✨'],
+    holdMs: 2500,
+  },
+  paw: {
+    zone: 'paw',
+    label: '击小小沙地掌',
+    expression: 'happy',
+    bubble: '啪！击个掌～我的小爪底也有隔热软毛，踩在热热的沙丘上不怕烫脚！',
+    particles: ['🐾', '✨', '💛'],
+    holdMs: 2600,
+  },
+};
+
+function resolveFennecfoxHitZone(nx: number, ny: number): TigerHitZoneId {
+  if (nx > 0.62 && ny > 0.68 && ny <= 0.92) return 'tail';
+  if (ny > 0.78) return 'paw';
+  if (nx > 0.41 && nx < 0.59 && ny > 0.48 && ny <= 0.62) return 'snout';
+  if (ny > 0.62) return 'belly';
+  return 'head';
+}
+
+export const FENNECFOX_PET_SPEC: InteractivePetSpec = Object.freeze({
+  animalId: 'fennecfox',
+  name: '耳廓狐',
+  bgColor: '#EEF2F4',
+  callStatusLabel: '耳廓狐发声中',
+  moodLabels: {
+    idle: '竖耳待机',
+    happy: '摸耳眯笑',
+    roar: '沙漠小声',
+    cozy: '沙洞打盹',
+  },
+  shortMoodLabels: {
+    idle: '竖耳',
+    happy: '眯笑',
+    roar: '轻唤',
+    cozy: '打盹',
+  },
+  assets: resolvePetAssets('fennecfox'),
+  defaultBubble: '摸摸超大雷达耳、点点娇小鼻头、逗逗蓬松尾或击击沙地掌试试～',
+  modalDefaultBubble: '摸摸我的大雷达耳或点点小鼻头，点右边语音我还会跟着开口哦！',
+  reactions: FENNECFOX_REACTIONS,
+  resolveHitZone: resolveFennecfoxHitZone,
+});
+
+const PORCUPINE_REACTIONS: Readonly<Record<TigerHitZoneId, TigerReaction>> = {
+  head: {
+    zone: 'head',
+    label: '摸小圆耳',
+    expression: 'happy',
+    bubble: '嘿嘿～轻轻摸我的小脑袋不怕扎手，我对温柔的小朋友可友好啦！',
+    particles: ['💛', '✨', '🌟'],
+    holdMs: 2600,
+  },
+  snout: {
+    zone: 'snout',
+    label: '点圆钝鼻头',
+    expression: 'roar',
+    bubble: '呼哧呼哧～天黑了我最爱去灌木林里找香香的树根、块茎和野果吃！',
+    particles: ['🎵', '✨', '🌰'],
+    playCall: true,
+    holdMs: 2400,
+  },
+  belly: {
+    zone: 'belly',
+    label: '揉软软肚皮',
+    expression: 'happy',
+    bubble: '嘻嘻好痒～我背上虽然长满黑白棘刺，肚皮和小爪子可是软乎乎的哦！',
+    particles: ['🧡', '✨', '💛'],
+    holdMs: 2600,
+  },
+  tail: {
+    zone: 'tail',
+    label: '轻触黑白长刺',
+    expression: 'roar',
+    bubble: '沙沙沙！我可不会把刺像飞镖一样射出去哦，只是竖起长刺摇尾巴吓退大坏蛋！',
+    particles: ['⚡', '⭐', '✨'],
+    holdMs: 2600,
+  },
+  paw: {
+    zone: 'paw',
+    label: '拍肉垫脚掌',
+    expression: 'cozy',
+    bubble: '啪！击个掌～白天我就缩在凉爽的岩洞里舒舒服服打盹，晚上再出来巡逻～',
+    particles: ['🐾', '💤', '✨'],
+    holdMs: 2500,
+  },
+};
+
+function resolvePorcupineHitZone(nx: number, ny: number): TigerHitZoneId {
+  if ((nx < 0.28 || nx > 0.72) && ny > 0.22 && ny <= 0.80) return 'tail';
+  if (ny > 0.76) return 'paw';
+  if (nx > 0.40 && nx < 0.60 && ny > 0.46 && ny <= 0.60) return 'snout';
+  if (ny > 0.60) return 'belly';
+  return 'head';
+}
+
+export const PORCUPINE_PET_SPEC: InteractivePetSpec = Object.freeze({
+  animalId: 'porcupine',
+  name: '豪猪',
+  bgColor: '#EEF2F4',
+  callStatusLabel: '豪猪发声中',
+  moodLabels: {
+    idle: '乖巧待机',
+    happy: '摸头眯笑',
+    roar: '沙沙亮刺',
+    cozy: '岩洞打盹',
+  },
+  shortMoodLabels: {
+    idle: '乖巧',
+    happy: '眯笑',
+    roar: '亮刺',
+    cozy: '打盹',
+  },
+  assets: resolvePetAssets('porcupine'),
+  defaultBubble: '摸摸小圆耳、点点圆鼻头、轻触黑白长刺或拍拍肉垫脚掌试试～',
+  modalDefaultBubble: '摸摸小圆耳或轻触黑白长刺听听小秘密，点右边语音我还会跟着开口哦！',
+  reactions: PORCUPINE_REACTIONS,
+  resolveHitZone: resolvePorcupineHitZone,
+});
+
+const MANDRILL_REACTIONS: Readonly<Record<TigerHitZoneId, TigerReaction>> = {
+  head: {
+    zone: 'head',
+    label: '摸酷酷头冠',
+    expression: 'happy',
+    bubble: '嘿嘿～我是猴科家族里个头最大的一位，威风又爱热闹，最喜欢和大家一起逛雨林！',
+    particles: ['👑', '💛', '✨'],
+    holdMs: 2600,
+  },
+  snout: {
+    zone: 'snout',
+    label: '点红蓝彩绘鼻',
+    expression: 'roar',
+    bubble: '哇呜——！我脸上的红蓝彩绘越鲜亮就越神气，开心激动时颜色还会更亮呢！',
+    particles: ['🎨', '🎵', '✨'],
+    playCall: true,
+    holdMs: 2500,
+  },
+  belly: {
+    zone: 'belly',
+    label: '拍结实小肚皮',
+    expression: 'happy',
+    bubble: '哈哈吃饱啦～甜甜的热带水果、嫩叶和种子我都爱吃，两腮还能暂存小零食！',
+    particles: ['🍌', '🧡', '✨'],
+    holdMs: 2600,
+  },
+  tail: {
+    zone: 'tail',
+    label: '撸金黄大颊髯',
+    expression: 'cozy',
+    bubble: '顺顺这圈金黄大胡子好舒服～在雨林树影里打个小盹最惬意啦～',
+    particles: ['✨', '💤', '🌿'],
+    holdMs: 2500,
+  },
+  paw: {
+    zone: 'paw',
+    label: '拍灵巧猴脚掌',
+    expression: 'happy',
+    bubble: '啪！击个掌～我白天在雨林地面找吃的，天黑也能稳稳爬上高树休息哦！',
+    particles: ['🐾', '🌿', '💛'],
+    holdMs: 2600,
+  },
+};
+
+function resolveMandrillHitZone(nx: number, ny: number): TigerHitZoneId {
+  if ((nx < 0.30 || nx > 0.70) && ny > 0.38 && ny <= 0.66) return 'tail';
+  if (ny > 0.76) return 'paw';
+  if (nx > 0.38 && nx < 0.62 && ny > 0.38 && ny <= 0.56) return 'snout';
+  if (ny > 0.62) return 'belly';
+  return 'head';
+}
+
+export const MANDRILL_PET_SPEC: InteractivePetSpec = Object.freeze({
+  animalId: 'mandrill',
+  name: '山魈',
+  bgColor: '#F2EFF9',
+  callStatusLabel: '山魈发声中',
+  moodLabels: {
+    idle: '威风待机',
+    happy: '彩脸眯笑',
+    roar: '雨林呼喊',
+    cozy: '林荫打盹',
+  },
+  shortMoodLabels: {
+    idle: '威风',
+    happy: '眯笑',
+    roar: '呼喊',
+    cozy: '打盹',
+  },
+  assets: resolvePetAssets('mandrill'),
+  defaultBubble: '摸摸酷酷头冠、点点红蓝彩绘鼻、撸撸金黄大颊髯或拍拍猴脚掌试试～',
+  modalDefaultBubble: '点点我的红蓝彩绘鼻或撸撸金黄颊髯，点右边语音我还会跟着开口哦！',
+  reactions: MANDRILL_REACTIONS,
+  resolveHitZone: resolveMandrillHitZone,
+});
+
+const BABOON_REACTIONS: Readonly<Record<TigerHitZoneId, TigerReaction>> = {
+  head: {
+    zone: 'head',
+    label: '摸银白毛茸头',
+    expression: 'happy',
+    bubble: '嘿嘿好舒服～公阿拉伯狒狒长大了会披上一身银白色长毛，像不像帅气小斗篷？',
+    particles: ['✨', '💛', '🌟'],
+    holdMs: 2600,
+  },
+  snout: {
+    zone: 'snout',
+    label: '点粉红小鼻头',
+    expression: 'roar',
+    bubble: '哇啊——！我是高原岩石上的大家庭首领，每天带伙伴们一起找草籽和野果！',
+    particles: ['🎵', '✨', '🌸'],
+    playCall: true,
+    holdMs: 2400,
+  },
+  belly: {
+    zone: 'belly',
+    label: '摸银毛小斗篷',
+    expression: 'happy',
+    bubble: '嘻嘻～这件银白大披风既保暖又威风，伙伴们互相梳毛就是最好的打招呼方式！',
+    particles: ['🤍', '🧡', '✨'],
+    holdMs: 2600,
+  },
+  tail: {
+    zone: 'tail',
+    label: '逗卷卷小尾巴',
+    expression: 'cozy',
+    bubble: '天黑后我们全家会一起爬上陡峭的悬崖岩壁睡觉，地上的猛兽根本爬不上来～',
+    particles: ['💤', '⭐', '✨'],
+    holdMs: 2600,
+  },
+  paw: {
+    zone: 'paw',
+    label: '拍悬崖攀岩掌',
+    expression: 'happy',
+    bubble: '啪！击个掌～我爬陡峭悬崖可稳啦，点右边语音按钮我还会跟着张嘴说话哦！',
+    particles: ['🐾', '✨', '💛'],
+    holdMs: 2600,
+  },
+};
+
+function resolveBaboonHitZone(nx: number, ny: number): TigerHitZoneId {
+  if (nx > 0.65 && ny > 0.72 && ny <= 0.90) return 'tail';
+  if (ny > 0.76) return 'paw';
+  if (nx > 0.40 && nx < 0.60 && ny > 0.42 && ny <= 0.56) return 'snout';
+  if (ny > 0.58) return 'belly';
+  return 'head';
+}
+
+export const BABOON_PET_SPEC: InteractivePetSpec = Object.freeze({
+  animalId: 'baboon',
+  name: '阿拉伯狒狒',
+  bgColor: '#F2EFF9',
+  callStatusLabel: '阿拉伯狒狒发声中',
+  moodLabels: {
+    idle: '斗篷待机',
+    happy: '粉脸眯笑',
+    roar: '高原呼唤',
+    cozy: '岩壁打盹',
+  },
+  shortMoodLabels: {
+    idle: '乖巧',
+    happy: '眯笑',
+    roar: '呼唤',
+    cozy: '打盹',
+  },
+  assets: resolvePetAssets('baboon'),
+  defaultBubble: '摸摸银白毛茸头、点点粉红小鼻头、逗逗卷卷小尾巴或拍拍攀岩掌试试～',
+  modalDefaultBubble: '摸摸银白斗篷、点点粉红鼻头或拍拍攀岩掌，点右边语音我还会跟着开口哦！',
+  reactions: BABOON_REACTIONS,
+  resolveHitZone: resolveBaboonHitZone,
+});
+
 /**
  * 全站 2.5D 互动萌宠注册表（按 animalId 归一化索引）。
  * 后续每补齐一只动物的四态图 + 深度图，只需在此注册一条即可在详情卡与卡片徽标自动生效。
@@ -1614,6 +1994,11 @@ const INTERACTIVE_PET_REGISTRY: ReadonlyMap<string, InteractivePetSpec> = new Ma
   [normalizeAssetKey(CLOUDEDLEOPARD_PET_SPEC.animalId), CLOUDEDLEOPARD_PET_SPEC],
   [normalizeAssetKey(BROWNBEAR_PET_SPEC.animalId), BROWNBEAR_PET_SPEC],
   [normalizeAssetKey(JAGUAR_PET_SPEC.animalId), JAGUAR_PET_SPEC],
+  [normalizeAssetKey(ARCTICFOX_PET_SPEC.animalId), ARCTICFOX_PET_SPEC],
+  [normalizeAssetKey(FENNECFOX_PET_SPEC.animalId), FENNECFOX_PET_SPEC],
+  [normalizeAssetKey(PORCUPINE_PET_SPEC.animalId), PORCUPINE_PET_SPEC],
+  [normalizeAssetKey(MANDRILL_PET_SPEC.animalId), MANDRILL_PET_SPEC],
+  [normalizeAssetKey(BABOON_PET_SPEC.animalId), BABOON_PET_SPEC],
 ]);
 
 export const INTERACTIVE_PETS: readonly InteractivePetSpec[] = Object.freeze([

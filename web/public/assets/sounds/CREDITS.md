@@ -66,13 +66,18 @@
 | `treefrog.mp3` | 红眼树蛙 | CC BY | Richard Littauer | iNaturalist #189422062 | [链接](https://www.inaturalist.org/observations/189422062) |
 | `wolf.mp3` | 灰狼 | Public domain | 未署名 | Wolf howls.ogg | [链接](https://commons.wikimedia.org/wiki/File%3AWolf_howls.ogg) |
 | `zebra.mp3` | 斑马 | CC0 | Christine Stone | iNaturalist #293825875 | [链接](https://www.inaturalist.org/observations/293825875) |
+| `arcticfox.mp3` | 北极狐 | CC BY | Valentin Moser | iNaturalist #221768712 | [链接](https://www.inaturalist.org/observations/221768712) |
+| `baboon.mp3` | 阿拉伯狒狒（近似种：黄狒狒） | CC BY 4.0 | British Library（数字馆藏，作者未署名） | Yellow Baboon (Papio cynocephalus) (W PAPIO CYNOCEPHALUS R1 C1).ogg | [链接](https://commons.wikimedia.org/wiki/File:Yellow_Baboon_(Papio_cynocephalus)_(W_PAPIO_CYNOCEPHALUS_R1_C1).ogg) |
+| `fennecfox.mp3` | 耳廓狐 | Public domain | Eosin-Y | Fennec Singing.ogg | [链接](https://commons.wikimedia.org/wiki/File:Fennec_Singing.ogg) |
+| `mandrill.mp3` | 山魈 | CC BY-NC | bureaubenjamin | iNaturalist #166386691 | [链接](https://www.inaturalist.org/observations/166386691) |
+| `porcupine.mp3` | 豪猪（近似种：北美豪猪） | CC BY-NC | Ash (ashwxx3) | iNaturalist #395128277 | [链接](https://www.inaturalist.org/observations/395128277) |
 
 ## 直接补录说明
 
 - `penguin.mp3` 为工作区内直接补录（未经过 `studio/assets/sounds/` 管线）：源文件为 iNaturalist 观测 378392423 的原始录音（WAV 48 kHz 立体声 20.5 s），取 12.2–16.4 s 片段，转单声道 44.1 kHz、192 kbps MP3，首尾淡入淡出，响度归一化至约 -16 LUFS（实测 -16.8 LUFS，真峰 -4.7 dBFS）。
 - 该条目的 `manifest.json` 登记（含 `substitute` 字段）尚未回填 studio 管线；下次管线重跑时需按本条来源补入，避免被覆盖丢失。
 - `kangaroo.mp3` 同为工作区内直接补录（未经 `studio/assets/sounds/` 管线）：源文件为 iNaturalist 观测 90234031 的原始录音（M4A 单声道 48 kHz，15.98 s；作者自述为成年雄性在雌性与幼体附近的咳嗽状鸣叫），取 8.90–12.90 s 片段（内含 9.50 s 与 12.25 s 两次发声），经 afftdn 轻度降噪、180 Hz 高通 / 2600 Hz 低通、首尾 0.12 s 淡入淡出，转单声道 44.1 kHz、192 kbps MP3，响度归一化至 -16.5 LUFS（真峰 -1.1 dBTP）。源文件为被动录音机远距采集，整体约 -35.7 LUFS，成品在 400–900 Hz 频段信噪比约 24.7 dB。
-- **许可例外（须留意）**：本目录现有 4 条 CC BY-NC 素材——`kangaroo.mp3`、`takin.mp3`、`snowleopard.mp3`、`jaguar.mp3`，其余均为 CC0 / CC BY / CC BY-SA / Public domain。NC 条款禁止商业用途，署名须保留；若本项目后续涉及商业发布，须替换这 4 条或另行取得授权。
+- **许可例外（须留意）**：本目录现有 6 条 CC BY-NC 素材——`kangaroo.mp3`、`takin.mp3`、`snowleopard.mp3`、`jaguar.mp3`、`mandrill.mp3`、`porcupine.mp3`，其余均为 CC0 / CC BY / CC BY-SA / Public domain。NC 条款禁止商业用途，署名须保留；若本项目后续涉及商业发布，须替换这 6 条或另行取得授权。
 - `kangaroo.mp3` 的 `manifest.json` 登记（含 `substitute` 字段）尚未回填 studio 管线；下次管线重跑时需按本条来源补入，避免被覆盖丢失。
 - `camel.mp3`、`squirrel.mp3`、`hedgehog.mp3` 三条同为工作区内直接补录（未经 `studio/assets/sounds/` 管线），均取单声道 44.1 kHz 源、转 192 kbps MP3，首尾各 0.12–0.15 s 淡入淡出，响度归一化至 -16 LUFS 区间：
   - `camel.mp3`：源为 Wikimedia Commons `File:Cri du chameau.ogg`（5.59 s，归入 `Category:Camelus bactrianus`，即双峰骆驼本体，非近缘替代），取 0.15–4.75 s 片段，70 Hz 高通 / 8 kHz 低通；成品 4.60 s、-16.1 LUFS。
@@ -87,6 +92,13 @@
   - `snowleopard.mp3`：源为 iNaturalist 观测 200977135 的原始录音（M4A 44.1 kHz 立体声，38.43 s，作者记录为「愤怒的大型雄性」），取 0.00–4.80 s 片段，60 Hz 高通、afftdn 降噪（nr=10）；成品 -18.1 LUFS、真峰 -1.3 dBFS。**质量提示**：该录音整体为持续低频信号（400 Hz 以下在 30 s 内仅平滑上升约 4 dB，缺少离散事件结构），31.5–38.4 s 另有一个 -0.5 dBFS 的强瞬态（疑为风噪或触碰麦克风），故取起始段避开瞬态；响度低于全目录 -16 LUFS 目标，属源素材信噪比限制。
   - `cloudedleopard.mp3`：源为 iNaturalist 观测 387570836 的原始录音（WAV 44.1 kHz 单声道 32 bit float，13.61 s，与 `leopard.mp3` 同一观察、取不同片段），取 0.30–5.10 s 片段（该段 400 Hz 以下峰值为 -39.5 dBFS，高出全段均值约 9 dB），70 Hz 高通、afftdn 降噪（nr=12）；成品 -16.3 LUFS、真峰 -2.4 dBFS。
 - 上述 5 条的 `manifest.json` 登记（含 `substitute` 字段）同样尚未回填 studio 管线；下次管线重跑时需按本条来源补入，避免被覆盖丢失。
+- 第 2 批新物种 5 条（`arcticfox` / `fennecfox` / `porcupine` / `mandrill` / `baboon`）同为工作区内直接补录，成品统一 5.00 s（`baboon` 4.99 s）、单声道 44.1 kHz、192 kbps MP3，首尾 0.13 s 淡入淡出，响度归一化至 -16 LUFS（实测 -15.0 ~ -18.6 LUFS，真峰 -1.3 ~ -1.8 dBTP）；处理链为 `loudnorm` → 淡入淡出，选窗与编码由 `tts-test/rollout/scripts/finalize-sounds.ps1` 完成：
+  - `arcticfox.mp3`：源为 iNaturalist 观测 221768712 的 Vulpes lagopus 录音（CC BY，作者 Valentin Moser），取 2.00–7.00 s 区间中最响的 5 s 窗口。
+  - `fennecfox.mp3`：源为 Wikimedia Commons `File:Fennec Singing.ogg`（Public domain，Eosin-Y，24.29 s），取 11.00–16.00 s 窗口。
+  - `porcupine.mp3`：源为 iNaturalist 观测 395128277 的 Erethizon dorsatum 录音（CC BY-NC，作者 Ash / ashwxx3），取 21.00–26.00 s 窗口；冕豪猪（Hystrix cristata）两条 iNaturalist 录音均为保留所有权利，故改用此近缘种。
+  - `mandrill.mp3`：源为 iNaturalist 观测 166386691 的 Mandrillus sphinx 录音（CC BY-NC，作者 bureaubenjamin），取 28.00–33.00 s 窗口。
+  - `baboon.mp3`：源为 Wikimedia Commons `File:Yellow Baboon (Papio cynocephalus) (W PAPIO CYNOCEPHALUS R1 C1).ogg`（British Library 数字馆藏，CC BY 4.0，30.34 s），取 10.00–15.00 s 窗口。
+- 上述 5 条的 `manifest.json` 登记（含 `substitute` 字段）尚未回填 studio 管线；下次管线重跑时需按本条来源补入，避免被覆盖丢失。
 
 ## 近似种说明
 
@@ -101,6 +113,8 @@
 - **麋鹿**：麋鹿（Elaphurus davidianus）无可用公开叫声录音，改用同亚科近缘种；实际录音对象：Cervus elaphus（马鹿）。
 - **红大袋鼠**：红大袋鼠（Osphranter rufus）在 Commons 无任何叫声录音、iNaturalist 无任何带录音的观测，改用同亚科近缘种；实际录音对象：Macropus giganteus（东部灰袋鼠）。
 - **云豹**：云豹（Neofelis nebulosa）在 iNaturalist 全站 0 条带录音观测、Commons 无任何叫声录音，改用同亚科（豹亚科 Pantherinae）近缘种；实际录音对象：Panthera pardus（金钱豹，与 `leopard.mp3` 同一观察 387570836 的不同片段）。
+- **阿拉伯狒狒**：阿拉伯狒狒（Papio hamadryas）在 Commons 无录音、iNaturalist 无带录音观测，改用同属近缘种；实际录音对象：Papio cynocephalus（黄狒狒）。
+- **豪猪**：冕豪猪（Hystrix cristata）在 Commons 无音频、iNaturalist 两条录音均为保留所有权利（all rights reserved），改用近缘类群；实际录音对象：Erethizon dorsatum（北美豪猪，新豪猪科 Erethizontidae）。
 
 ## 尚未收录的物种
 
