@@ -142,7 +142,7 @@ export const ZONES = [
   },
 ] as const satisfies readonly Zone[];
 
-/** 73 条物种档案的基础字段（派生字段在 lib/zoo/model.ts 计算）。 */
+/** 78 条物种档案的基础字段（派生字段在 lib/zoo/model.ts 计算）。 */
 export const ANIMALS = [
   {
     id: "panda", name: "大熊猫", en: "Giant Panda", zone: "panda", zoneName: "大熊猫竹谷",
@@ -946,5 +946,60 @@ export const ANIMALS = [
     intro: "公狒狒肩背披着一圈蓬松的银白色长毛，远看像穿着帅气斗篷，脸蛋却是粉红色的。",
     fact: "晚上它们会成群结队爬上陡峭的悬崖岩壁睡觉，这样地上爱偷袭的大猛兽就爬不上来啦！",
     luckyTip: "阿拉伯狒狒晚上不睡树上也不睡地上，猜猜它把卧室选在哪里？点开卡片看看！",
+  },
+  {
+    id: "spidermonkey", name: "黑掌蜘蛛猴", en: "Black-handed Spider Monkey", zone: "primate", zoneName: "灵长树冠桥",
+    cls: "哺乳纲", order: "灵长目", family: "蜘蛛猴科",
+    habitat: "中美洲热带雨林树冠", status: "珍稀濒危", dietType: "草食",
+    food: "熟果、嫩叶、花朵、种子", active: "昼行", heightCm: 55, sizeLabel: "体长约 55 厘米（尾长可达 80 厘米）",
+    pattern: "ring", palette: ["#5D7246", "#C89B4C", "#2E2B26"], traits: ["长尾巴", "爱爬树", "群居"],
+    tag: "树冠五手飞侠",
+    intro: "四肢细长灵活，黑黑的小手像戴了手套，长尾巴卷住树枝一荡就像在树冠间飞翔。",
+    fact: "它的长尾巴比身子还长，尾尖内侧有防滑纹路，能像第五只手一样稳稳勾住树枝！",
+    luckyTip: "黑掌蜘蛛猴挂在树枝上腾出双手摘果子靠的是什么秘密武器？点开卡片看看！",
+  },
+  {
+    id: "hornbill", name: "双角犀鸟", en: "Great Hornbill", zone: "birds", zoneName: "彩羽天空林",
+    cls: "鸟纲", order: "犀鸟目", family: "犀鸟科",
+    habitat: "热带雨林高大乔木", status: "易危保护", dietType: "杂食",
+    food: "无花果、野果、昆虫、小蜥蜴", active: "昼行", heightCm: 110, sizeLabel: "全长约 1.1 米（翼展可达 1.5 米）",
+    pattern: "feather", palette: ["#C9973E", "#5E7548", "#2E2B26"], traits: ["大嘴巴", "彩色羽毛", "会飞翔"],
+    tag: "雨林头盔大嘴",
+    intro: "弯弯的大嘴上方顶着一块亮黄色大盔突，像戴了顶威风头盔，扇起翅膀呼呼带风。",
+    fact: "育雏时犀鸟妈妈会把树洞口用泥封起来，只留一道小缝，全靠爸爸每天飞回来递果子！",
+    luckyTip: "双角犀鸟妈妈孵蛋为什么要把树洞门封得严严实实？点开卡片揭晓暖心护娃故事！",
+  },
+  {
+    id: "toucan", name: "托哥巨嘴鸟", en: "Toco Toucan", zone: "birds", zoneName: "彩羽天空林",
+    cls: "鸟纲", order: "䴕形目", family: "巨嘴鸟科",
+    habitat: "南美热带雨林与疏林", status: "自然常见", dietType: "杂食",
+    food: "热带水果、浆果、昆虫", active: "昼行", heightCm: 60, sizeLabel: "全长约 60 厘米（嘴长约 20 厘米）",
+    pattern: "feather", palette: ["#D27F2E", "#C85332", "#2E2B26"], traits: ["大嘴巴", "彩色羽毛", "爱爬树"],
+    tag: "空心橘嘴酷鸟",
+    intro: "乌黑羽毛配上亮眼橘黄色大嘴，嘴巴快有身子三分之一长，看起来像拿着一把大彩勺。",
+    fact: "它的大嘴看着沉甸甸，其实里面是蜂窝状空心骨架，轻巧得一点也不会把脑袋坠下去！",
+    luckyTip: "托哥巨嘴鸟顶着比脑袋还长的大橘嘴，为什么不会一头栽下去？点开卡片找秘密！",
+  },
+  {
+    id: "binturong", name: "熊狸", en: "Binturong", zone: "koala", zoneName: "桉树考拉屋",
+    cls: "哺乳纲", order: "食肉目", family: "灵猫科",
+    habitat: "东南亚热带雨林树冠", status: "国家一级", dietType: "杂食",
+    food: "无花果、野果、嫩叶、小虫", active: "夜行", heightCm: 80, sizeLabel: "体长约 80 厘米（尾长约 75 厘米）",
+    pattern: "mane", palette: ["#5D7048", "#857158", "#2E2B26"], traits: ["大尾巴", "爱爬树", "夜行侠"],
+    tag: "爆米花味毛团",
+    intro: "蓬松黑棕长毛加上圆圆小耳朵，身子像只毛绒小黑熊，尾巴却能稳稳卷住高树枝。",
+    fact: "它身上会散发出一股甜甜的黄油爆米花味，那是它留在树枝上和同伴打招呼的气味名片！",
+    luckyTip: "动物园里居然有一种闻起来像热腾腾爆米花的小动物？点开卡片认识它！",
+  },
+  {
+    id: "sheep", name: "绵羊", en: "Sheep", zone: "farm", zoneName: "软萌牧场坡",
+    cls: "哺乳纲", order: "偶蹄目", family: "牛科",
+    habitat: "温暖牧场与青草坡", status: "自然常见", dietType: "草食",
+    food: "青草、干草、三叶草", active: "昼行", heightCm: 90, sizeLabel: "肩高约 80 厘米（体长约 1.2 米）",
+    pattern: "wave", palette: ["#6F8F53", "#C9A258", "#2E2B26"], traits: ["卷毛云朵", "群居"],
+    tag: "软绵绵毛衣团",
+    intro: "披着一身厚实又蓬松的卷卷白毛，远看像一朵落在牧场草坡上会吃草的小白云。",
+    fact: "它的黑瞳孔是横着的长方形，低头专心啃青草时不用抬头也能看清四周三百度的动静！",
+    luckyTip: "绵羊的眼睛里藏着一个奇妙的几何形状，帮它边吃草边放哨，点开看看是什么！",
   },
 ] as const satisfies readonly AnimalRecord[];
