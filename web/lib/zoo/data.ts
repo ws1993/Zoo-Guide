@@ -142,7 +142,7 @@ export const ZONES = [
   },
 ] as const satisfies readonly Zone[];
 
-/** 78 条物种档案的基础字段（派生字段在 lib/zoo/model.ts 计算）。 */
+/** 83 条物种档案的基础字段（派生字段在 lib/zoo/model.ts 计算）。 */
 export const ANIMALS = [
   {
     id: "panda", name: "大熊猫", en: "Giant Panda", zone: "panda", zoneName: "大熊猫竹谷",
@@ -1001,5 +1001,60 @@ export const ANIMALS = [
     intro: "披着一身厚实又蓬松的卷卷白毛，远看像一朵落在牧场草坡上会吃草的小白云。",
     fact: "它的黑瞳孔是横着的长方形，低头专心啃青草时不用抬头也能看清四周三百度的动静！",
     luckyTip: "绵羊的眼睛里藏着一个奇妙的几何形状，帮它边吃草边放哨，点开看看是什么！",
+  },
+  {
+    id: "donkey", name: "迷你驴", en: "Miniature Donkey", zone: "farm", zoneName: "软萌牧场坡",
+    cls: "哺乳纲", order: "奇蹄目", family: "马科",
+    habitat: "温暖牧场与干爽草坡", status: "自然常见", dietType: "草食",
+    food: "干草、青草、胡萝卜", active: "昼行", heightCm: 85, sizeLabel: "肩高约 85 厘米",
+    pattern: "paw", palette: ["#9A8672", "#C9A258", "#2E2B26"], traits: ["大耳朵", "群居"],
+    tag: "长耳白睫毛",
+    intro: "个子小小的比小马驹还娇巧，耳朵特别长，眼睛周围像画了一圈软萌的白睫毛。",
+    fact: "它的大长耳朵不仅能听见几公里外的叫声，还能像小扇子一样帮身体散掉多余热气！",
+    luckyTip: "迷你驴的大长耳朵除了听远处动静，天热时还有什么妙用？点开卡片看看！",
+  },
+  {
+    id: "pony", name: "设特兰矮马", en: "Shetland Pony", zone: "farm", zoneName: "软萌牧场坡",
+    cls: "哺乳纲", order: "奇蹄目", family: "马科",
+    habitat: "海风牧场与草甸", status: "自然常见", dietType: "草食",
+    food: "青草、干草、燕麦", active: "昼行", heightCm: 100, sizeLabel: "肩高约 95 厘米",
+    pattern: "mane", palette: ["#B35D36", "#C9964B", "#2E2B26"], traits: ["蓬松鬃毛", "奔跑健将"],
+    tag: "瀑布鬃毛小马",
+    intro: "只有小朋友那么高的矮萌小马，四条小短腿结实有力，长长的鬃毛像瀑布一样垂下来。",
+    fact: "别看它个子娇小，按体型比例算，它是马家族里力气最惊人的大力士之一，冬天还会长双层厚毛！",
+    luckyTip: "只有小朋友高的设特兰矮马，为什么不怕海岛的寒风大雪？点开卡片找秘密！",
+  },
+  {
+    id: "pig", name: "小香猪", en: "Mini Pig", zone: "farm", zoneName: "软萌牧场坡",
+    cls: "哺乳纲", order: "偶蹄目", family: "猪科",
+    habitat: "温暖牧场与树荫草地", status: "自然常见", dietType: "杂食",
+    food: "青菜、红薯、瓜果、谷物", active: "昼行", heightCm: 45, sizeLabel: "体长约 55 厘米（肩高约 40 厘米）",
+    pattern: "spot", palette: ["#6F8F53", "#C9A258", "#2E2B26"], traits: ["黑白花纹", "爱干净"],
+    tag: "软鼻拱土萌宝",
+    intro: "圆滚滚的小身子配着一个软乎乎的大圆鼻盘，摇着细细小尾巴，总爱低头到处拱土找吃的。",
+    fact: "很多人以为小猪很邋遢，其实它超级爱干净，而且聪明得能听懂口令、记住自己的名字！",
+    luckyTip: "小香猪老是拿圆圆的软鼻子到处拱呀拱，它到底在找什么宝贝？点开卡片看看！",
+  },
+  {
+    id: "wallaby", name: "沙袋鼠", en: "Wallaby", zone: "austral", zoneName: "红土跳跳原",
+    cls: "哺乳纲", order: "双门齿目", family: "袋鼠科",
+    habitat: "澳洲灌木林与红土原", status: "自然常见", dietType: "草食",
+    food: "青草、嫩叶、树皮、根茎", active: "晨昏", heightCm: 75, sizeLabel: "站立身高约 75 厘米",
+    pattern: "paw", palette: ["#B55638", "#D49A42", "#2E2B26"], traits: ["大尾巴", "奔跑健将", "育儿袋"],
+    tag: "迷你弹簧跳将",
+    intro: "红大袋鼠的娇小迷你版，两条后腿结实有力，长尾巴往地上一撑当支架，蹦跳起来更轻巧。",
+    fact: "它和袋鼠一样肚皮上有暖暖的育儿袋，在密密麻麻的灌木丛里转弯跳跃比大袋鼠还灵活！",
+    luckyTip: "沙袋鼠和大袋鼠长得像亲兄弟，怎么一眼分清谁是谁？点开卡片找找身材密码！",
+  },
+  {
+    id: "wombat", name: "袋熊", en: "Common Wombat", zone: "austral", zoneName: "红土跳跳原",
+    cls: "哺乳纲", order: "双门齿目", family: "袋熊科",
+    habitat: "澳洲草坡与地下洞穴", status: "自然常见", dietType: "草食",
+    food: "青草、树根、树皮、苔藓", active: "夜行", heightCm: 90, sizeLabel: "体长约 90 厘米",
+    pattern: "paw", palette: ["#A65638", "#C99A4E", "#2E2B26"], traits: ["挖洞高手", "夜行侠", "育儿袋"],
+    tag: "方块便便萌熊",
+    intro: "四条小短腿配着圆滚滚的结实大屁股，长得像只憨憨小棕熊，其实是个超会挖洞的有袋萌宝。",
+    fact: "袋熊是全世界唯一会拉出正方体小方块便便的动物，叠在石头上不会滚下来，用来标记领地！",
+    luckyTip: "猜猜袋熊的育儿袋为什么是朝屁股方向开口的？点开卡片揭晓挖洞不进土的绝招！",
   },
 ] as const satisfies readonly AnimalRecord[];

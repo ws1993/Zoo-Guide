@@ -2350,6 +2350,386 @@ export const TOUCAN_PET_SPEC: InteractivePetSpec = Object.freeze({
   resolveHitZone: resolveToucanHitZone,
 });
 
+const DONKEY_REACTIONS: Readonly<Record<TigerHitZoneId, TigerReaction>> = {
+  head: {
+    zone: 'head',
+    label: '摸超长竖耳朵',
+    expression: 'happy',
+    bubble: '嘻嘻好痒呀～我这对大长耳朵像两把小雷达，既能听见远处动静，天热还能帮身体散热！',
+    particles: ['💛', '✨', '👂'],
+    holdMs: 2600,
+  },
+  snout: {
+    zone: 'snout',
+    label: '点奶白软鼻头',
+    expression: 'roar',
+    bubble: '咿呀——！我个子小小的，眼睛周围还画着一圈白白的眼环，是不是软萌又好认？',
+    particles: ['🎵', '🥕', '✨'],
+    playCall: true,
+    holdMs: 2500,
+  },
+  belly: {
+    zone: 'belly',
+    label: '揉暖灰小肚皮',
+    expression: 'happy',
+    bubble: '哈哈好舒服～啃完香甜的干草和脆胡萝卜，我最爱贴着牧场小伙伴一起晒太阳啦！',
+    particles: ['🧡', '🌿', '✨'],
+    holdMs: 2600,
+  },
+  tail: {
+    zone: 'tail',
+    label: '逗毛簇小尾巴',
+    expression: 'cozy',
+    bubble: '甩甩带毛簇的小尾巴赶走小飞虫，在暖融融的牧场草坡上眯起眼睛打个盹儿～',
+    particles: ['💤', '🌼', '✨'],
+    holdMs: 2600,
+  },
+  paw: {
+    zone: 'paw',
+    label: '点哒哒小黑蹄',
+    expression: 'happy',
+    bubble: '哒哒哒～我记路本领一流、步子走得可稳啦，点右边语音我还会跟着开口说话哦！',
+    particles: ['🐾', '✨', '💛'],
+    holdMs: 2600,
+  },
+};
+
+function resolveDonkeyHitZone(nx: number, ny: number): TigerHitZoneId {
+  if (nx > 0.65 && ny > 0.72 && ny <= 0.88) return 'tail';
+  if (ny > 0.74) return 'paw';
+  if (nx > 0.39 && nx < 0.61 && ny > 0.45 && ny <= 0.60) return 'snout';
+  if (ny > 0.60) return 'belly';
+  return 'head';
+}
+
+export const DONKEY_PET_SPEC: InteractivePetSpec = Object.freeze({
+  animalId: 'donkey',
+  name: '迷你驴',
+  bgColor: '#FDF1EB',
+  callStatusLabel: '迷你驴发声中',
+  moodLabels: {
+    idle: '竖耳待机',
+    happy: '摸耳眯笑',
+    roar: '牧场咿呀',
+    cozy: '草坡打盹',
+  },
+  shortMoodLabels: {
+    idle: '乖巧',
+    happy: '眯笑',
+    roar: '咿呀',
+    cozy: '打盹',
+  },
+  assets: resolvePetAssets('donkey'),
+  defaultBubble: '摸摸超长竖耳朵、点点奶白软鼻头、逗逗毛簇小尾巴或点点小黑蹄试试～',
+  modalDefaultBubble: '摸摸我的大长耳朵或点点小鼻头，点右边语音我还会跟着开口哦！',
+  reactions: DONKEY_REACTIONS,
+  resolveHitZone: resolveDonkeyHitZone,
+});
+
+const PONY_REACTIONS: Readonly<Record<TigerHitZoneId, TigerReaction>> = {
+  head: {
+    zone: 'head',
+    label: '摸瀑布长刘海',
+    expression: 'happy',
+    bubble: '嘿嘿好痒呀～我额头上这撮像小瀑布一样的厚厚长鬃毛，一甩头是不是帅气极了？',
+    particles: ['✨', '💛', '🐴'],
+    holdMs: 2600,
+  },
+  snout: {
+    zone: 'snout',
+    label: '点奶白软鼻头',
+    expression: 'roar',
+    bubble: '嘶律律——！别看我只有小朋友那么高，按体型比例算，我可是马家族里的小大力士！',
+    particles: ['🎵', '⭐', '✨'],
+    playCall: true,
+    holdMs: 2600,
+  },
+  belly: {
+    zone: 'belly',
+    label: '揉暖厚双层毛',
+    expression: 'happy',
+    bubble: '暖烘烘的吧～我老家在风大的苏格兰海岛，冬天会长出防风又防水的双层厚毛衣！',
+    particles: ['🧡', '🌿', '✨'],
+    holdMs: 2700,
+  },
+  tail: {
+    zone: 'tail',
+    label: '梳蓬松马尾巴',
+    expression: 'cozy',
+    bubble: '梳梳大尾巴真舒服呀～嚼完香喷喷的燕麦和嫩青草，在海风草坡上打个小盹儿～',
+    particles: ['💤', '🌼', '✨'],
+    holdMs: 2600,
+  },
+  paw: {
+    zone: 'paw',
+    label: '拍结实小短蹄',
+    expression: 'happy',
+    bubble: '哒哒哒～四条小短腿结实又有劲，跑起来稳当当的，点右边语音听我讲更多故事！',
+    particles: ['🐾', '✨', '💛'],
+    holdMs: 2600,
+  },
+};
+
+function resolvePonyHitZone(nx: number, ny: number): TigerHitZoneId {
+  if (nx > 0.65 && ny > 0.70 && ny <= 0.88) return 'tail';
+  if (ny > 0.74) return 'paw';
+  if (nx > 0.39 && nx < 0.61 && ny > 0.44 && ny <= 0.59) return 'snout';
+  if (ny > 0.59) return 'belly';
+  return 'head';
+}
+
+export const PONY_PET_SPEC: InteractivePetSpec = Object.freeze({
+  animalId: 'pony',
+  name: '设特兰矮马',
+  bgColor: '#FDF1EB',
+  callStatusLabel: '设特兰矮马嘶鸣中',
+  moodLabels: {
+    idle: '甩鬃待机',
+    happy: '摸头眯笑',
+    roar: '牧场嘶鸣',
+    cozy: '草坡打盹',
+  },
+  shortMoodLabels: {
+    idle: '乖巧',
+    happy: '眯笑',
+    roar: '嘶鸣',
+    cozy: '打盹',
+  },
+  assets: resolvePetAssets('pony'),
+  defaultBubble: '摸摸瀑布长刘海、点点奶白软鼻头、梳梳蓬松马尾巴或拍拍小短蹄试试～',
+  modalDefaultBubble: '摸摸我的瀑布长鬃毛或点点小鼻头，点右边语音我还会跟着开口哦！',
+  reactions: PONY_REACTIONS,
+  resolveHitZone: resolvePonyHitZone,
+});
+
+const PIG_REACTIONS: Readonly<Record<TigerHitZoneId, TigerReaction>> = {
+  head: {
+    zone: 'head',
+    label: '摸花斑小垂耳',
+    expression: 'happy',
+    bubble: '嘻嘻好痒呀～别看我圆滚滚的，其实我超聪明，能记住小伙伴的声音和自己的小名字！',
+    particles: ['💛', '✨', '🐷'],
+    holdMs: 2600,
+  },
+  snout: {
+    zone: 'snout',
+    label: '点粉嫩圆鼻盘',
+    expression: 'roar',
+    bubble: '哼哧哼哧——！我的大圆软鼻子嗅觉超灵，走哪儿都要拱一拱找藏在土里的香甜红薯！',
+    particles: ['🎵', '🍠', '✨'],
+    playCall: true,
+    holdMs: 2500,
+  },
+  belly: {
+    zone: 'belly',
+    label: '揉圆滚小肚皮',
+    expression: 'happy',
+    bubble: '哈哈好舒服～其实小猪一点也不邋遢，我最爱干净啦，睡觉和上厕所分得清清楚楚！',
+    particles: ['🌸', '🧡', '✨'],
+    holdMs: 2700,
+  },
+  tail: {
+    zone: 'tail',
+    label: '拉弹簧卷尾巴',
+    expression: 'cozy',
+    bubble: '轻轻摇摇小卷尾巴，吃饱青菜和甜瓜果，在树荫草地上舒舒服服打个小盹儿～',
+    particles: ['💤', '🌼', '✨'],
+    holdMs: 2600,
+  },
+  paw: {
+    zone: 'paw',
+    label: '点哒哒小黑蹄',
+    expression: 'happy',
+    bubble: '哒哒～我还会听懂饲养员的小口令呢，点右边语音按钮我还会跟着开口说话哦！',
+    particles: ['🐾', '✨', '💛'],
+    holdMs: 2600,
+  },
+};
+
+function resolvePigHitZone(nx: number, ny: number): TigerHitZoneId {
+  if (nx > 0.66 && ny > 0.65 && ny <= 0.84) return 'tail';
+  if (ny > 0.74) return 'paw';
+  if (nx > 0.39 && nx < 0.61 && ny > 0.42 && ny <= 0.58) return 'snout';
+  if (ny > 0.58) return 'belly';
+  return 'head';
+}
+
+export const PIG_PET_SPEC: InteractivePetSpec = Object.freeze({
+  animalId: 'pig',
+  name: '小香猪',
+  bgColor: '#FDF1EB',
+  callStatusLabel: '小香猪哼哧中',
+  moodLabels: {
+    idle: '软萌待机',
+    happy: '摸耳眯笑',
+    roar: '哼哧撒娇',
+    cozy: '树荫打盹',
+  },
+  shortMoodLabels: {
+    idle: '乖巧',
+    happy: '眯笑',
+    roar: '哼哧',
+    cozy: '打盹',
+  },
+  assets: resolvePetAssets('pig'),
+  defaultBubble: '摸摸花斑小垂耳、点点粉嫩圆鼻盘、拉拉弹簧卷尾巴或点点小黑蹄试试～',
+  modalDefaultBubble: '点点我的粉嫩圆鼻盘或拉拉卷尾巴，点右边语音我还会跟着开口哦！',
+  reactions: PIG_REACTIONS,
+  resolveHitZone: resolvePigHitZone,
+});
+
+const WALLABY_REACTIONS: Readonly<Record<TigerHitZoneId, TigerReaction>> = {
+  head: {
+    zone: 'head',
+    label: '摸深尖大竖耳',
+    expression: 'happy',
+    bubble: '嘻嘻好痒呀～我是红大袋鼠的迷你娇小版，在密密的红土灌木丛里拐弯比大袋鼠还灵活！',
+    particles: ['✨', '💛', '🌿'],
+    holdMs: 2600,
+  },
+  snout: {
+    zone: 'snout',
+    label: '点小棕软鼻头',
+    expression: 'roar',
+    bubble: '噗嗤——！早晨和黄昏是我最爱蹦出来找嫩青草和甜甜树叶吃的时候啦！',
+    particles: ['🎵', '🌿', '✨'],
+    playCall: true,
+    holdMs: 2500,
+  },
+  belly: {
+    zone: 'belly',
+    label: '摸暖暖育儿袋',
+    expression: 'happy',
+    bubble: '暖呼呼的吧～沙袋鼠妈妈肚皮上也有育儿袋，刚出生的小宝宝要在里面喝奶长大哦！',
+    particles: ['🧡', '⭐', '✨'],
+    holdMs: 2700,
+  },
+  tail: {
+    zone: 'tail',
+    label: '拍平衡大尾巴',
+    expression: 'cozy',
+    bubble: '蹦累了就把粗粗的长尾巴往地上一撑当小板凳，靠着尾巴晒太阳打个小盹最舒服啦～',
+    particles: ['💤', '🌼', '✨'],
+    holdMs: 2700,
+  },
+  paw: {
+    zone: 'paw',
+    label: '点弹簧大后脚',
+    expression: 'happy',
+    bubble: '蹦、蹦、蹦！两条大后脚像装了轻巧小弹簧，点右边语音听我讲更多红土原秘密！',
+    particles: ['🐾', '⚡', '💛'],
+    holdMs: 2600,
+  },
+};
+
+function resolveWallabyHitZone(nx: number, ny: number): TigerHitZoneId {
+  if (nx > 0.65 && ny > 0.64 && ny <= 0.86) return 'tail';
+  if (ny > 0.76) return 'paw';
+  if (nx > 0.39 && nx < 0.61 && ny > 0.43 && ny <= 0.58) return 'snout';
+  if (ny > 0.58) return 'belly';
+  return 'head';
+}
+
+export const WALLABY_PET_SPEC: InteractivePetSpec = Object.freeze({
+  animalId: 'wallaby',
+  name: '沙袋鼠',
+  bgColor: '#FDF3E5',
+  callStatusLabel: '沙袋鼠发声中',
+  moodLabels: {
+    idle: '竖耳待机',
+    happy: '摸耳眯笑',
+    roar: '红土轻唤',
+    cozy: '撑尾打盹',
+  },
+  shortMoodLabels: {
+    idle: '乖巧',
+    happy: '眯笑',
+    roar: '轻唤',
+    cozy: '打盹',
+  },
+  assets: resolvePetAssets('wallaby'),
+  defaultBubble: '摸摸深尖大竖耳、点点小棕鼻头、摸摸暖暖育儿袋或拍拍平衡大尾巴试试～',
+  modalDefaultBubble: '摸摸我的育儿袋或拍拍平衡大尾巴，点右边语音我还会跟着开口哦！',
+  reactions: WALLABY_REACTIONS,
+  resolveHitZone: resolveWallabyHitZone,
+});
+
+const WOMBAT_REACTIONS: Readonly<Record<TigerHitZoneId, TigerReaction>> = {
+  head: {
+    zone: 'head',
+    label: '摸憨憨小圆耳',
+    expression: 'happy',
+    bubble: '嘿嘿～别看我圆滚滚像只憨憨小棕熊，其实我跟袋鼠和考拉才是住在澳洲的近亲呢！',
+    particles: ['💛', '✨', '🌿'],
+    holdMs: 2600,
+  },
+  snout: {
+    zone: 'snout',
+    label: '点巧克力扁鼻',
+    expression: 'roar',
+    bubble: '呼哧呼哧——！我是全世界唯一会拉出正方体小方块便便的动物，叠在石头上不会滚下来！',
+    particles: ['🎵', '🧊', '✨'],
+    playCall: true,
+    holdMs: 2700,
+  },
+  belly: {
+    zone: 'belly',
+    label: '揉朝后育儿袋',
+    expression: 'happy',
+    bubble: '猜猜为什么我的育儿袋是朝屁股方向开口的？这样拼命挖洞时才不会把泥沙扬进袋里！',
+    particles: ['🧡', '✨', '🌟'],
+    holdMs: 2700,
+  },
+  tail: {
+    zone: 'tail',
+    label: '拍结实圆屁股',
+    expression: 'cozy',
+    bubble: '我厚实的软骨圆屁股可硬啦，遇到坏家伙就往洞口一堵，白天缩在凉快地道里打盹～',
+    particles: ['💤', '🛡️', '✨'],
+    holdMs: 2700,
+  },
+  paw: {
+    zone: 'paw',
+    label: '击挖洞小短爪',
+    expression: 'happy',
+    bubble: '啪！击个掌～我的短腿和结实小爪子像自带挖掘机，能挖出好几十米长的地下大房子！',
+    particles: ['🐾', '✨', '💛'],
+    holdMs: 2600,
+  },
+};
+
+function resolveWombatHitZone(nx: number, ny: number): TigerHitZoneId {
+  if ((nx < 0.32 || nx > 0.68) && ny > 0.58 && ny <= 0.84) return 'tail';
+  if (ny > 0.74) return 'paw';
+  if (nx > 0.38 && nx < 0.62 && ny > 0.42 && ny <= 0.58) return 'snout';
+  if (ny > 0.58) return 'belly';
+  return 'head';
+}
+
+export const WOMBAT_PET_SPEC: InteractivePetSpec = Object.freeze({
+  animalId: 'wombat',
+  name: '袋熊',
+  bgColor: '#FDF3E5',
+  callStatusLabel: '袋熊发声中',
+  moodLabels: {
+    idle: '憨萌待机',
+    happy: '摸耳眯笑',
+    roar: '地道轻唤',
+    cozy: '洞穴打盹',
+  },
+  shortMoodLabels: {
+    idle: '乖巧',
+    happy: '眯笑',
+    roar: '轻唤',
+    cozy: '打盹',
+  },
+  assets: resolvePetAssets('wombat'),
+  defaultBubble: '摸摸憨憨小圆耳、点点巧克力扁鼻、拍拍结实圆屁股或击击挖洞小短爪试试～',
+  modalDefaultBubble: '点点我的巧克力扁鼻或拍拍圆屁股听秘密，点右边语音我还会跟着开口哦！',
+  reactions: WOMBAT_REACTIONS,
+  resolveHitZone: resolveWombatHitZone,
+});
+
 /**
  * 全站 2.5D 互动萌宠注册表（按 animalId 归一化索引）。
  * 后续每补齐一只动物的四态图 + 深度图，只需在此注册一条即可在详情卡与卡片徽标自动生效。
@@ -2384,6 +2764,11 @@ const INTERACTIVE_PET_REGISTRY: ReadonlyMap<string, InteractivePetSpec> = new Ma
   [normalizeAssetKey(BINTURONG_PET_SPEC.animalId), BINTURONG_PET_SPEC],
   [normalizeAssetKey(SHEEP_PET_SPEC.animalId), SHEEP_PET_SPEC],
   [normalizeAssetKey(TOUCAN_PET_SPEC.animalId), TOUCAN_PET_SPEC],
+  [normalizeAssetKey(DONKEY_PET_SPEC.animalId), DONKEY_PET_SPEC],
+  [normalizeAssetKey(PONY_PET_SPEC.animalId), PONY_PET_SPEC],
+  [normalizeAssetKey(PIG_PET_SPEC.animalId), PIG_PET_SPEC],
+  [normalizeAssetKey(WALLABY_PET_SPEC.animalId), WALLABY_PET_SPEC],
+  [normalizeAssetKey(WOMBAT_PET_SPEC.animalId), WOMBAT_PET_SPEC],
 ]);
 
 export const INTERACTIVE_PETS: readonly InteractivePetSpec[] = Object.freeze([

@@ -76,13 +76,18 @@
 | `sheep.mp3` | 绵羊 | Public domain | earthcalling | Sheep bleating.ogg | [链接](https://commons.wikimedia.org/wiki/File:Sheep_bleating.ogg) |
 | `spidermonkey.mp3` | 黑掌蜘蛛猴 | CC0 | Margot Maillard | iNaturalist #343565637 | [链接](https://www.inaturalist.org/observations/343565637) |
 | `toucan.mp3` | 托哥巨嘴鸟 | CC BY 4.0 | Fabrício Grigolin | Toco Toucan call (Ramphastos toco).ogg | [链接](https://commons.wikimedia.org/wiki/File:Toco_Toucan_call_(Ramphastos_toco).ogg) |
+| `donkey.mp3` | 迷你驴 | CC BY | E. A. | iNaturalist #316066051 | [链接](https://www.inaturalist.org/observations/316066051) |
+| `pig.mp3` | 小香猪 | CC BY 3.0 | Erdie | Pig grunt - Erdie.ogg | [链接](https://commons.wikimedia.org/wiki/File:Pig_grunt_-_Erdie.ogg) |
+| `pony.mp3` | 设特兰矮马（同种：家马） | CC BY-NC | José Gabriel Sodré | iNaturalist #410739629 | [链接](https://www.inaturalist.org/observations/410739629) |
+| `wallaby.mp3` | 沙袋鼠（沼泽沙袋鼠） | CC BY-NC | David Lochlin | iNaturalist #378944162 | [链接](https://www.inaturalist.org/observations/378944162) |
+| `wombat.mp3` | 袋熊 | CC BY-NC | Julie K | iNaturalist #330572209 | [链接](https://www.inaturalist.org/observations/330572209) |
 
 ## 直接补录说明
 
 - `penguin.mp3` 为工作区内直接补录（未经过 `studio/assets/sounds/` 管线）：源文件为 iNaturalist 观测 378392423 的原始录音（WAV 48 kHz 立体声 20.5 s），取 12.2–16.4 s 片段，转单声道 44.1 kHz、192 kbps MP3，首尾淡入淡出，响度归一化至约 -16 LUFS（实测 -16.8 LUFS，真峰 -4.7 dBFS）。
 - 该条目的 `manifest.json` 登记（含 `substitute` 字段）尚未回填 studio 管线；下次管线重跑时需按本条来源补入，避免被覆盖丢失。
 - `kangaroo.mp3` 同为工作区内直接补录（未经 `studio/assets/sounds/` 管线）：源文件为 iNaturalist 观测 90234031 的原始录音（M4A 单声道 48 kHz，15.98 s；作者自述为成年雄性在雌性与幼体附近的咳嗽状鸣叫），取 8.90–12.90 s 片段（内含 9.50 s 与 12.25 s 两次发声），经 afftdn 轻度降噪、180 Hz 高通 / 2600 Hz 低通、首尾 0.12 s 淡入淡出，转单声道 44.1 kHz、192 kbps MP3，响度归一化至 -16.5 LUFS（真峰 -1.1 dBTP）。源文件为被动录音机远距采集，整体约 -35.7 LUFS，成品在 400–900 Hz 频段信噪比约 24.7 dB。
-- **许可例外（须留意）**：本目录现有 7 条 CC BY-NC 素材——`kangaroo.mp3`、`takin.mp3`、`snowleopard.mp3`、`jaguar.mp3`、`mandrill.mp3`、`porcupine.mp3`、`binturong.mp3`，其余均为 CC0 / CC BY / CC BY-SA / Public domain。NC 条款禁止商业用途，署名须保留；若本项目后续涉及商业发布，须替换这 7 条或另行取得授权。
+- **许可例外（须留意）**：本目录现有 10 条 CC BY-NC 素材——`kangaroo.mp3`、`takin.mp3`、`snowleopard.mp3`、`jaguar.mp3`、`mandrill.mp3`、`porcupine.mp3`、`binturong.mp3`、`pony.mp3`、`wallaby.mp3`、`wombat.mp3`，其余均为 CC0 / CC BY / CC BY-SA / Public domain。NC 条款禁止商业用途，署名须保留；若本项目后续涉及商业发布，须替换这 10 条或另行取得授权。
 - `kangaroo.mp3` 的 `manifest.json` 登记（含 `substitute` 字段）尚未回填 studio 管线；下次管线重跑时需按本条来源补入，避免被覆盖丢失。
 - `camel.mp3`、`squirrel.mp3`、`hedgehog.mp3` 三条同为工作区内直接补录（未经 `studio/assets/sounds/` 管线），均取单声道 44.1 kHz 源、转 192 kbps MP3，首尾各 0.12–0.15 s 淡入淡出，响度归一化至 -16 LUFS 区间：
   - `camel.mp3`：源为 Wikimedia Commons `File:Cri du chameau.ogg`（5.59 s，归入 `Category:Camelus bactrianus`，即双峰骆驼本体，非近缘替代），取 0.15–4.75 s 片段，70 Hz 高通 / 8 kHz 低通；成品 4.60 s、-16.1 LUFS。
@@ -110,6 +115,13 @@
   - `toucan.mp3`：源为 Wikimedia Commons `File:Toco Toucan call (Ramphastos toco).ogg`（CC BY 4.0，作者 Fabrício Grigolin，10.64 s），取 5.64–10.64 s 窗口；成品 -17.2 LUFS、真峰 -1.8 dBTP。
   - `binturong.mp3`：源为 iNaturalist 观测 394001171 的 Paradoxurus hermaphroditus 录音（CC BY-NC，作者 amila_salgado2025，78.44 s），取 12.50–17.50 s 窗口；成品 -15.9 LUFS、真峰 -1.8 dBTP。
   - `sheep.mp3`：源为 Wikimedia Commons `File:Sheep bleating.ogg`（Public domain，作者 earthcalling，8.19 s），取 3.19–8.19 s 窗口并微调增益；成品 -16.0 LUFS、真峰 -4.9 dBTP。
+- 上述 5 条的 `manifest.json` 登记（含 `substitute` 字段）同样尚未回填 studio 管线；下次管线重跑时需按本条来源补入，避免被覆盖丢失。
+- 第 4 批新物种 5 条（`donkey` / `pony` / `pig` / `wallaby` / `wombat`）同为工作区内直接补录，统一单声道 44.1 kHz、192 kbps MP3，首尾淡入淡出，处理链为 `highpass=80` → `loudnorm` → `alimiter` → 淡入淡出，响度归一化至 -16 LUFS 区间（真峰 ≤ -1.3 dBTP）：
+  - `donkey.mp3`：源为 iNaturalist 观测 316066051 的 Equus asinus 录音（CC BY，作者 E. A.，8.78 s），取 0.50–5.50 s 窗口；成品 5.00 s、-18.2 LUFS、真峰 -1.8 dBTP。
+  - `pony.mp3`：源为 iNaturalist 观测 410739629 的 Equus caballus 录音（CC BY-NC，作者 José Gabriel Sodré，3.53 s），整段保留；成品 3.53 s、-17.2 LUFS、真峰 -1.8 dBTP。
+  - `pig.mp3`：源为 Wikimedia Commons `File:Pig grunt - Erdie.ogg`（CC BY 3.0，作者 Erdie，0.66 s），整段保留；成品 0.66 s、-16.5 LUFS、真峰 -4.5 dBTP。
+  - `wallaby.mp3`：源为 iNaturalist 观测 378944162 的 Wallabia bicolor 录音（CC BY-NC，作者 David Lochlin，30.02 s），取 0.00–5.00 s 窗口并微调增益；成品 5.00 s、-16.2 LUFS、真峰 -1.8 dBTP。
+  - `wombat.mp3`：源为 iNaturalist 观测 330572209 的 Vombatus ursinus hirsutus 录音（CC BY-NC，作者 Julie K，15.26 s），取 0.00–5.00 s 窗口并微调增益；成品 5.00 s、-17.1 LUFS、真峰 -1.6 dBTP。
 - 上述 5 条的 `manifest.json` 登记（含 `substitute` 字段）同样尚未回填 studio 管线；下次管线重跑时需按本条来源补入，避免被覆盖丢失。
 
 ## 近似种说明

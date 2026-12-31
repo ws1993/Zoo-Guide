@@ -26,6 +26,7 @@ export const ANIMAL_ART: Readonly<Record<string, string>> = {
   "crane": "/assets/animals/crane.jpg?v=19c7894d",
   "crocmonitor": "/assets/animals/crocmonitor.jpg?v=1d0f7ffa",
   "dhole": "/assets/animals/dhole.jpg?v=15c0a8b4",
+  "donkey": "/assets/animals/donkey.jpg?v=d26b61fd",
   "eagle": "/assets/animals/eagle.jpg?v=1ba55585",
   "elephant": "/assets/animals/elephant.jpg?v=5bc9a5d3",
   "emu": "/assets/animals/emu.jpg?v=168763c8",
@@ -63,6 +64,8 @@ export const ANIMAL_ART: Readonly<Record<string, string>> = {
   "peacock": "/assets/animals/peacock.jpg?v=38423ba3",
   "pelican": "/assets/animals/pelican.jpg?v=e36ad370",
   "penguin": "/assets/animals/penguin.jpg?v=4f17f5d3",
+  "pig": "/assets/animals/pig.jpg?v=bb920268",
+  "pony": "/assets/animals/pony.jpg?v=8f00a603",
   "porcupine": "/assets/animals/porcupine.jpg?v=d25f9a2c",
   "python": "/assets/animals/python.jpg?v=b9f17cc9",
   "rabbit": "/assets/animals/rabbit.jpg?v=57d997ca",
@@ -84,7 +87,9 @@ export const ANIMAL_ART: Readonly<Record<string, string>> = {
   "tortoise": "/assets/animals/tortoise.jpg?v=ad28065e",
   "toucan": "/assets/animals/toucan.jpg?v=db2eb954",
   "treefrog": "/assets/animals/treefrog.jpg?v=015f3d02",
+  "wallaby": "/assets/animals/wallaby.jpg?v=dbf5725c",
   "wolf": "/assets/animals/wolf.jpg?v=1e0dcd89",
+  "wombat": "/assets/animals/wombat.jpg?v=070431e5",
   "zebra": "/assets/animals/zebra.jpg?v=3d807e75"
 };
 
@@ -108,6 +113,7 @@ export const ANIMAL_ART_THUMBS: Readonly<Record<string, string>> = {
   "crane": "/assets/animals/thumb/crane-258.webp?v=2e622826",
   "crocmonitor": "/assets/animals/thumb/crocmonitor-258.webp?v=24474520",
   "dhole": "/assets/animals/thumb/dhole-258.webp?v=d257d040",
+  "donkey": "/assets/animals/thumb/donkey-258.webp?v=aa6a364e",
   "eagle": "/assets/animals/thumb/eagle-258.webp?v=3f633074",
   "elephant": "/assets/animals/thumb/elephant-258.webp?v=272fb890",
   "emu": "/assets/animals/thumb/emu-258.webp?v=31a30709",
@@ -145,6 +151,8 @@ export const ANIMAL_ART_THUMBS: Readonly<Record<string, string>> = {
   "peacock": "/assets/animals/thumb/peacock-258.webp?v=5bc1cb7f",
   "pelican": "/assets/animals/thumb/pelican-258.webp?v=07a3ddc2",
   "penguin": "/assets/animals/thumb/penguin-258.webp?v=c3b1f2c8",
+  "pig": "/assets/animals/thumb/pig-258.webp?v=c4b4e6cb",
+  "pony": "/assets/animals/thumb/pony-258.webp?v=6d612cf0",
   "porcupine": "/assets/animals/thumb/porcupine-258.webp?v=f8b4a53d",
   "python": "/assets/animals/thumb/python-258.webp?v=d51b4c76",
   "rabbit": "/assets/animals/thumb/rabbit-258.webp?v=045ec104",
@@ -166,7 +174,9 @@ export const ANIMAL_ART_THUMBS: Readonly<Record<string, string>> = {
   "tortoise": "/assets/animals/thumb/tortoise-258.webp?v=981ee81b",
   "toucan": "/assets/animals/thumb/toucan-258.webp?v=ef48858a",
   "treefrog": "/assets/animals/thumb/treefrog-258.webp?v=66b6c181",
+  "wallaby": "/assets/animals/thumb/wallaby-258.webp?v=fd850d84",
   "wolf": "/assets/animals/thumb/wolf-258.webp?v=f1412fc3",
+  "wombat": "/assets/animals/thumb/wombat-258.webp?v=52e89601",
   "zebra": "/assets/animals/thumb/zebra-258.webp?v=0bdc6370"
 };
 
@@ -187,6 +197,7 @@ export const ANIMAL_CALLS: Readonly<Record<string, string>> = {
   "cockatoo": "/assets/sounds/cockatoo.mp3?v=4dee1dea",
   "crane": "/assets/sounds/crane.mp3?v=2f0610c4",
   "dhole": "/assets/sounds/dhole.mp3?v=df056b18",
+  "donkey": "/assets/sounds/donkey.mp3?v=bea9a32a",
   "eagle": "/assets/sounds/eagle.mp3?v=323f2a0a",
   "elephant": "/assets/sounds/elephant.mp3?v=6ef0dfba",
   "emu": "/assets/sounds/emu.mp3?v=70c4d710",
@@ -223,6 +234,8 @@ export const ANIMAL_CALLS: Readonly<Record<string, string>> = {
   "peacock": "/assets/sounds/peacock.mp3?v=e78423f9",
   "pelican": "/assets/sounds/pelican.mp3?v=b142274a",
   "penguin": "/assets/sounds/penguin.mp3?v=4eeac8b8",
+  "pig": "/assets/sounds/pig.mp3?v=5b1931da",
+  "pony": "/assets/sounds/pony.mp3?v=6141d5d7",
   "porcupine": "/assets/sounds/porcupine.mp3?v=6e4c66c0",
   "python": "/assets/sounds/python.mp3?v=b4bec8e5",
   "rabbit": "/assets/sounds/rabbit.mp3?v=1d2cda06",
@@ -242,7 +255,9 @@ export const ANIMAL_CALLS: Readonly<Record<string, string>> = {
   "tiger": "/assets/sounds/tiger.mp3?v=f46fd1c6",
   "toucan": "/assets/sounds/toucan.mp3?v=d80ccfb3",
   "treefrog": "/assets/sounds/treefrog.mp3?v=369f3e63",
+  "wallaby": "/assets/sounds/wallaby.mp3?v=79c6df0d",
   "wolf": "/assets/sounds/wolf.mp3?v=22a6441f",
+  "wombat": "/assets/sounds/wombat.mp3?v=91c41e5e",
   "zebra": "/assets/sounds/zebra.mp3?v=385e522d"
 };
 
@@ -338,6 +353,13 @@ export const ANIMAL_PETS: Readonly<Record<string, Readonly<Partial<Record<'idle'
     "cozy": "/assets/pets/crane/cozy.jpg?v=6c35178c",
     "depth": "/assets/pets/crane/depth.png?v=136bd007"
   },
+  "donkey": {
+    "idle": "/assets/pets/donkey/idle.jpg?v=3e0d358e",
+    "happy": "/assets/pets/donkey/happy.jpg?v=cc7b3b6c",
+    "roar": "/assets/pets/donkey/roar.jpg?v=b33ff9e9",
+    "cozy": "/assets/pets/donkey/cozy.jpg?v=e8543b41",
+    "depth": "/assets/pets/donkey/depth.png?v=949838d8"
+  },
   "eagle": {
     "idle": "/assets/pets/eagle/idle.jpg?v=3a38ffe6",
     "happy": "/assets/pets/eagle/happy.jpg?v=40a68b99",
@@ -426,6 +448,20 @@ export const ANIMAL_PETS: Readonly<Record<string, Readonly<Partial<Record<'idle'
     "cozy": "/assets/pets/peacock/cozy.jpg?v=b0672d44",
     "depth": "/assets/pets/peacock/depth.png?v=85c00b5f"
   },
+  "pig": {
+    "idle": "/assets/pets/pig/idle.jpg?v=fd77b1f1",
+    "happy": "/assets/pets/pig/happy.jpg?v=2cb55e7d",
+    "roar": "/assets/pets/pig/roar.jpg?v=4aa9370c",
+    "cozy": "/assets/pets/pig/cozy.jpg?v=83199d6d",
+    "depth": "/assets/pets/pig/depth.png?v=58fe024b"
+  },
+  "pony": {
+    "idle": "/assets/pets/pony/idle.jpg?v=088323ca",
+    "happy": "/assets/pets/pony/happy.jpg?v=e026f186",
+    "roar": "/assets/pets/pony/roar.jpg?v=786dfac8",
+    "cozy": "/assets/pets/pony/cozy.jpg?v=c06551d3",
+    "depth": "/assets/pets/pony/depth.png?v=969f727f"
+  },
   "porcupine": {
     "idle": "/assets/pets/porcupine/idle.jpg?v=f48e8784",
     "happy": "/assets/pets/porcupine/happy.jpg?v=4a9bf9b1",
@@ -480,6 +516,20 @@ export const ANIMAL_PETS: Readonly<Record<string, Readonly<Partial<Record<'idle'
     "roar": "/assets/pets/toucan/roar.jpg?v=aad39869",
     "cozy": "/assets/pets/toucan/cozy.jpg?v=4900ef25",
     "depth": "/assets/pets/toucan/depth.png?v=f8965ea7"
+  },
+  "wallaby": {
+    "idle": "/assets/pets/wallaby/idle.jpg?v=add069b9",
+    "happy": "/assets/pets/wallaby/happy.jpg?v=be1c21a5",
+    "roar": "/assets/pets/wallaby/roar.jpg?v=ac68223a",
+    "cozy": "/assets/pets/wallaby/cozy.jpg?v=06602101",
+    "depth": "/assets/pets/wallaby/depth.png?v=43a0d755"
+  },
+  "wombat": {
+    "idle": "/assets/pets/wombat/idle.jpg?v=a233eabe",
+    "happy": "/assets/pets/wombat/happy.jpg?v=acd4ba5d",
+    "roar": "/assets/pets/wombat/roar.jpg?v=ee79da3a",
+    "cozy": "/assets/pets/wombat/cozy.jpg?v=21a98332",
+    "depth": "/assets/pets/wombat/depth.png?v=8e223aee"
   }
 };
 
@@ -744,11 +794,11 @@ export const ANIMAL_TTS: Readonly<Record<'name' | 'curious' | 'scout', Readonly<
 
 /** 资源统计，用于构建日志与测试断言。 */
 export const ASSET_STATS = {
-  art: 78,
-  calls: 72,
+  art: 83,
+  calls: 77,
   mascot: 13,
-  pets: 29,
+  pets: 34,
   tts: 234,
-  thumbs: 78,
+  thumbs: 83,
   mascotThumbs: 13,
 } as const;
